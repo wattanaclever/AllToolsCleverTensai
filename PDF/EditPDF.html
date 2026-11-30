@@ -4225,7 +4225,7 @@
                     if (mw > naturalMaxW) naturalMaxW = mw;
                 });
 
-                const boxW = Math.min(maxAllowedW, Math.ceil(naturalMaxW + 14));
+                const boxW = Math.min(maxAllowedW, Math.ceil(naturalMaxW + 4));
                 const lines = [];
                 paragraphs.forEach(p => lines.push(...wrapTextLine(measureCtx, p, boxW, letterSpacing)));
                 if (lines.length === 0) lines.push('');
@@ -5222,17 +5222,14 @@
                 if (item.type === 'watermark') return; // ซ่อนกรอบเส้นประรอบลายน้ำ
 
                 let x, y, w, h;
-                if (item.type === 'watermark') {
-                    w = Math.max(120, item.fontSize * (item.text.length * 0.6));
-                    h = item.fontSize * 1.3;
-                    x = item.x - w / 2;
-                    y = item.y - h / 2;
-                } else if (item.type === 'text') {
+                if (item.type === 'text') {
                     const m = measureTextItem(page, item);
-                    x = item.x - 4;
-                    y = item.y - 4;
-                    w = m.width + 8;
-                    h = m.height + 8;
+                    const padX = item.borderColor ? 10 : 4;
+                    const padY = item.borderColor ? 6 : 4;
+                    x = item.x - padX;
+                    y = item.y - padY;
+                    w = m.width + padX * 2;
+                    h = m.height + padY * 2;
                 } else {
                     x = item.x;
                     y = item.y;
@@ -5241,11 +5238,15 @@
                 }
 
                 ctx.save();
-                ctx.strokeStyle = '#E11D48';
-                ctx.lineWidth = 1.25 * dpr;
-                ctx.setLineDash([4 * dpr, 4 * dpr]);
-                ctx.strokeRect(x * renderScale, y * renderScale, w * renderScale, h * renderScale);
-                ctx.setLineDash([]);
+
+                // วาดเส้นประสีแดงเฉพาะวัตถุที่ไม่มีกรอบในตัว (ซ่อนเส้นประสำหรับตรายาง)
+                if (!item.borderColor) {
+                    ctx.strokeStyle = '#E11D48';
+                    ctx.lineWidth = 1.25 * dpr;
+                    ctx.setLineDash([4 * dpr, 4 * dpr]);
+                    ctx.strokeRect(x * renderScale, y * renderScale, w * renderScale, h * renderScale);
+                    ctx.setLineDash([]);
+                }
 
                 if (item.type === 'image') {
                     const corners = [
