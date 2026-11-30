@@ -1346,13 +1346,38 @@
                             </span>
                         </div>
 
-                        <div class="grid grid-cols-3 gap-1.5">
-                            <button type="button" id="drawStyle_solid" onclick="setDrawStyle('solid')"
-                                class="py-1.5 rounded-xl bg-[#E11D48] text-white font-medium text-[11px] cursor-pointer">เส้นทึบ</button>
-                            <button type="button" id="drawStyle_dashed" onclick="setDrawStyle('dashed')"
-                                class="py-1.5 rounded-xl panel-subtle border font-medium text-[11px] cursor-pointer">เส้นประ</button>
-                            <button type="button" id="drawStyle_highlighter" onclick="setDrawStyle('highlighter')"
-                                class="py-1.5 rounded-xl panel-subtle border font-medium text-[11px] cursor-pointer">ไฮไลต์</button>
+                        <!-- รูปแบบเส้น & รูปทรงเรขาคณิต -->
+                        <div class="space-y-1.5">
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button type="button" id="drawStyle_solid" onclick="setDrawStyle('solid')"
+                                    class="py-1.5 rounded-xl bg-[#E11D48] text-white font-medium text-[11px] cursor-pointer">เส้นทึบ</button>
+                                <button type="button" id="drawStyle_dashed" onclick="setDrawStyle('dashed')"
+                                    class="py-1.5 rounded-xl panel-subtle border font-medium text-[11px] cursor-pointer">เส้นประ</button>
+                                <button type="button" id="drawStyle_highlighter" onclick="setDrawStyle('highlighter')"
+                                    class="py-1.5 rounded-xl panel-subtle border font-medium text-[11px] cursor-pointer">ไฮไลต์</button>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1">
+                                <button type="button" id="drawStyle_line" onclick="setDrawStyle('line')"
+                                    class="py-1.5 px-1 rounded-xl panel-subtle border font-medium text-[10px] text-center cursor-pointer"
+                                    title="ลากเส้นตรง">
+                                    ╱ เส้นตรง
+                                </button>
+                                <button type="button" id="drawStyle_rect" onclick="setDrawStyle('rect')"
+                                    class="py-1.5 px-1 rounded-xl panel-subtle border font-medium text-[10px] text-center cursor-pointer"
+                                    title="ตีกรอบสี่เหลี่ยม">
+                                    □ กรอบ
+                                </button>
+                                <button type="button" id="drawStyle_rectFill" onclick="setDrawStyle('rectFill')"
+                                    class="py-1.5 px-1 rounded-xl panel-subtle border font-medium text-[10px] text-center cursor-pointer"
+                                    title="สี่เหลี่ยมทึบ (ใช้ปิดทับข้อความได้)">
+                                    ■ ทึบ
+                                </button>
+                                <button type="button" id="drawStyle_circle" onclick="setDrawStyle('circle')"
+                                    class="py-1.5 px-1 rounded-xl panel-subtle border font-medium text-[10px] text-center cursor-pointer"
+                                    title="วาดวงกลม/วงรี">
+                                    ○ วงกลม
+                                </button>
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-2">
@@ -3505,12 +3530,14 @@
 
             function setDrawStyle(style) {
                 state.drawStyle = style;
-                ['solid', 'dashed', 'highlighter'].forEach(s => {
+                ['solid', 'dashed', 'highlighter', 'line', 'rect', 'rectFill', 'circle'].forEach(s => {
                     const btn = $(`drawStyle_${s}`);
                     if (!btn) return;
+                    const isShape = ['line', 'rect', 'rectFill', 'circle'].includes(s);
+                    const sizeCls = isShape ? 'px-1 text-[10px] text-center' : 'text-[11px]';
                     btn.className = s === style
-                        ? 'py-1.5 rounded-xl bg-[#E11D48] text-white font-medium text-[11px] cursor-pointer'
-                        : 'py-1.5 rounded-xl panel-subtle border font-medium text-[11px] cursor-pointer';
+                        ? `py-1.5 ${sizeCls} rounded-xl bg-[#E11D48] text-white font-medium cursor-pointer`
+                        : `py-1.5 ${sizeCls} rounded-xl panel-subtle border font-medium cursor-pointer`;
                 });
                 syncDrawCursorAppearance();
             }
@@ -4708,6 +4735,46 @@
             function drawStrokeOnCtx(ctx, stroke, scale) {
                 if (!stroke.points || stroke.points.length < 2) return;
                 ctx.save();
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                const isShape = ['line', 'rect', 'rectFill', 'circle'].includes(stroke.style);
+                if (isShape && stroke.kind !== 'whiteout' && stroke.kind !== 'erase') {
+                    const p0 = stroke.points[0];
+                    const p1 = stroke.points[stroke.points.length - 1];
+                    const x0 = p0.x * scale;
+                    const y0 = p0.y * scale;
+                    const x1 = p1.x * scale;
+                    const y1 = p1.y * scale;
+
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.strokeStyle = stroke.color;
+                    ctx.fillStyle = stroke.color;
+                    ctx.lineWidth = stroke.size * scale;
+                    ctx.globalAlpha = stroke.opacity !== undefined ? stroke.opacity : 1.0;
+
+                    if (stroke.style === 'line') {
+                        ctx.beginPath();
+                        ctx.moveTo(x0, y0);
+                        ctx.lineTo(x1, y1);
+                        ctx.stroke();
+                    } else if (stroke.style === 'rect') {
+                        ctx.strokeRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0));
+                    } else if (stroke.style === 'rectFill') {
+                        ctx.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0));
+                    } else if (stroke.style === 'circle') {
+                        const cx = (x0 + x1) / 2;
+                        const cy = (y0 + y1) / 2;
+                        const rx = Math.abs(x1 - x0) / 2;
+                        const ry = Math.abs(y1 - y0) / 2;
+                        ctx.beginPath();
+                        ctx.ellipse(cx, cy, Math.max(1, rx), Math.max(1, ry), 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                    return;
+                }
+
                 ctx.beginPath();
                 ctx.moveTo(stroke.points[0].x * scale, stroke.points[0].y * scale);
 
@@ -4722,9 +4789,6 @@
                     const last = stroke.points[stroke.points.length - 1];
                     ctx.lineTo(last.x * scale, last.y * scale);
                 }
-
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
 
                 if (stroke.kind === 'whiteout') {
                     ctx.globalCompositeOperation = 'source-over';
@@ -5329,18 +5393,15 @@
                         return;
                     }
 
-                    if (state.activeDraw && state.activeDraw.pageId === pageId && state.activeDraw.pointerId === e.pointerId) {
-                        if (state.activeDraw.tool === 'draw' || state.activeDraw.tool === 'eraser') {
-                            state.activeDraw.strokeObj.points.push({x: pos.x, y: pos.y});
-                            redrawPageOverlay(pageId, null, state.activeDraw.strokeObj);
-                        } else if (state.activeDraw.tool === 'eraser_whole') {
-                            const scale = state.zoom * BASE_RENDER_SCALE;
-                            const radius = ((parseInt(($('eraserSize') && $('eraserSize').value) || '26', 10) || 26) / scale) / 2;
-                            if (eraseWholeStrokeAt(pg, pos.x, pos.y, radius)) {
-                                state.activeDraw.changed = true;
-                                redrawPageOverlay(pageId);
-                            }
+                    if (state.activeDraw.tool === 'draw' || state.activeDraw.tool === 'eraser') {
+                        const st = state.activeDraw.strokeObj;
+                        const isShape = ['line', 'rect', 'rectFill', 'circle'].includes(st.style);
+                        if (isShape) {
+                            st.points[1] = {x: pos.x, y: pos.y};
+                        } else {
+                            st.points.push({x: pos.x, y: pos.y});
                         }
+                        redrawPageOverlay(pageId, null, st);
                     }
                 });
 
