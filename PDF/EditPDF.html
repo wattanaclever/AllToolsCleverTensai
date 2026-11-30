@@ -5606,7 +5606,19 @@
                                 ${pg.isNew ? '<span class="px-1 py-0.5 rounded bg-amber-500 text-white font-mono text-[8px] font-bold">NEW</span>' : ''}
                                 <span id="thumbEditedBadge_${pg.id}" class="hidden px-1 py-0.5 rounded bg-[#E11D48] text-white font-mono text-[8px] font-bold">EDITED</span>
                             </div>
-                            <div class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 z-20 flex items-center gap-1 transition">
+                            <div class="opacity-100 md:opacity-0 md:group-hover:opacity-100 absolute top-1 right-1 z-20 flex flex-wrap justify-end max-w-[115px] items-center gap-1 transition">
+                                ${idx > 0 ? `
+                                    <button type="button" onclick="event.stopPropagation(); movePageOrderById('${pg.id}', -1);"
+                                        class="w-5 h-5 rounded bg-slate-900/85 hover:bg-emerald-500 text-white flex items-center justify-center text-[9px] cursor-pointer" title="ย้ายขึ้นด้านบน">
+                                        <i class="fa-solid fa-arrow-up"></i>
+                                    </button>
+                                ` : ''}
+                                ${idx < total - 1 ? `
+                                    <button type="button" onclick="event.stopPropagation(); movePageOrderById('${pg.id}', 1);"
+                                        class="w-5 h-5 rounded bg-slate-900/85 hover:bg-emerald-500 text-white flex items-center justify-center text-[9px] cursor-pointer" title="ย้ายลงด้านล่าง">
+                                        <i class="fa-solid fa-arrow-down"></i>
+                                    </button>
+                                ` : ''}
                                 <button type="button" onclick="event.stopPropagation(); rotatePageById('${pg.id}', -90);"
                                     class="w-5 h-5 rounded bg-slate-900/85 hover:bg-sky-500 text-white flex items-center justify-center text-[9px] cursor-pointer" title="หมุนซ้าย 90°">
                                     <i class="fa-solid fa-rotate-left"></i>
@@ -5765,6 +5777,22 @@
                 pushHistorySnapshot();
                 await rebuildAllDOMAndRender();
                 showToast('ลบหน้าเรียบร้อย', 'info');
+            }
+
+            async function movePageOrderById(pageId, delta) {
+                const idx = getPageIndexById(pageId);
+                if (idx < 0) return;
+                const targetIdx = clamp(idx + delta, 0, state.pages.length - 1);
+                if (targetIdx === idx) return;
+
+                const [movedPage] = state.pages.splice(idx, 1);
+                state.pages.splice(targetIdx, 0, movedPage);
+                state.activePageId = movedPage.id;
+
+                pushHistorySnapshot();
+                await rebuildAllDOMAndRender();
+                scrollToPageId(movedPage.id);
+                showToast(`ย้ายไปเป็นหน้า ${targetIdx + 1} เรียบร้อย`, 'info');
             }
 
             function openInsertPopover(e, insertIdx, btnEl) {
@@ -7083,6 +7111,7 @@
                 rotatePageById,
                 duplicatePageById,
                 deletePageById,
+                movePageOrderById,
                 openInsertPopover,
                 insertBlankPageAtPending,
                 triggerInsertFromFile,
