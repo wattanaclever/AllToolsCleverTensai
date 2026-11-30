@@ -3576,6 +3576,16 @@
                     ring.style.height = `${val}px`;
                 }
             }
+            function onEraserOriginalToggle(checked) {
+                const colorRow = $('eraserPaperColorRow');
+                const hint = $('eraserHintText');
+                if (colorRow) colorRow.classList.toggle('hidden', !checked);
+                if (hint) {
+                    hint.textContent = checked
+                        ? 'โหมดลบต้นฉบับเปิดอยู่: ถูทับข้อความหรือรูปภาพใน PDF เดิมเพื่อป้ายลบ (สามารถพิมพ์ข้อความใหม่ทับได้ทันที)'
+                        : 'ถูทับเฉพาะส่วนของเส้นวาดที่ต้องการลบออก โดยไม่กระทบพื้นหลัง PDF ข้อความ รูปภาพ หรือลายน้ำ';
+                }
+            }
 
             // =================================================================
             // 8. IMAGE STAGING & PLACEMENT
@@ -7042,7 +7052,8 @@
                 syncWatermarkSizeUI,
                 stepWatermarkSize,
                 syncWatermarkAngleUI,
-                setWatermarkAnglePreset
+                setWatermarkAnglePreset,
+                onEraserOriginalToggle
             });
 
             const safeBoot = () => {
