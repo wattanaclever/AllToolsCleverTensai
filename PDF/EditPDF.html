@@ -1397,7 +1397,7 @@
                         </div>
                     </div>
 
-                    <!-- ERASER PANEL -->
+                    <!-- ERASER PANEL (WITH ORIGINAL PDF WHITEOUT TOGGLE) -->
                     <div id="panel_eraser" class="hidden space-y-3">
                         <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E11D48]">
                             Precision Eraser</div>
@@ -1420,6 +1420,40 @@
                             </div>
                             <input type="range" id="eraserSize" min="8" max="90" value="26"
                                 oninput="onEraserSizeChange(this.value)" class="w-full accent-[#E11D48] cursor-pointer">
+                        </div>
+
+                        <!-- สวิตช์อนุญาตให้ลบเนื้อหาบนเอกสารต้นฉบับ -->
+                        <div class="p-2.5 rounded-2xl panel-subtle border space-y-2">
+                            <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
+                                <div class="min-w-0">
+                                    <div class="text-[11px] font-semibold text-slate-800 dark:text-slate-100">
+                                        ลบเนื้อหาต้นฉบับ (Whiteout)</div>
+                                    <div class="text-[10px] text-slate-500 dark:text-slate-400">
+                                        ป้ายทับข้อความ/รูปภาพในไฟล์ PDF เดิม</div>
+                                </div>
+                                <input type="checkbox" id="eraserOriginalToggle"
+                                    onchange="onEraserOriginalToggle(this.checked)"
+                                    class="w-4 h-4 accent-[#E11D48] rounded cursor-pointer shrink-0">
+                            </label>
+
+                            <!-- เลือกสีกระดาษ (แสดงเมื่อเปิดสวิตช์) -->
+                            <div id="eraserPaperColorRow"
+                                class="hidden pt-1.5 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+                                <span
+                                    class="font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">สีพื้นกระดาษ</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button"
+                                        onclick="document.getElementById('eraserPaperColor').value='#FFFFFF'"
+                                        class="w-5 h-5 rounded-md bg-white border border-slate-300 cursor-pointer"
+                                        title="ขาวมาตรฐาน"></button>
+                                    <button type="button"
+                                        onclick="document.getElementById('eraserPaperColor').value='#FAF9F6'"
+                                        class="w-5 h-5 rounded-md bg-[#FAF9F6] border border-slate-300 cursor-pointer"
+                                        title="ขาวนวล/ถนอมสายตา"></button>
+                                    <input type="color" id="eraserPaperColor" value="#FFFFFF"
+                                        class="w-8 h-6 panel-surface border rounded cursor-pointer p-0.5">
+                                </div>
+                            </div>
                         </div>
 
                         <p id="eraserHintText" class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -4645,7 +4679,12 @@
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
 
-                if (stroke.kind === 'erase') {
+                if (stroke.kind === 'whiteout') {
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.strokeStyle = stroke.color || '#FFFFFF';
+                    ctx.globalAlpha = 1.0;
+                    ctx.lineWidth = stroke.size * scale;
+                } else if (stroke.kind === 'erase') {
                     ctx.globalCompositeOperation = 'destination-out';
                     ctx.strokeStyle = 'rgba(0,0,0,1)';
                     ctx.globalAlpha = 1.0;
@@ -4669,6 +4708,16 @@
             }
 
             function renderPageItemsAndInk(targetCtx, page, renderScale, skipItemId = null, liveStroke = null) {
+                // 1. วาดชั้น Whiteout (ป้ายทับเอกสารต้นฉบับ) ให้อยู่ล่างสุด เพื่อพิมพ์ข้อความใหม่ทับได้
+                const whiteouts = page.inkStrokes.filter(st => st.kind === 'whiteout');
+                if (liveStroke && liveStroke.kind === 'whiteout') {
+                    whiteouts.push(liveStroke);
+                }
+                for (const wo of whiteouts) {
+                    drawStrokeOnCtx(targetCtx, wo, renderScale);
+                }
+
+                // 2. วาดลายน้ำ รูปภาพ และข้อความ
                 for (const item of page.items) {
                     if (item.id === skipItemId) continue;
 
@@ -4737,8 +4786,10 @@
                     }
                 }
 
-                const hasInk = page.inkStrokes.length > 0 || !!liveStroke;
-                if (!hasInk) return;
+                // 3. วาดเส้นปากกา ไฮไลต์ และยางลบปกติ (ไม่รวม whiteout ที่วาดไปแล้วด้านบน)
+                const normalInk = page.inkStrokes.filter(st => st.kind !== 'whiteout');
+                const hasLiveNormalInk = !!liveStroke && liveStroke.kind !== 'whiteout';
+                if (normalInk.length === 0 && !hasLiveNormalInk) return;
 
                 const cw = targetCtx.canvas.width;
                 const ch = targetCtx.canvas.height;
@@ -4751,10 +4802,10 @@
                 offscreenInkCtx.setTransform(1, 0, 0, 1, 0, 0);
                 offscreenInkCtx.clearRect(0, 0, cw, ch);
 
-                for (const st of page.inkStrokes) {
+                for (const st of normalInk) {
                     drawStrokeOnCtx(offscreenInkCtx, st, renderScale);
                 }
-                if (liveStroke) {
+                if (hasLiveNormalInk) {
                     drawStrokeOnCtx(offscreenInkCtx, liveStroke, renderScale);
                 }
 
@@ -5090,6 +5141,22 @@
                         closeInlineEditor();
                         const scale = state.zoom * BASE_RENDER_SCALE;
                         const brushDia = (parseInt(($('eraserSize') && $('eraserSize').value) || '26', 10) || 26) / scale;
+                        const eraseOriginal = !!($('eraserOriginalToggle') && $('eraserOriginalToggle').checked);
+
+                        if (eraseOriginal) {
+                            const paperColor = ($('eraserPaperColor') && $('eraserPaperColor').value) || '#FFFFFF';
+                            const strokeObj = {
+                                id: uid('wo'),
+                                kind: 'whiteout',
+                                color: paperColor,
+                                size: brushDia,
+                                points: [{x: pos.x, y: pos.y}, {x: pos.x + 0.4, y: pos.y + 0.4}]
+                            };
+                            state.activeDraw = {pageId, pointerId: e.pointerId, tool: 'draw', strokeObj};
+                            try {canvas.setPointerCapture(e.pointerId);} catch (_) { }
+                            redrawPageOverlay(pageId, null, strokeObj);
+                            return;
+                        }
 
                         if (state.eraserMode === 'partial') {
                             const strokeObj = {
@@ -5257,7 +5324,7 @@
                                 pg.inkStrokes.push(act.strokeObj);
                                 pushHistorySnapshot();
                             } else if (act.tool === 'eraser') {
-                                if (pg.inkStrokes.some(s => s.kind === 'draw')) {
+                                if (pg.inkStrokes.some(s => s.kind === 'draw' || s.kind === 'whiteout')) {
                                     pg.inkStrokes.push(act.strokeObj);
                                     pushHistorySnapshot();
                                 }
