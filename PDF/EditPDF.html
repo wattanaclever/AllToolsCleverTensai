@@ -3420,6 +3420,14 @@
                     updateWorkspaceMobileBottomPadding();
                 }
 
+                if (tool === 'select' && curSel && curSel.type === 'text') {
+                    showTextOptionsInSelectMode();
+                }
+
+                if (tool === 'watermark') {
+                    syncWatermarkPanelFromPage();
+                }
+
                 updateAllCanvasCursors();
             }
 
@@ -3741,6 +3749,35 @@
                         ? 'py-1.5 px-2 rounded-lg bg-[#E11D48] text-white text-[10px] font-medium cursor-pointer'
                         : 'py-1.5 px-2 rounded-lg panel-surface border hover:border-[#E11D48] text-[10px] font-medium cursor-pointer';
                 });
+            }
+
+            function syncWatermarkPanelFromPage(pageId = null) {
+                const pg = pageId ? getPageById(pageId) : getActivePage();
+                if (!pg) return;
+
+                const wm = pg.items.find(it => it.type === 'watermark');
+                if (!wm) return;
+
+                const textEl = $('wmText');
+                const fontEl = $('wmFont');
+                const colorEl = $('wmColor');
+                const opEl = $('wmOpacity');
+                const opLbl = $('wmOpacityLabel');
+
+                if (textEl && wm.text !== undefined) textEl.value = wm.text;
+                if (fontEl && wm.fontFamily) fontEl.value = wm.fontFamily;
+                if (wm.fontSize !== undefined) syncWatermarkSizeUI(wm.fontSize);
+                if (wm.angle !== undefined) syncWatermarkAngleUI(wm.angle);
+                if (colorEl && wm.color) colorEl.value = wm.color;
+                if (opEl && wm.opacity !== undefined) {
+                    const pct = Math.round(wm.opacity * 100);
+                    opEl.value = pct;
+                    if (opLbl) opLbl.textContent = `${pct}%`;
+                }
+
+                wmSettings.posMode = wm.posMode || 'center';
+                wmSettings.corner = wm.corner || 'tr';
+                syncWatermarkControlsUI();
             }
 
             function setWatermarkPositionMode(mode) {
@@ -5974,6 +6011,9 @@
                 if (!getPageById(pageId)) return;
                 state.activePageId = pageId;
                 updateActivePageHighlight();
+                if (state.tool === 'watermark') {
+                    syncWatermarkPanelFromPage(pageId);
+                }
             }
 
             function scrollOverviewToActivePage(instant = false) {
@@ -6174,6 +6214,7 @@
                 }
                 await rebuildAllDOMAndRender();
                 updateHistoryButtons();
+                if (state.tool === 'watermark') syncWatermarkPanelFromPage(); // <-- เพิ่มแค่บรรทัดนี้ครับ
                 showToast('ย้อนกลับ (Undo)', 'info');
             }
 
@@ -6187,6 +6228,7 @@
                 }
                 await rebuildAllDOMAndRender();
                 updateHistoryButtons();
+                if (state.tool === 'watermark') syncWatermarkPanelFromPage(); // <-- เพิ่มแค่บรรทัดนี้ครับ
                 showToast('ทำซ้ำ (Redo)', 'info');
             }
 
