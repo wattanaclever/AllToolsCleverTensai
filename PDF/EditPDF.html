@@ -1593,30 +1593,62 @@
                         </div>
                     </div>
 
-                    <!-- QUICK STATUS STAMPS (ตรายางสำเร็จรูป) -->
-                    <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                    <!-- QUICK STATUS STAMPS (ตรายางสำเร็จรูป - Minimal Luxury Design) -->
+                    <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
                         <div class="flex items-center justify-between">
                             <span
                                 class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E11D48]">Quick
                                 Status Stamps</span>
                             <span class="font-mono text-[9px] text-slate-400">คลิกวาง &amp; ลากย้ายได้</span>
                         </div>
-                        <div class="grid grid-cols-2 gap-1.5">
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <!-- ต้นฉบับ -->
                             <button type="button" onclick="placeQuickStatusStamp('ORIGINAL')"
-                                class="py-1.5 px-2 rounded-xl panel-subtle border border-blue-500/40 hover:border-blue-600 text-blue-700 dark:text-blue-300 font-semibold text-[11px] text-center transition cursor-pointer">
-                                [ ต้นฉบับ / ORIGINAL ]
+                                class="group p-2.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 hover:bg-blue-50 dark:hover:bg-blue-950/50 border border-dashed border-blue-400/70 hover:border-blue-600 flex flex-col items-center justify-center gap-0.5 transition active:scale-95 cursor-pointer">
+                                <div
+                                    class="flex items-center gap-1.5 text-blue-700 dark:text-blue-300 font-bold text-xs">
+                                    <i class="fa-solid fa-file-shield text-[11px]"></i>
+                                    <span>ต้นฉบับ</span>
+                                </div>
+                                <span
+                                    class="font-mono text-[9px] font-semibold tracking-widest text-blue-600/80 dark:text-blue-400/80">ORIGINAL</span>
                             </button>
+
+                            <!-- ด่วนที่สุด -->
                             <button type="button" onclick="placeQuickStatusStamp('URGENT')"
-                                class="py-1.5 px-2 rounded-xl panel-subtle border border-rose-500/40 hover:border-rose-600 text-rose-600 dark:text-rose-400 font-semibold text-[11px] text-center transition cursor-pointer">
-                                [ ด่วนที่สุด / URGENT ]
+                                class="group p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-dashed border-rose-400/70 hover:border-rose-600 flex flex-col items-center justify-center gap-0.5 transition active:scale-95 cursor-pointer">
+                                <div
+                                    class="flex items-center gap-1.5 text-rose-600 dark:text-rose-400 font-bold text-xs">
+                                    <i class="fa-solid fa-bolt text-[11px]"></i>
+                                    <span>ด่วนที่สุด</span>
+                                </div>
+                                <span
+                                    class="font-mono text-[9px] font-semibold tracking-widest text-rose-600/80 dark:text-rose-400/80">URGENT</span>
                             </button>
+
+                            <!-- อนุมัติแล้ว -->
                             <button type="button" onclick="placeQuickStatusStamp('APPROVED')"
-                                class="py-1.5 px-2 rounded-xl panel-subtle border border-emerald-500/40 hover:border-emerald-600 text-emerald-700 dark:text-emerald-300 font-semibold text-[11px] text-center transition cursor-pointer">
-                                [ อนุมัติแล้ว / APPROVED ]
+                                class="group p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 border border-dashed border-emerald-400/70 hover:border-emerald-600 flex flex-col items-center justify-center gap-0.5 transition active:scale-95 cursor-pointer">
+                                <div
+                                    class="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 font-bold text-xs">
+                                    <i class="fa-solid fa-circle-check text-[11px]"></i>
+                                    <span>อนุมัติแล้ว</span>
+                                </div>
+                                <span
+                                    class="font-mono text-[9px] font-semibold tracking-widest text-emerald-600/80 dark:text-emerald-400/80">APPROVED</span>
                             </button>
+
+                            <!-- ยกเลิก -->
                             <button type="button" onclick="placeQuickStatusStamp('VOID')"
-                                class="py-1.5 px-2 rounded-xl panel-subtle border border-slate-400/50 hover:border-slate-600 text-slate-700 dark:text-slate-300 font-semibold text-[11px] text-center transition cursor-pointer">
-                                [ ยกเลิก / VOID ]
+                                class="group p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 border border-dashed border-slate-400/70 hover:border-slate-600 flex flex-col items-center justify-center gap-0.5 transition active:scale-95 cursor-pointer">
+                                <div
+                                    class="flex items-center gap-1.5 text-slate-700 dark:text-slate-200 font-bold text-xs">
+                                    <i class="fa-solid fa-ban text-[11px]"></i>
+                                    <span>ยกเลิก</span>
+                                </div>
+                                <span
+                                    class="font-mono text-[9px] font-semibold tracking-widest text-slate-500 dark:text-slate-400">VOID</span>
                             </button>
                         </div>
                     </div>
@@ -3244,6 +3276,8 @@
                 vp.addEventListener('touchcancel', finishTwoFinger, {passive: true});
             }
 
+            let arrowNudgeTimer = null;
+
             function setupKeyboardShortcuts() {
                 window.addEventListener('keydown', (e) => {
                     const navModal = $('navPopupModal');
@@ -3283,6 +3317,31 @@
                         if (selItem && selItem.type === 'text' && state.selectedRef) {
                             e.preventDefault();
                             enterTextEditModeForItem(state.selectedRef.pageId, selItem);
+                        }
+                    } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                        const selItem = getSelectedItem();
+                        if (selItem && state.selectedRef) {
+                            e.preventDefault();
+                            const step = e.shiftKey ? 10 : 1;
+                            if (e.key === 'ArrowUp') selItem.y -= step;
+                            else if (e.key === 'ArrowDown') selItem.y += step;
+                            else if (e.key === 'ArrowLeft') selItem.x -= step;
+                            else if (e.key === 'ArrowRight') selItem.x += step;
+
+                            if (selItem.type === 'watermark' && selItem.posMode !== 'free') {
+                                selItem.posMode = 'free';
+                                wmSettings.posMode = 'free';
+                                syncWatermarkControlsUI();
+                            }
+
+                            redrawPageOverlay(state.selectedRef.pageId);
+                            updateFloatingTextEditPill();
+
+                            if (arrowNudgeTimer) clearTimeout(arrowNudgeTimer);
+                            arrowNudgeTimer = setTimeout(() => {
+                                pushHistorySnapshot();
+                                updateOverviewBadges();
+                            }, 350);
                         }
                     }
                 });
