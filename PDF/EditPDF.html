@@ -840,6 +840,22 @@
                             <span>วางข้อความกลางหน้าทันที</span>
                         </button>
 
+                        <!-- ปุ่มแทรกวันที่ปัจจุบันอัตโนมัติ (พ.ศ.) -->
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" onclick="placeTodayDateText('short')"
+                                class="py-1.5 px-2 rounded-xl panel-subtle border hover:border-[#E11D48] font-medium text-[11px] flex items-center justify-center gap-1.5 transition cursor-pointer"
+                                title="วางวันที่แบบตัวเลขย่อ (วว/ดด/ปปปป)">
+                                <i class="fa-regular fa-calendar text-[#E11D48]"></i>
+                                <span>วันที่ วว/ดด/พ.ศ.</span>
+                            </button>
+                            <button type="button" onclick="placeTodayDateText('full')"
+                                class="py-1.5 px-2 rounded-xl panel-subtle border hover:border-[#E11D48] font-medium text-[11px] flex items-center justify-center gap-1.5 transition cursor-pointer"
+                                title="วางวันที่แบบไทยเต็ม (สำหรับหนังสือราชการ)">
+                                <i class="fa-regular fa-calendar-check text-[#E11D48]"></i>
+                                <span>วันที่ไทยเต็ม</span>
+                            </button>
+                        </div>
+
                         <p
                             class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed bg-slate-50 dark:bg-slate-900/60 px-2.5 py-2 rounded-xl border border-slate-200/70 dark:border-slate-800">
                             คลิกบนกระดาษเพื่อวางข้อความ • <strong>ดับเบิลคลิก</strong> เพื่อแก้คำ •
@@ -1099,6 +1115,55 @@
                                     class="py-1.5 rounded-xl panel-subtle border font-medium text-center cursor-pointer transition"
                                     title="ชิดขวา">
                                     <i class="fa-solid fa-align-right"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- AUTO PAGE NUMBERING -->
+                        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span
+                                    class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E11D48]">Auto
+                                    Page Numbering</span>
+                                <span class="font-mono text-[9px] text-slate-400">รันเลขหน้าทุกหน้า</span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <div>
+                                    <label
+                                        class="font-mono text-[9px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">รูปแบบ</label>
+                                    <select id="pageNumFormat"
+                                        class="w-full panel-subtle border rounded-xl p-1.5 text-[11px] font-medium outline-none focus:border-[#E11D48]">
+                                        <option value="thai_total">หน้า 1 / 5</option>
+                                        <option value="slash_total">1 / 5</option>
+                                        <option value="dash">- 1 -</option>
+                                        <option value="plain">1</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label
+                                        class="font-mono text-[9px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">ตำแหน่ง</label>
+                                    <select id="pageNumPos"
+                                        class="w-full panel-subtle border rounded-xl p-1.5 text-[11px] font-medium outline-none focus:border-[#E11D48]">
+                                        <option value="br">ล่างขวา</option>
+                                        <option value="bc">ล่างกลาง</option>
+                                        <option value="bl">ล่างซ้าย</option>
+                                        <option value="tr">บนขวา</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button type="button" onclick="applyAutoPageNumbers()"
+                                    class="col-span-2 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-medium text-[11px] flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer">
+                                    <i class="fa-solid fa-list-ol"></i>
+                                    <span>ใส่ / อัปเดตเลขหน้า</span>
+                                </button>
+                                <button type="button" onclick="clearAutoPageNumbers()"
+                                    class="py-2 rounded-xl bg-[#E11D48]/15 hover:bg-[#E11D48] text-[#E11D48] hover:text-white border border-[#E11D48]/30 font-medium text-[11px] flex items-center justify-center gap-1 transition cursor-pointer"
+                                    title="ลบเลขหน้าอัตโนมัติทั้งหมด">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                    <span>ลบ</span>
                                 </button>
                             </div>
                         </div>
@@ -2135,7 +2200,8 @@
                 },
 
                 history: [],
-                historyIndex: -1
+                historyIndex: -1,
+                hasUnsavedChanges: false
             };
 
             const imageCache = new Map();
@@ -2784,6 +2850,13 @@
                 const eraserSlider = $('eraserSize');
                 if (eraserSlider) onEraserSizeChange(eraserSlider.value);
 
+                window.addEventListener('beforeunload', (e) => {
+                    if (state.pages.length > 0 && state.hasUnsavedChanges) {
+                        e.preventDefault();
+                        e.returnValue = '';
+                    }
+                });
+
                 window.addEventListener('click', (e) => {
                     const pop = $('insertPagePopover');
                     if (pop && !pop.classList.contains('hidden')) {
@@ -3312,6 +3385,7 @@
 
                     state.history = [];
                     state.historyIndex = -1;
+                    state.hasUnsavedChanges = false;
                     pushHistorySnapshot();
 
                     await rebuildAllDOMAndRender();
@@ -4246,7 +4320,7 @@
                 if (lbl) lbl.textContent = `${Number(spacingVal).toFixed(1)}px`;
             }
 
-            async function createAndOpenTextAt(pageId, x, y) {
+            async function createAndOpenTextAt(pageId, x, y, initialText = 'พิมพ์ข้อความ...') {
                 const pg = getPageById(pageId);
                 if (!pg) return;
 
@@ -4260,7 +4334,7 @@
                     type: 'text',
                     x,
                     y,
-                    text: 'พิมพ์ข้อความ...',
+                    text: initialText,
                     fontFamily: chosenFamily,
                     fontSize,
                     fontWeight,
@@ -4297,7 +4371,12 @@
                 updateFloatingTextEditPill();
                 updateOverviewBadges();
                 ensureTextVisibleAboveDrawer(pageId, item);
-                showToast('วางกล่องข้อความแล้ว (ดับเบิลคลิกหรือกด Enter เพื่อพิมพ์)', 'info');
+                showToast(
+                    initialText === 'พิมพ์ข้อความ...'
+                        ? 'วางกล่องข้อความแล้ว (ดับเบิลคลิกหรือกด Enter เพื่อพิมพ์)'
+                        : `วางวันที่ "${initialText}" เรียบร้อย`,
+                    'info'
+                );
 
                 await ensureFontLoadedAndVerified(chosenFamily, fontWeight, !!item.italic, false);
                 measureTextItem(pg, item);
@@ -4310,6 +4389,28 @@
                 if (!pg) return;
                 const {w, h} = getPageEffectiveDims(pg);
                 createAndOpenTextAt(pg.id, Math.max(36, w / 2 - 70), Math.max(36, h / 2 - 16));
+            }
+
+            function placeTodayDateText(formatType = 'short') {
+                const pg = getActivePage();
+                if (!pg) return;
+
+                const now = new Date();
+                const day = now.getDate();
+                const monthIdx = now.getMonth();
+                const yearBE = now.getFullYear() + 543;
+
+                const thaiMonths = [
+                    'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+                    'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+                ];
+
+                const dateStr = formatType === 'full'
+                    ? `${day} ${thaiMonths[monthIdx]} ${yearBE}`
+                    : `${String(day).padStart(2, '0')}/${String(monthIdx + 1).padStart(2, '0')}/${yearBE}`;
+
+                const {w, h} = getPageEffectiveDims(pg);
+                createAndOpenTextAt(pg.id, Math.max(36, w / 2 - 70), Math.max(36, h / 2 - 16), dateStr);
             }
 
             function enterTextEditModeForItem(pageId, item) {
@@ -4437,6 +4538,96 @@
                 } else {
                     state.textDefaults.align = align;
                     syncTextControlsUI(state.textDefaults);
+                }
+            }
+
+            async function applyAutoPageNumbers() {
+                if (state.pages.length === 0) return;
+
+                const fmt = ($('pageNumFormat') && $('pageNumFormat').value) || 'thai_total';
+                const pos = ($('pageNumPos') && $('pageNumPos').value) || 'br';
+                const fontFamily = state.textDefaults.fontFamily || 'Prompt';
+                const fontSize = 12;
+                const color = ($('textColor') && $('textColor').value) || '#1E293B';
+                const total = state.pages.length;
+
+                await ensureFontLoadedAndVerified(fontFamily, 400, false, false);
+
+                state.pages.forEach((pg, idx) => {
+                    // ลบเลขหน้าอัตโนมัติชุดเก่าออกก่อนเพื่อไม่ให้ซ้อนทับ
+                    pg.items = pg.items.filter(it => !it.isAutoPageNum);
+
+                    const num = idx + 1;
+                    let label = `${num}`;
+                    if (fmt === 'thai_total') label = `หน้า ${num} / ${total}`;
+                    else if (fmt === 'slash_total') label = `${num} / ${total}`;
+                    else if (fmt === 'dash') label = `- ${num} -`;
+
+                    const {w, h} = getPageEffectiveDims(pg);
+                    const marginX = 28;
+                    const marginY = 24;
+
+                    let align = 'right';
+                    if (pos === 'bc') align = 'center';
+                    else if (pos === 'bl') align = 'left';
+
+                    const item = {
+                        id: uid('pgnum'),
+                        type: 'text',
+                        isAutoPageNum: true,
+                        x: marginX,
+                        y: pos === 'tr' ? marginY : Math.max(24, h - marginY - fontSize * 1.4),
+                        text: label,
+                        fontFamily,
+                        fontSize,
+                        fontWeight: 400,
+                        letterSpacing: 0,
+                        color,
+                        bold: false,
+                        italic: false,
+                        hasBg: false,
+                        bgColor: '#FEF08A',
+                        align,
+                        opacity: 1.0,
+                        width: 100,
+                        height: fontSize * 1.4
+                    };
+
+                    const m = measureTextItem(pg, item);
+                    if (pos === 'br' || pos === 'tr') {
+                        item.x = Math.max(16, w - marginX - m.width);
+                    } else if (pos === 'bc') {
+                        item.x = Math.max(16, (w - m.width) / 2);
+                    } else {
+                        item.x = marginX;
+                    }
+
+                    pg.items.push(item);
+                    redrawPageOverlay(pg.id);
+                });
+
+                pushHistorySnapshot();
+                updateOverviewBadges();
+                showToast(`ประทับเลขหน้าครบทั้ง ${total} หน้าเรียบร้อย`, 'success');
+            }
+
+            function clearAutoPageNumbers() {
+                if (state.pages.length === 0) return;
+                let removed = false;
+                state.pages.forEach(pg => {
+                    const before = pg.items.length;
+                    pg.items = pg.items.filter(it => !it.isAutoPageNum);
+                    if (pg.items.length !== before) removed = true;
+                    redrawPageOverlay(pg.id);
+                });
+
+                if (removed) {
+                    if (state.selectedRef && !getSelectedItem()) clearSelection(false);
+                    pushHistorySnapshot();
+                    updateOverviewBadges();
+                    showToast('ลบเลขหน้าอัตโนมัติทั้งหมดแล้ว', 'info');
+                } else {
+                    showToast('ไม่พบเลขหน้าอัตโนมัติในเอกสาร', 'info');
                 }
             }
 
@@ -6290,6 +6481,7 @@
                 state.history.push(snap);
                 if (state.history.length > 35) state.history.shift();
                 state.historyIndex = state.history.length - 1;
+                state.hasUnsavedChanges = state.historyIndex > 0;
                 updateHistoryButtons();
             }
 
@@ -6301,9 +6493,10 @@
                 if (!getPageById(state.activePageId) && state.pages.length > 0) {
                     state.activePageId = state.pages[0].id;
                 }
+                state.hasUnsavedChanges = state.historyIndex > 0;
                 await rebuildAllDOMAndRender();
                 updateHistoryButtons();
-                if (state.tool === 'watermark') syncWatermarkPanelFromPage(); // <-- เพิ่มแค่บรรทัดนี้ครับ
+                if (state.tool === 'watermark') syncWatermarkPanelFromPage();
                 showToast('ย้อนกลับ (Undo)', 'info');
             }
 
@@ -6616,6 +6809,7 @@
                 try {
                     const pdfBytes = await buildEditedPdfBytes();
                     triggerBlobDownload(new Blob([pdfBytes], {type: 'application/pdf'}), `edited_${state.fileName}`);
+                    state.hasUnsavedChanges = false;
                     showToast(`ส่งออก edited_${state.fileName} สำเร็จ`, 'success');
                 } catch (err) {
                     console.error('Export PDF error:', err);
@@ -6750,6 +6944,7 @@
                     : `${baseName}_page_${pageLabel}.${ext}`;
 
                 triggerBlobDownload(blob, outFilename);
+                state.hasUnsavedChanges = false;
                 showToast(`ส่งออก ${outFilename} สำเร็จ`, 'success');
             }
 
@@ -7075,6 +7270,7 @@
 
                     const zipBlob = await zip.generateAsync({type: 'blob'});
                     triggerBlobDownload(zipBlob, `${baseName}_${ext}_pages.zip`);
+                    state.hasUnsavedChanges = false;
                     showToast(`ส่งออก ${baseName}_${ext}_pages.zip (${indicesToExport.length} หน้า) สำเร็จ`, 'success');
                 } catch (err) {
                     console.error('Export ZIP error:', err);
@@ -7185,7 +7381,10 @@
                 stepWatermarkSize,
                 syncWatermarkAngleUI,
                 setWatermarkAnglePreset,
-                onEraserOriginalToggle
+                onEraserOriginalToggle,
+                applyAutoPageNumbers,
+                clearAutoPageNumbers,
+                placeTodayDateText
             });
 
             const safeBoot = () => {
