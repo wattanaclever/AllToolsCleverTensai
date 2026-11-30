@@ -1592,6 +1592,34 @@
                             </button>
                         </div>
                     </div>
+
+                    <!-- QUICK STATUS STAMPS (ตรายางสำเร็จรูป) -->
+                    <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span
+                                class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E11D48]">Quick
+                                Status Stamps</span>
+                            <span class="font-mono text-[9px] text-slate-400">คลิกวาง &amp; ลากย้ายได้</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" onclick="placeQuickStatusStamp('ORIGINAL')"
+                                class="py-1.5 px-2 rounded-xl panel-subtle border border-blue-500/40 hover:border-blue-600 text-blue-700 dark:text-blue-300 font-semibold text-[11px] text-center transition cursor-pointer">
+                                [ ต้นฉบับ / ORIGINAL ]
+                            </button>
+                            <button type="button" onclick="placeQuickStatusStamp('URGENT')"
+                                class="py-1.5 px-2 rounded-xl panel-subtle border border-rose-500/40 hover:border-rose-600 text-rose-600 dark:text-rose-400 font-semibold text-[11px] text-center transition cursor-pointer">
+                                [ ด่วนที่สุด / URGENT ]
+                            </button>
+                            <button type="button" onclick="placeQuickStatusStamp('APPROVED')"
+                                class="py-1.5 px-2 rounded-xl panel-subtle border border-emerald-500/40 hover:border-emerald-600 text-emerald-700 dark:text-emerald-300 font-semibold text-[11px] text-center transition cursor-pointer">
+                                [ อนุมัติแล้ว / APPROVED ]
+                            </button>
+                            <button type="button" onclick="placeQuickStatusStamp('VOID')"
+                                class="py-1.5 px-2 rounded-xl panel-subtle border border-slate-400/50 hover:border-slate-600 text-slate-700 dark:text-slate-300 font-semibold text-[11px] text-center transition cursor-pointer">
+                                [ ยกเลิก / VOID ]
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -4042,6 +4070,61 @@
                     showToast('ไม่พบลายน้ำในหน้าที่เลือก', 'info');
                 }
             }
+            async function placeQuickStatusStamp(presetKey) {
+                const pg = getActivePage();
+                if (!pg) return;
+
+                const presets = {
+                    ORIGINAL: {text: 'ต้นฉบับ / ORIGINAL', color: '#1D4ED8', bgColor: '#EFF6FF'},
+                    URGENT: {text: 'ด่วนที่สุด / URGENT', color: '#E11D48', bgColor: '#FFF1F2'},
+                    APPROVED: {text: 'อนุมัติแล้ว / APPROVED', color: '#047857', bgColor: '#ECFDF5'},
+                    VOID: {text: 'ยกเลิก / VOID', color: '#334155', bgColor: '#F1F5F9'}
+                };
+                const cfg = presets[presetKey] || presets.ORIGINAL;
+                const fontFamily = 'Prompt';
+                const fontSize = 18;
+
+                await ensureFontLoadedAndVerified(fontFamily, 700, false, false);
+
+                const {w, h} = getPageEffectiveDims(pg);
+                const item = {
+                    id: uid('stamp'),
+                    type: 'text',
+                    x: Math.max(36, w / 2 - 90),
+                    y: Math.max(36, h / 2 - 18),
+                    text: cfg.text,
+                    fontFamily,
+                    fontSize,
+                    fontWeight: 700,
+                    letterSpacing: 0.5,
+                    color: cfg.color,
+                    borderColor: cfg.color,
+                    bold: true,
+                    italic: false,
+                    hasBg: true,
+                    bgColor: cfg.bgColor,
+                    align: 'center',
+                    opacity: 0.92,
+                    width: 180,
+                    height: fontSize * 1.4
+                };
+
+                const m = measureTextItem(pg, item);
+                item.x = Math.max(24, (w - m.width) / 2);
+                item.y = Math.max(24, (h - m.height) / 2);
+
+                pg.items.push(item);
+                state.selectedRef = {pageId: pg.id, itemId: item.id};
+                pushHistorySnapshot();
+
+                selectTool('select', !(isMobile() && state.isMobileDrawerLockedHidden));
+                syncSelectionPanel();
+                redrawPageOverlay(pg.id);
+                updateFloatingTextEditPill();
+                updateOverviewBadges();
+                ensureTextVisibleAboveDrawer(pg.id, item);
+                showToast(`วางตรายาง "${cfg.text}" แล้ว (ลากย้ายหรือย่อขยายมุมได้)`, 'success');
+            }
 
             // =================================================================
             // 10. LUXURY TYPOGRAPHY MEASUREMENT, RENDERING & FONT CONTROLS
@@ -5068,20 +5151,38 @@
                         targetCtx.imageSmoothingEnabled = true;
                         targetCtx.imageSmoothingQuality = 'high';
 
+                        const padX = (item.borderColor ? 10 : 4) * renderScale;
+                        const padY = (item.borderColor ? 6 : 2) * renderScale;
+
                         if (item.hasBg) {
                             targetCtx.fillStyle = item.bgColor || '#FEF08A';
-                            targetCtx.fillRect((item.x - 4) * renderScale, (item.y - 2) * renderScale, (width + 8) * renderScale, (height + 4) * renderScale);
+                            targetCtx.fillRect(
+                                (item.x * renderScale) - padX,
+                                (item.y * renderScale) - padY,
+                                (width * renderScale) + (padX * 2),
+                                (height * renderScale) + (padY * 2)
+                            );
+                        }
+                        if (item.borderColor) {
+                            targetCtx.strokeStyle = item.borderColor;
+                            targetCtx.lineWidth = 2 * renderScale;
+                            targetCtx.strokeRect(
+                                (item.x * renderScale) - padX,
+                                (item.y * renderScale) - padY,
+                                (width * renderScale) + (padX * 2),
+                                (height * renderScale) + (padY * 2)
+                            );
                         }
 
                         targetCtx.font = buildTextFontString(item, renderScale);
                         targetCtx.fillStyle = item.color || '#1E293B';
-                        targetCtx.textBaseline = 'top';
+                        targetCtx.textBaseline = 'middle';
 
                         const baseDrawX = item.x * renderScale;
                         const boxWidthScaled = width * renderScale;
 
                         lines.forEach((ln, idx) => {
-                            const lineY = (item.y + idx * lineH) * renderScale;
+                            const lineY = (item.y + (idx + 0.5) * lineH) * renderScale;
                             drawTextWithLetterSpacing(targetCtx, ln, baseDrawX, lineY, align, boxWidthScaled, letterSpacingScaled);
                         });
                         targetCtx.restore();
@@ -7384,7 +7485,8 @@
                 onEraserOriginalToggle,
                 applyAutoPageNumbers,
                 clearAutoPageNumbers,
-                placeTodayDateText
+                placeTodayDateText,
+                placeQuickStatusStamp
             });
 
             const safeBoot = () => {
