@@ -1,0 +1,394 @@
+/* ===================================================================== */
+/* MINIMAL LUXURY DESIGN TOKENS (ALABASTER LIGHT / SOFT CHARCOAL DARK)   */
+/* ===================================================================== */
+:root {
+    --bg-workspace: #FAF9F6;
+    --bg-stage: #F4F3EF;
+    --bg-panel: #FFFFFF;
+    --bg-panel-subtle: #F8FAFC;
+    --bg-input: #FFFFFF;
+    --border-color: #E2E8F0;
+    --border-strong: rgba(15, 23, 42, 0.16);
+    --text-primary: #1E293B;
+    --text-secondary: #64748B;
+    --accent: #E11D48;
+    --dot-pattern: rgba(15, 23, 42, 0.06);
+    --paper-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+
+html.dark {
+    --bg-workspace: #1E2025;
+    --bg-stage: #1E2025;
+    --bg-panel: #272A31;
+    --bg-panel-subtle: #30343D;
+    --bg-input: #21242B;
+    --border-color: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --text-primary: #DFDFE3;
+    --text-secondary: #9FA4B0;
+    --accent: #FB7185;
+    --dot-pattern: transparent;
+    --paper-shadow: 0 22px 54px -12px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    background-color: var(--bg-workspace);
+    color: var(--text-primary);
+    user-select: none;
+    -webkit-user-select: none;
+    overflow: hidden;
+    transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+html.dark body {
+    background-image: none;
+}
+
+.panel-surface {
+    background-color: var(--bg-panel);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.panel-subtle {
+    background-color: var(--bg-panel-subtle);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.studio-input {
+    background-color: var(--bg-input);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+}
+
+.studio-input:focus {
+    border-color: #E11D48;
+    box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+}
+
+.stage-bg {
+    background-color: var(--bg-stage);
+    background-image:
+        radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.045), transparent 55%),
+        radial-gradient(var(--dot-pattern) 1px, transparent 0);
+    background-size: 100% 100%, 24px 24px;
+}
+
+html.dark .stage-bg {
+    background-image: none;
+}
+
+/* ลดความจัดจ้านของปุ่มและตัวอักษรสีแดงใน Dark Mode ให้ซอฟต์สบายตา */
+html.dark .bg-\[\#E11D48\] {
+    background-color: #C4455E !important;
+}
+
+html.dark .hover\:bg-\[\#BE123C\]:hover,
+html.dark .hover\:bg-\[\#E11D48\]:hover {
+    background-color: #B03950 !important;
+}
+
+html.dark .text-\[\#E11D48\] {
+    color: #F28B9E !important;
+}
+
+.num-tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.36);
+    border-radius: 999px;
+}
+
+/* Dedicated 10px Workspace Scrollbars for Wide/Long Documents */
+#pdfWorkspace::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+#pdfWorkspace::-webkit-scrollbar-track {
+    background: rgba(148, 163, 184, 0.14);
+}
+
+#pdfWorkspace::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.48);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+@media (hover: hover) {
+    ::-webkit-scrollbar-thumb:hover {
+        background: #E11D48;
+    }
+
+    #pdfWorkspace::-webkit-scrollbar-thumb:hover {
+        background: #E11D48;
+        background-clip: content-box;
+    }
+}
+
+@media (hover: none),
+(pointer: coarse) {
+
+    button:active,
+    .rail-btn:active {
+        transform: scale(0.96);
+        opacity: 0.85;
+    }
+}
+
+/* Desktop Hand Panning Cursors */
+#pdfWorkspace.hand-pan-ready,
+#pdfWorkspace.hand-pan-ready * {
+    cursor: grab !important;
+}
+
+#pdfWorkspace.hand-pan-active,
+#pdfWorkspace.hand-pan-active * {
+    cursor: grabbing !important;
+}
+
+#pdfWorkspace.select-pan-stage {
+    cursor: grab;
+}
+
+/* Left Rail Buttons */
+.rail-btn {
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rail-btn.active {
+    background: #E11D48;
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 16px -3px rgba(225, 29, 72, 0.38);
+}
+
+html.dark .rail-btn.active {
+    background: #C4455E !important;
+    box-shadow: 0 6px 16px -3px rgba(0, 0, 0, 0.35);
+}
+
+.rail-btn.active i {
+    color: #FFFFFF !important;
+}
+
+/* PDF Page Sheet */
+.page-sheet {
+    position: relative;
+    background: #FFFFFF;
+    box-shadow: var(--paper-shadow);
+    flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+
+    #pdfWorkspace,
+    .overlay-canvas {
+        touch-action: none !important;
+    }
+}
+
+#canvasPagesContainer {
+    transform-origin: 0 0;
+    transition: padding-bottom 0.22s ease;
+}
+
+.thumb-canvas-fit {
+    width: 100% !important;
+    height: 100% !important;
+    display: block !important;
+}
+
+.thumb-item.is-active .thumb-frame {
+    border-color: #E11D48 !important;
+    box-shadow: 0 0 0 2.5px rgba(225, 29, 72, 0.25), 0 8px 18px -4px rgba(225, 29, 72, 0.20);
+}
+
+.thumb-item.is-active .thumb-num {
+    color: #E11D48;
+    font-weight: 700;
+}
+
+html.dark .thumb-item.is-active .thumb-num {
+    color: #F28B9E;
+}
+
+/* Between-Page "+" Insert Divider */
+.insert-divider .insert-line {
+    opacity: 0.45;
+    transition: opacity 0.16s ease;
+}
+
+.insert-divider .insert-btn {
+    opacity: 0.92;
+    transform: scale(0.95);
+    transition: all 0.16s ease;
+}
+
+@media (hover: hover) {
+    .insert-divider .insert-line {
+        opacity: 0;
+    }
+
+    .insert-divider .insert-btn {
+        opacity: 0;
+        transform: scale(0.75);
+    }
+
+    .insert-divider:hover .insert-line,
+    .insert-divider.is-open .insert-line {
+        opacity: 1;
+    }
+
+    .insert-divider:hover .insert-btn,
+    .insert-divider.is-open .insert-btn {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Inline Auto-Expanding Textarea Editor */
+.inline-editor-wrap {
+    position: absolute;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.inline-editor-textarea {
+    background: rgba(255, 255, 255, 0.98);
+    border: 1.5px solid #E11D48;
+    border-radius: 8px;
+    padding: 4px 8px;
+    outline: none;
+    resize: none;
+    overflow: hidden;
+    line-height: 1.38;
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-shadow: 0 12px 28px rgba(225, 29, 72, 0.20);
+    user-select: text !important;
+    -webkit-user-select: text !important;
+}
+
+/* Eraser Cursor Ring */
+#eraserCursor {
+    position: fixed;
+    pointer-events: none;
+    border: 1.5px solid #E11D48;
+    background: rgba(225, 29, 72, 0.14);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    display: none;
+    z-index: 90;
+}
+
+/* Dynamic Draw Color Dot Cursor */
+#drawCursor {
+    position: fixed;
+    pointer-events: none;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    display: none;
+    z-index: 90;
+    box-shadow: 0 0 0 1.5px #FFFFFF, 0 0 0 2.5px rgba(15, 23, 42, 0.48), 0 2px 6px rgba(0, 0, 0, 0.25);
+    transition: width 0.08s ease, height 0.08s ease, background-color 0.08s ease, opacity 0.08s ease;
+}
+
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* WYSIWYG One-Click Auto-Orientation Print Styles */
+@page {
+    size: A4 portrait;
+    margin: 0;
+}
+
+@media print {
+    body>*:not(#printSection) {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    html,
+    body {
+        width: 210mm !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        position: static !important;
+    }
+
+    #canvasPagesContainer {
+        transform: none !important;
+    }
+
+    #printSection {
+        display: block !important;
+        visibility: visible !important;
+        position: static !important;
+        width: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+    }
+
+    .print-page {
+        width: 210mm !important;
+        height: 296.5mm !important;
+        max-height: 296.5mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        overflow: hidden !important;
+        background: #FFFFFF !important;
+        box-sizing: border-box !important;
+    }
+
+    .print-page:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+    }
+
+    .print-page img {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        object-fit: fill !important;
+        margin: 0 !important;
+    }
+}
