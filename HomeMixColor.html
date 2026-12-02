@@ -12,8 +12,10 @@
             try {
                 if (localStorage.getItem('clevertensai_mixcolor_theme') === 'dark') {
                     document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark', 'dark-warm');
                 }
-            } catch (_) {}
+            } catch (_) { }
         })();
     </script>
 
@@ -30,257 +32,11 @@
     <!-- FontAwesome Icons 6.4.0 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <script>
-        if (typeof tailwind !== 'undefined') {
-            tailwind.config = {
-                darkMode: 'class',
-                future: { hoverOnlyWhenSupported: true },
-                theme: {
-                    extend: {
-                        fontFamily: {
-                            sans: ['"Space Grotesk"', '"Prompt"', 'sans-serif'],
-                            mono: ['"JetBrains Mono"', 'monospace']
-                        },
-                        colors: {
-                            crimson: {
-                                50: '#FFF1F2',
-                                100: '#FFE4E6',
-                                200: '#FECDD3',
-                                300: '#FDA4AF',
-                                400: '#FB7185',
-                                500: '#E11D48',
-                                600: '#BE123C',
-                                700: '#9F1239',
-                                900: '#881337'
-                            }
-                        }
-                    }
-                }
-            };
-        }
-    </script>
-
-    <style>
-        /* ===================================================================== */
-        /* STUDIO DESIGN TOKENS (ALABASTER LIGHT / VELVET MIDNIGHT DARK)        */
-        /* ===================================================================== */
-        :root {
-            --bg-workspace: #F6F5F2;
-            --bg-panel: #FFFFFF;
-            --bg-panel-subtle: #F3F2EE;
-            --bg-input: #FFFFFF;
-            --border-color: rgba(15, 23, 42, 0.09);
-            --border-strong: rgba(15, 23, 42, 0.16);
-            --text-primary: #0F172A;
-            --text-secondary: #475569;
-            --accent: #E11D48;
-            --dot-pattern: rgba(15, 23, 42, 0.06);
-            --card-shadow: 0 14px 36px -12px rgba(15, 23, 42, 0.07), 0 0 0 1px rgba(15, 23, 42, 0.04);
-        }
-
-        html.dark {
-            --bg-workspace: #1E2025;
-            --bg-panel: #272A31;
-            --bg-panel-subtle: #30343D;
-            --bg-input: #21242B;
-            --border-color: rgba(255, 255, 255, 0.08);
-            --border-strong: rgba(255, 255, 255, 0.15);
-            --text-primary: #DFDFE3;
-            --text-secondary: #9FA4B0;
-            --accent: #FB7185;
-            --dot-pattern: transparent;
-            --card-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
-        }
-
-        html.dark.dark-warm {
-            --bg-workspace: #22211F;
-            --bg-panel: #2C2B28;
-            --bg-panel-subtle: #363430;
-            --bg-input: #252421;
-            --border-color: rgba(255, 250, 240, 0.08);
-            --border-strong: rgba(255, 250, 240, 0.15);
-            --text-primary: #E5E3DF;
-            --text-secondary: #A8A49C;
-            --accent: #FB7185;
-            --dot-pattern: transparent;
-            --card-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 250, 240, 0.05);
-        }
-
-        * {
-            box-sizing: border-box;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
-        body {
-            background-color: var(--bg-workspace);
-            color: var(--text-primary);
-            background-image:
-                radial-gradient(circle at 55% 0%, rgba(225, 29, 72, 0.045), transparent 55%),
-                radial-gradient(var(--dot-pattern) 1px, transparent 0);
-            background-size: 100% 100%, 24px 24px;
-            transition: background-color 0.25s ease, color 0.25s ease;
-        }
-
-        html.dark body {
-            background-image: none;
-        }
-
-        * {
-            box-sizing: border-box;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
-        body {
-            background-color: var(--bg-workspace);
-            color: var(--text-primary);
-            background-image:
-                radial-gradient(circle at 55% 0%, rgba(225, 29, 72, 0.045), transparent 55%),
-                radial-gradient(var(--dot-pattern) 1px, transparent 0);
-            background-size: 100% 100%, 24px 24px;
-            transition: background-color 0.25s ease, color 0.25s ease;
-        }
-
-        .studio-surface {
-            background-color: var(--bg-panel);
-            border-color: var(--border-color);
-            color: var(--text-primary);
-            box-shadow: var(--card-shadow);
-        }
-
-        .studio-panel {
-            background-color: var(--bg-panel);
-            border-color: var(--border-color);
-            color: var(--text-primary);
-        }
-
-        .studio-subtle {
-            background-color: var(--bg-panel-subtle);
-            border-color: var(--border-color);
-            color: var(--text-primary);
-        }
-
-        .studio-input {
-            background-color: var(--bg-input);
-            border-color: var(--border-strong);
-            color: var(--text-primary);
-        }
-
-        .studio-input:focus {
-            border-color: #E11D48;
-            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
-        }
-
-        .studio-muted {
-            color: var(--text-secondary);
-        }
-
-        /* ลดความจัดจ้านของปุ่มและตัวอักษรสีแดงใน Dark Mode ให้สบายตา ไม่แย่งซีนสีตัวอย่าง */
-        html.dark .bg-\[\#E11D48\] {
-            background-color: #C4455E !important;
-        }
-
-        html.dark .hover\:bg-\[\#BE123C\]:hover,
-        html.dark .hover\:bg-\[\#E11D48\]:hover {
-            background-color: #B03950 !important;
-        }
-
-        html.dark .text-\[\#E11D48\] {
-            color: #F28B9E !important;
-        }
-
-        .num-tabular {
-            font-variant-numeric: tabular-nums;
-        }
-
-        /* Custom Scrollbars */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: rgba(100, 116, 139, 0.35);
-            border-radius: 999px;
-        }
-
-        @media (hover: hover) {
-            ::-webkit-scrollbar-thumb:hover {
-                background: #E11D48;
-            }
-        }
-
-        /* Atelier Pantone-Style Swatch Card Transitions */
-        .atelier-card {
-            transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, border-color 0.2s ease;
-        }
-
-        @media (hover: hover) {
-            .atelier-card:hover {
-                transform: translateY(-3px);
-                border-color: rgba(225, 29, 72, 0.45);
-            }
-        }
-
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-
-        input[type="number"] {
-            -moz-appearance: textfield;
-            appearance: textfield;
-        }
-
-        @media print {
-            body {
-                background: #FFFFFF !important;
-                background-image: none !important;
-                color: #0F172A !important;
-                padding: 0 !important;
-                margin: 0 !important;
-            }
-
-            .no-print {
-                display: none !important;
-            }
-
-            #printPreviewModal {
-                position: static !important;
-                display: block !important;
-                background: #FFFFFF !important;
-                padding: 0 !important;
-                inset: auto !important;
-            }
-
-            #printPreviewModalCard {
-                border: none !important;
-                box-shadow: none !important;
-                max-width: 100% !important;
-                max-height: none !important;
-                background: #FFFFFF !important;
-                color: #0F172A !important;
-            }
-
-            #printableFormulaSheet {
-                background: #FFFFFF !important;
-                color: #0F172A !important;
-                border: 2px solid #0F172A !important;
-                box-shadow: none !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="CSS/Theme.css">
 </head>
 
-<body class="min-h-screen flex flex-col overflow-x-hidden font-sans antialiased selection:bg-[#E11D48] selection:text-white">
+<body
+    class="min-h-screen flex flex-col overflow-x-hidden font-sans antialiased selection:bg-[#E11D48] selection:text-white">
 
     <!-- ===================================================================== -->
     <!-- 1. SHARED GLOBAL NAVBAR PLACEHOLDER                                   -->
@@ -291,7 +47,8 @@
     <!-- ===================================================================== -->
     <!-- 2. ATELIER SHELL: LEFT STUDIO RAIL + WIDE RESPONSIVE STUDIO CANVAS    -->
     <!-- ===================================================================== -->
-    <div class="flex-grow max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6 items-start">
+    <div
+        class="flex-grow max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6 items-start">
 
         <!-- ================================================================= -->
         <!-- LEFT STUDIO RAIL (SIDEBAR + INTEGRATED SOLVER CONTROL)            -->
@@ -300,14 +57,17 @@
             <div class="studio-surface rounded-3xl border p-5 space-y-5">
 
                 <!-- Brand Header -->
-                <div class="flex items-center justify-between lg:justify-start gap-3.5 px-1.5 pb-3.5 border-b border-[var(--border-color)]">
+                <div
+                    class="flex items-center justify-between lg:justify-start gap-3.5 px-1.5 pb-3.5 border-b border-[var(--border-color)]">
                     <div class="flex items-center gap-3.5 min-w-0">
-                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#E11D48] to-[#FB7185] text-white flex items-center justify-center text-base shadow-sm shrink-0">
+                        <div
+                            class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#E11D48] to-[#FB7185] text-white flex items-center justify-center text-base shadow-sm shrink-0">
                             <i class="fa-solid fa-droplet"></i>
                         </div>
                         <div class="min-w-0">
                             <div class="text-sm font-extrabold tracking-wider uppercase truncate">COLOR LAB</div>
-                            <div class="font-mono text-[11px] studio-muted tracking-[0.18em] uppercase">ATELIER SUITE</div>
+                            <div class="font-mono text-[11px] studio-muted tracking-[0.18em] uppercase">ATELIER SUITE
+                            </div>
                         </div>
                     </div>
                     <span id="mobileActiveSystemPill"
@@ -376,13 +136,16 @@
                             </span>
                         </button>
 
-                        <button type="button" onclick="toggleTheme()"
-                            class="px-4 py-3 rounded-2xl hover:bg-[var(--bg-panel-subtle)] font-bold text-sm flex items-center gap-3 transition cursor-pointer studio-muted hover:text-[var(--text-primary)]"
+                        <button id="themeToggleBtn" type="button" onclick="toggleTheme()"
+                            class="w-full px-4 py-3 rounded-2xl hover:bg-[var(--bg-panel-subtle)] font-bold flex items-center gap-3 transition cursor-pointer studio-muted hover:text-[var(--text-primary)] text-left"
                             title="สลับโหมด Alabaster Light / Velvet Midnight Dark">
-                            <i class="fa-solid fa-moon dark:hidden w-4 text-center text-slate-600 shrink-0"></i>
-                            <i class="fa-solid fa-sun hidden dark:inline w-4 text-center text-amber-300 shrink-0"></i>
-                            <span class="dark:hidden truncate">โหมดกลางคืน</span>
-                            <span class="hidden dark:inline truncate">โหมดกลางวัน</span>
+                            <i id="themeToggleIcon"
+                                class="fa-solid fa-moon w-4 text-center text-slate-600 shrink-0"></i>
+                            <span class="min-w-0 flex-1 leading-tight">
+                                <span id="themeToggleLabel" class="block text-sm font-bold truncate">โหมดสว่าง</span>
+                                <span id="themeToggleHint"
+                                    class="block font-mono text-[10px] opacity-75 truncate">กดเพื่อเปลี่ยนเป็นโหมดกลางคืน</span>
+                            </span>
                         </button>
 
                         <div id="darkToneSwitcherBox" class="hidden dark:grid grid-cols-2 gap-1.5 px-1">
@@ -408,9 +171,11 @@
                 <!-- ========================================================= -->
                 <!-- SIDEBAR SOLVER ENGINE PANEL (SHOWN IN SOLVER TAB)         -->
                 <!-- ========================================================= -->
-                <div id="sidebarSolverControlBox" class="hidden pt-3.5 border-t border-[var(--border-color)] space-y-3.5">
+                <div id="sidebarSolverControlBox"
+                    class="hidden pt-3.5 border-t border-[var(--border-color)] space-y-3.5">
                     <div class="px-1.5 flex items-center justify-between gap-2">
-                        <span class="font-mono text-[11px] font-extrabold text-[#E11D48] uppercase tracking-widest flex items-center gap-1.5">
+                        <span
+                            class="font-mono text-[11px] font-extrabold text-[#E11D48] uppercase tracking-widest flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-[#E11D48] animate-pulse"></span>
                             <span>SOLVER ENGINE</span>
                         </span>
@@ -462,7 +227,8 @@
                             <div id="sidebarPreviewColorName" class="text-[11px] font-extrabold truncate">
                                 สีที่ได้: —
                             </div>
-                            <div id="sidebarPreviewColorCode" class="font-mono text-[10px] font-bold text-[#E11D48] truncate">
+                            <div id="sidebarPreviewColorCode"
+                                class="font-mono text-[10px] font-bold text-[#E11D48] truncate">
                                 —
                             </div>
                         </div>
@@ -491,9 +257,11 @@
                     <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12">
 
                         <!-- Left Side: Large Interactive Swatch Preview & Segmented Pigment Ratio Bar (5 Cols) -->
-                        <div class="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between gap-4 border-b lg:border-b-0 lg:border-r border-[var(--border-color)]">
+                        <div
+                            class="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between gap-4 border-b lg:border-b-0 lg:border-r border-[var(--border-color)]">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="font-mono text-xs font-extrabold tracking-[0.18em] uppercase studio-muted flex items-center gap-2">
+                                <span
+                                    class="font-mono text-xs font-extrabold tracking-[0.18em] uppercase studio-muted flex items-center gap-2">
                                     <span class="w-2.5 h-2.5 rounded-full bg-[#E11D48] animate-pulse"></span>
                                     <span>LIVE MIXED SWATCH</span>
                                 </span>
@@ -505,7 +273,8 @@
                             </div>
 
                             <div class="relative group flex-grow flex items-center">
-                                <div id="mixerResultSwatch" onclick="expandTab1MixedResultModal()" title="คลิกเพื่อขยายดูสีเต็มจอ"
+                                <div id="mixerResultSwatch" onclick="expandTab1MixedResultModal()"
+                                    title="คลิกเพื่อขยายดูสีเต็มจอ"
                                     class="w-full h-60 sm:h-72 rounded-2xl border border-[var(--border-color)] shadow-inner flex flex-col items-center justify-center transition-all duration-300 studio-subtle cursor-pointer hover:shadow-lg relative overflow-hidden">
                                     <div id="resultEmptyIcon"
                                         class="w-14 h-14 rounded-2xl studio-panel border flex items-center justify-center text-[#E11D48] text-2xl mb-3 shadow-2xs">
@@ -516,7 +285,8 @@
                                     </span>
                                 </div>
 
-                                <button id="resultSwatchExpandIconBtn" type="button" onclick="expandTab1MixedResultModal()"
+                                <button id="resultSwatchExpandIconBtn" type="button"
+                                    onclick="expandTab1MixedResultModal()"
                                     class="hidden absolute bottom-3.5 right-3.5 px-3.5 py-2 rounded-xl bg-slate-950/85 hover:bg-[#E11D48] text-white font-mono text-xs font-bold flex items-center gap-1.5 backdrop-blur-md transition cursor-pointer"
                                     title="Expand เต็มจอ">
                                     <i class="fa-solid fa-up-right-and-down-left-from-center text-xs"></i>
@@ -552,7 +322,8 @@
                                     </button>
                                 </div>
 
-                                <h1 id="resultColorNameDisplay" class="text-xl sm:text-2xl font-extrabold tracking-tight studio-muted pt-1">
+                                <h1 id="resultColorNameDisplay"
+                                    class="text-xl sm:text-2xl font-extrabold tracking-tight studio-muted pt-1">
                                     ยังไม่มีสีผลลัพธ์ (No Color Mixed)
                                 </h1>
                                 <div id="resultPrimaryCodeDisplay"
@@ -561,14 +332,16 @@
                                         <i class="fa-solid fa-arrow-down text-[#E11D48]"></i>
                                         <span>รอการนำเข้าแม่สีด้านล่างอย่างน้อย 1 ช่อง</span>
                                     </span>
-                                    <span class="font-mono text-sm font-extrabold studio-muted">cmyk( — , — , — , — )</span>
+                                    <span class="font-mono text-sm font-extrabold studio-muted">cmyk( — , — , — , —
+                                        )</span>
                                 </div>
                             </div>
 
                             <!-- Mixing Model & Unit Controls -->
                             <div class="rounded-2xl studio-subtle border p-4 sm:p-5 space-y-3">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <span class="font-mono text-xs font-extrabold studio-muted uppercase tracking-wider flex items-center gap-1.5">
+                                    <span
+                                        class="font-mono text-xs font-extrabold studio-muted uppercase tracking-wider flex items-center gap-1.5">
                                         <i class="fa-solid fa-flask text-[#E11D48]"></i>
                                         <span>โหมดคำนวณผสมสี (MIXING MODEL)</span>
                                     </span>
@@ -582,11 +355,13 @@
 
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
                                     <p id="tab1ActiveModelDesc" class="text-xs studio-muted leading-relaxed">
-                                        เฉลี่ยค่าหมึก C, M, Y, K โดยตรงตามน้ำหนักส่วนผสม (Mass Balance) เหมาะกับโรงผลิตหมึกพิมพ์
+                                        เฉลี่ยค่าหมึก C, M, Y, K โดยตรงตามน้ำหนักส่วนผสม (Mass Balance)
+                                        เหมาะกับโรงผลิตหมึกพิมพ์
                                     </p>
 
                                     <div class="flex items-center gap-2 shrink-0">
-                                        <label for="mixingUnitSelect" class="font-mono text-xs font-bold studio-muted uppercase">
+                                        <label for="mixingUnitSelect"
+                                            class="font-mono text-xs font-bold studio-muted uppercase">
                                             หน่วยตวง:
                                         </label>
                                         <select id="mixingUnitSelect" onchange="changeMixingUnit(this.value)"
@@ -602,13 +377,17 @@
                                     </div>
                                 </div>
 
-                                <details class="text-xs text-amber-800 dark:text-amber-300 pt-1 border-t border-[var(--border-color)]">
-                                    <summary class="cursor-pointer font-bold flex items-center gap-1.5 select-none pt-1">
+                                <details
+                                    class="text-xs text-amber-800 dark:text-amber-300 pt-1 border-t border-[var(--border-color)]">
+                                    <summary
+                                        class="cursor-pointer font-bold flex items-center gap-1.5 select-none pt-1">
                                         <i class="fa-solid fa-circle-info text-amber-500"></i>
                                         <span>หมายเหตุความคลาดเคลื่อนสีหน้าจอ vs งานจริง</span>
                                     </summary>
                                     <p id="tab1ActiveModelNoticeText" class="mt-1.5 pl-4 leading-relaxed opacity-90">
-                                        หมายเหตุ: คำนวณจากค่าเฉลี่ยหมึกโดยตรง (Mass Balance) สี Preview บนหน้าจอเป็นการจำลองด้วยแสง sRGB และยังไม่รวมปัจจัยการซึมหมึกของกระดาษ (Dot Gain) หรือสภาพแสงหน้างาน
+                                        หมายเหตุ: คำนวณจากค่าเฉลี่ยหมึกโดยตรง (Mass Balance) สี Preview
+                                        บนหน้าจอเป็นการจำลองด้วยแสง sRGB และยังไม่รวมปัจจัยการซึมหมึกของกระดาษ (Dot
+                                        Gain) หรือสภาพแสงหน้างาน
                                     </p>
                                 </details>
                             </div>
@@ -617,7 +396,8 @@
                             <div class="space-y-3">
                                 <div id="tab1BreakdownMount"></div>
 
-                                <div id="tab1ActionButtonsRow" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 opacity-40 pointer-events-none transition-opacity">
+                                <div id="tab1ActionButtonsRow"
+                                    class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 opacity-40 pointer-events-none transition-opacity">
                                     <button type="button" onclick="openSaveRecipeModal('mixer')"
                                         class="py-3 px-3 rounded-xl studio-subtle border hover:border-[#E11D48] hover:text-[#E11D48] font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
                                         <i class="fa-regular fa-bookmark text-[#E11D48]"></i>
@@ -665,7 +445,8 @@
                             <span id="topFormatTitle" class="hidden md:inline truncate max-w-xs">CMYK</span>
                             <span class="hidden md:inline">&bull;</span>
                             <span>ตัวอย่าง:</span>
-                            <span id="topFormatExample" class="font-extrabold text-[#E11D48]">cmyk(0%, 100%, 100%, 0%)</span>
+                            <span id="topFormatExample" class="font-extrabold text-[#E11D48]">cmyk(0%, 100%, 100%,
+                                0%)</span>
                         </div>
                     </div>
 
@@ -691,7 +472,8 @@
                             <div id="solverTargetDraftSwatch"
                                 class="h-32 p-5 studio-subtle border-b border-[var(--border-color)] flex flex-col justify-between transition-colors">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="px-2.5 py-0.5 rounded-lg bg-slate-950/85 text-white font-mono text-[10px] font-extrabold tracking-wider shadow-2xs">
+                                    <span
+                                        class="px-2.5 py-0.5 rounded-lg bg-slate-950/85 text-white font-mono text-[10px] font-extrabold tracking-wider shadow-2xs">
                                         STEP 1 • TARGET COLOR
                                     </span>
                                     <span id="solverTargetDraftName"
@@ -700,7 +482,8 @@
                                     </span>
                                 </div>
 
-                                <div id="solverTargetDraftPreviewText" class="font-mono text-xs font-extrabold studio-muted truncate">
+                                <div id="solverTargetDraftPreviewText"
+                                    class="font-mono text-xs font-extrabold studio-muted truncate">
                                     กรอกค่าสี ดูดสี หรือเลือกจากคลังสีเพื่อดูพรีวิวก่อนตั้งค่า
                                 </div>
                             </div>
@@ -708,26 +491,31 @@
                             <!-- Bottom Control & Input Body -->
                             <div class="p-5 sm:p-6 space-y-4 flex-grow flex flex-col justify-between">
                                 <div class="space-y-4">
-                                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border-color)]">
+                                    <div
+                                        class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border-color)]">
                                         <div id="solverTargetScaleToggle"
                                             class="inline-flex items-center studio-subtle border rounded-lg p-0.5 font-mono text-[10px] font-extrabold">
-                                            <button id="solverScalePctBtn" type="button" onclick="setSolverTargetInputMode('percent')"
+                                            <button id="solverScalePctBtn" type="button"
+                                                onclick="setSolverTargetInputMode('percent')"
                                                 class="px-2.5 py-1 rounded-md transition cursor-pointer bg-[#E11D48] text-white">
                                                 %
                                             </button>
-                                            <button id="solverScaleDecBtn" type="button" onclick="setSolverTargetInputMode('decimal')"
+                                            <button id="solverScaleDecBtn" type="button"
+                                                onclick="setSolverTargetInputMode('decimal')"
                                                 class="px-2.5 py-1 rounded-md transition cursor-pointer studio-muted">
                                                 ทศนิยม
                                             </button>
                                         </div>
 
                                         <div class="flex items-center gap-1.5">
-                                            <button type="button" onclick="runUniversalScreenSampler('solver-target', -1)"
+                                            <button type="button"
+                                                onclick="runUniversalScreenSampler('solver-target', -1)"
                                                 class="py-1.5 px-2.5 rounded-lg studio-subtle border hover:border-[#E11D48] hover:text-[#E11D48] font-bold text-[11px] flex items-center gap-1 transition cursor-pointer">
                                                 <i class="fa-solid fa-eye-dropper text-[#E11D48]"></i>
                                                 <span>ดูดจอ</span>
                                             </button>
-                                            <button type="button" onclick="runUniversalImageSampler('solver-target', -1)"
+                                            <button type="button"
+                                                onclick="runUniversalImageSampler('solver-target', -1)"
                                                 class="py-1.5 px-2.5 rounded-lg studio-subtle border hover:border-[#E11D48] hover:text-[#E11D48] font-bold text-[11px] flex items-center gap-1 transition cursor-pointer">
                                                 <i class="fa-regular fa-image text-[#E11D48]"></i>
                                                 <span>รูปภาพ</span>
@@ -754,7 +542,8 @@
                                         <i class="fa-solid fa-check"></i>
                                         <span>ตั้งเป็นสีเป้าหมาย</span>
                                     </button>
-                                    <button id="solverCancelEditTargetBtn" type="button" onclick="cancelSolverTargetEdit()"
+                                    <button id="solverCancelEditTargetBtn" type="button"
+                                        onclick="cancelSolverTargetEdit()"
                                         class="hidden py-2.5 px-3.5 rounded-xl studio-subtle border hover:border-[#E11D48] font-bold text-xs transition cursor-pointer">
                                         ยกเลิก
                                     </button>
@@ -763,14 +552,16 @@
                         </div>
 
                         <!-- Confirmed Active Target Stage (#solverTargetExpandedView) -->
-                        <div id="solverTargetExpandedView" class="hidden p-5 sm:p-6 flex-col justify-between h-full space-y-4 relative">
+                        <div id="solverTargetExpandedView"
+                            class="hidden p-5 sm:p-6 flex-col justify-between h-full space-y-4 relative">
                             <div id="solverTargetAmbientGlow"
                                 class="pointer-events-none absolute -top-12 -left-12 w-72 h-72 rounded-full blur-3xl opacity-90 transition-all duration-500"
                                 style="background: radial-gradient(circle, rgba(225, 29, 72, 0.25), transparent 70%);">
                             </div>
 
                             <div class="relative z-10 flex items-center justify-between gap-2 shrink-0">
-                                <span class="px-2.5 py-1 rounded-lg bg-[#E11D48] text-white font-mono text-[10px] font-bold tracking-wider">
+                                <span
+                                    class="px-2.5 py-1 rounded-lg bg-[#E11D48] text-white font-mono text-[10px] font-bold tracking-wider">
                                     STEP 1 • TARGET COLOR
                                 </span>
                                 <div class="flex items-center gap-1.5">
@@ -795,15 +586,20 @@
                             <div id="solverTargetHeroSwatch" onclick="expandSolverTargetModal()"
                                 class="relative z-10 w-full flex-grow min-h-[260px] rounded-2xl border border-black/10 p-5 flex flex-col justify-between cursor-pointer transition-all hover:scale-[1.01]"
                                 style="background-color: #E11D48;">
-                                <span class="self-start px-2.5 py-1 rounded-lg bg-slate-950/80 text-white font-mono text-[10px] font-bold">
+                                <span
+                                    class="self-start px-2.5 py-1 rounded-lg bg-slate-950/80 text-white font-mono text-[10px] font-bold">
                                     TARGET SWATCH
                                 </span>
                                 <div class="flex items-end justify-between gap-3">
                                     <div class="min-w-0">
-                                        <div id="solverTargetName" class="text-lg sm:text-xl font-extrabold truncate text-white">—</div>
-                                        <div id="solverTargetCodeDisplay" class="font-mono text-xs sm:text-sm font-extrabold truncate text-white/90 mt-0.5">—</div>
+                                        <div id="solverTargetName"
+                                            class="text-lg sm:text-xl font-extrabold truncate text-white">—</div>
+                                        <div id="solverTargetCodeDisplay"
+                                            class="font-mono text-xs sm:text-sm font-extrabold truncate text-white/90 mt-0.5">
+                                            —</div>
                                     </div>
-                                    <button type="button" onclick="event.stopPropagation(); copyToClipboardSafe(document.getElementById('solverTargetCodeDisplay').textContent)"
+                                    <button type="button"
+                                        onclick="event.stopPropagation(); copyToClipboardSafe(document.getElementById('solverTargetCodeDisplay').textContent)"
                                         class="px-3 py-1.5 rounded-xl bg-slate-950/80 hover:bg-slate-950 text-white font-bold text-[11px] flex items-center gap-1.5 shrink-0 cursor-pointer">
                                         <i class="fa-regular fa-copy"></i>
                                         <span>คัดลอก</span>
@@ -814,11 +610,14 @@
                     </section>
 
                     <!-- RIGHT (7 COLS): RECOMMENDED FORMULAS & COMPARISON STAGE -->
-                    <section class="lg:col-span-7 studio-surface rounded-3xl border overflow-hidden flex flex-col justify-between">
-                        <div class="px-5 sm:px-6 py-4 border-b border-[var(--border-color)] flex flex-wrap items-center justify-between gap-2.5">
+                    <section
+                        class="lg:col-span-7 studio-surface rounded-3xl border overflow-hidden flex flex-col justify-between">
+                        <div
+                            class="px-5 sm:px-6 py-4 border-b border-[var(--border-color)] flex flex-wrap items-center justify-between gap-2.5">
                             <div class="flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full bg-[#E11D48] animate-pulse"></span>
-                                <span class="font-mono text-[11px] font-extrabold tracking-wider uppercase studio-muted">
+                                <span
+                                    class="font-mono text-[11px] font-extrabold tracking-wider uppercase studio-muted">
                                     RECOMMENDED FORMULAS &amp; COMPARISON STAGE
                                 </span>
                             </div>
@@ -831,23 +630,28 @@
                                     class="px-2.5 py-1 rounded-lg bg-[#E11D48]/12 text-[#E11D48] font-mono text-[10px] font-extrabold">
                                     พร้อมคำนวณ
                                 </span>
-                                <button id="rightStageCalculateBtn" type="button" onclick="calculateSolverFormulas(true)"
+                                <button id="rightStageCalculateBtn" type="button"
+                                    onclick="calculateSolverFormulas(true)"
                                     class="px-3.5 py-1.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer group">
-                                    <i class="fa-solid fa-wand-magic-sparkles group-hover:rotate-12 transition-transform"></i>
+                                    <i
+                                        class="fa-solid fa-wand-magic-sparkles group-hover:rotate-12 transition-transform"></i>
                                     <span>คำนวณสูตรแนะนำ</span>
                                 </button>
                             </div>
                         </div>
 
-                        <div id="solverResultsMount" class="p-5 sm:p-6 space-y-5 flex-grow flex flex-col justify-between"></div>
+                        <div id="solverResultsMount"
+                            class="p-5 sm:p-6 space-y-5 flex-grow flex flex-col justify-between"></div>
                     </section>
                 </div>
 
                 <!-- MIDDLE ROW: STEP 2 • COMPACT HORIZONTAL FILTER & UNIT TOOLBAR -->
-                <section class="studio-surface rounded-3xl border px-4 sm:px-5 py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                <section
+                    class="studio-surface rounded-3xl border px-4 sm:px-5 py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
                     <div class="flex flex-wrap xl:flex-nowrap items-center gap-x-3.5 gap-y-2.5">
                         <div class="flex items-center gap-2 pr-3 border-r border-[var(--border-color)] shrink-0">
-                            <span class="px-2.5 py-1 rounded-lg bg-[#E11D48] text-white font-mono text-xs font-extrabold tracking-wider shadow-2xs">
+                            <span
+                                class="px-2.5 py-1 rounded-lg bg-[#E11D48] text-white font-mono text-xs font-extrabold tracking-wider shadow-2xs">
                                 STEP 2
                             </span>
                             <span class="text-sm font-extrabold whitespace-nowrap">ตัวกรองคำนวณสูตร</span>
@@ -855,10 +659,12 @@
 
                         <!-- Total Volume + Integrated Unit Selector -->
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <label for="solverTotalVolumeInput" class="text-xs font-bold studio-muted whitespace-nowrap">
+                            <label for="solverTotalVolumeInput"
+                                class="text-xs font-bold studio-muted whitespace-nowrap">
                                 ปริมาณรวม:
                             </label>
-                            <div class="inline-flex items-center h-10 rounded-xl studio-input border focus-within:border-[#E11D48] focus-within:ring-2 focus-within:ring-[#E11D48]/15 overflow-hidden transition">
+                            <div
+                                class="inline-flex items-center h-10 rounded-xl studio-input border focus-within:border-[#E11D48] focus-within:ring-2 focus-within:ring-[#E11D48]/15 overflow-hidden transition">
                                 <input id="solverTotalVolumeInput" type="number" min="0.1" step="any" value="100"
                                     oninput="updateSolverTotalVolume(this.value)" placeholder="100"
                                     class="w-20 h-full px-2 bg-transparent outline-none font-mono text-sm font-extrabold text-center num-tabular" />
@@ -878,7 +684,8 @@
 
                         <!-- Recipe Count -->
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <label for="solverRecipeCountInput" class="text-xs font-bold studio-muted whitespace-nowrap">
+                            <label for="solverRecipeCountInput"
+                                class="text-xs font-bold studio-muted whitespace-nowrap">
                                 จำนวนสูตร:
                             </label>
                             <input id="solverRecipeCountInput" type="number" min="1" max="100" step="1" value="10"
@@ -897,9 +704,11 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between xl:justify-end gap-2.5 pt-2.5 xl:pt-0 border-t xl:border-t-0 border-[var(--border-color)] shrink-0">
+                    <div
+                        class="flex items-center justify-between xl:justify-end gap-2.5 pt-2.5 xl:pt-0 border-t xl:border-t-0 border-[var(--border-color)] shrink-0">
                         <span class="text-xs studio-muted whitespace-nowrap">
-                            นำเข้า: <strong id="solverFilterPrimaryStatusText" class="font-mono text-[#E11D48]">0 แม่สี</strong>
+                            นำเข้า: <strong id="solverFilterPrimaryStatusText" class="font-mono text-[#E11D48]">0
+                                แม่สี</strong>
                         </span>
 
                         <button type="button" onclick="resetSolverOnly(true)"
@@ -913,7 +722,8 @@
                 <section class="space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3 px-1">
                         <div class="flex flex-wrap items-center gap-2.5">
-                            <span class="px-3 py-1 rounded-lg bg-[#E11D48] text-white font-mono text-xs font-extrabold tracking-wider shadow-2xs">
+                            <span
+                                class="px-3 py-1 rounded-lg bg-[#E11D48] text-white font-mono text-xs font-extrabold tracking-wider shadow-2xs">
                                 STEP 3
                             </span>
                             <h3 class="text-lg font-extrabold tracking-tight">
@@ -939,7 +749,8 @@
     <!-- Hidden Shared Native Color Picker & Image File Input -->
     <input id="hiddenNativeColorInput" type="color" class="sr-only" aria-hidden="true" />
     <input id="hiddenImageFileInput" type="file" accept="image/*" class="sr-only" aria-hidden="true" />
-    <input id="hiddenImportRecipesJsonInput" type="file" accept=".json,application/json" onchange="handleImportRecipesJsonFile(event)" class="sr-only" aria-hidden="true" />
+    <input id="hiddenImportRecipesJsonInput" type="file" accept=".json,application/json"
+        onchange="handleImportRecipesJsonFile(event)" class="sr-only" aria-hidden="true" />
 
     <!-- ===================================================================== -->
     <!-- MODAL 1: UNIVERSAL LARGE EXPAND COLOR MODAL (#expandColorModal)       -->
@@ -949,11 +760,13 @@
         <div class="studio-panel border rounded-3xl max-w-6xl w-full h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="bg-slate-950 text-white px-5 sm:px-6 py-3.5 flex items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-[#E11D48]/20 border border-[#E11D48]/40 text-[#FB7185] flex items-center justify-center text-sm shrink-0">
+                    <div
+                        class="w-9 h-9 rounded-xl bg-[#E11D48]/20 border border-[#E11D48]/40 text-[#FB7185] flex items-center justify-center text-sm shrink-0">
                         <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
                     </div>
                     <div class="min-w-0">
-                        <h3 id="expandModalHeaderTitle" class="text-sm sm:text-base font-extrabold tracking-wide truncate">
+                        <h3 id="expandModalHeaderTitle"
+                            class="text-sm sm:text-base font-extrabold tracking-wide truncate">
                             ขยายรายละเอียดสีขนาดใหญ่
                         </h3>
                         <p id="expandModalHeaderSub" class="text-[11px] text-slate-400 font-mono truncate">
@@ -971,7 +784,8 @@
 
             <div id="expandModalBody" class="p-3 sm:p-5 overflow-y-auto flex-grow flex flex-col"></div>
 
-            <div class="px-5 sm:px-6 py-3 studio-subtle border-t flex items-center justify-between text-xs studio-muted shrink-0">
+            <div
+                class="px-5 sm:px-6 py-3 studio-subtle border-t flex items-center justify-between text-xs studio-muted shrink-0">
                 <span>กด <strong class="font-mono">Esc</strong> หรือคลิกด้านนอกเพื่อปิด</span>
                 <button type="button" onclick="closeExpandColorModal()"
                     class="px-5 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-bold text-xs transition cursor-pointer">
@@ -988,7 +802,8 @@
         class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
         <div id="printPreviewModalCard"
             class="studio-panel border rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-            <div class="no-print bg-slate-950 text-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 shrink-0">
+            <div
+                class="no-print bg-slate-950 text-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-2.5">
                     <span class="px-2.5 py-1 rounded-lg bg-[#E11D48] text-white font-mono text-[10px] font-bold">
                         PRINT PREVIEW
@@ -1014,7 +829,8 @@
             <div class="p-5 sm:p-7 overflow-y-auto flex-grow studio-subtle">
                 <div id="printableFormulaSheet"
                     class="bg-white text-slate-900 border-2 border-slate-900 rounded-2xl p-6 sm:p-8 space-y-6">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-slate-900">
+                    <div
+                        class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-slate-900">
                         <div>
                             <div class="font-mono text-xs font-extrabold tracking-widest text-[#E11D48]">
                                 CLEVERTENSAI // COLOR MIXING FORMULA SHEET
@@ -1024,8 +840,10 @@
                         <div class="font-mono text-xs text-left sm:text-right text-slate-600 space-y-0.5">
                             <div>วันที่: <strong id="printSheetDate" class="text-slate-950">—</strong></div>
                             <div>หน่วยตวง: <strong id="printSheetUnit" class="text-slate-950">—</strong></div>
-                            <div>ระบบสีที่เลือก: <strong id="printSheetFormat" class="text-[#E11D48]">CMYK</strong></div>
-                            <div>โหมดผสมสี: <strong id="printSheetModel" class="text-slate-950">CMYK Direct</strong></div>
+                            <div>ระบบสีที่เลือก: <strong id="printSheetFormat" class="text-[#E11D48]">CMYK</strong>
+                            </div>
+                            <div>โหมดผสมสี: <strong id="printSheetModel" class="text-slate-950">CMYK Direct</strong>
+                            </div>
                         </div>
                     </div>
 
@@ -1038,7 +856,8 @@
                                 สีผลลัพธ์สุดท้าย (<span id="printCodeFormatLabel">CMYK</span>)
                             </div>
                             <div id="printResultToneText" class="text-base font-extrabold text-slate-950">—</div>
-                            <div id="printResultCodeText" class="font-mono text-sm font-extrabold text-[#E11D48]">—</div>
+                            <div id="printResultCodeText" class="font-mono text-sm font-extrabold text-[#E11D48]">—
+                            </div>
                         </div>
                     </div>
 
@@ -1049,7 +868,8 @@
                                     <th class="py-2.5 px-3 border border-slate-800">ลำดับ</th>
                                     <th class="py-2.5 px-3 border border-slate-800">สี</th>
                                     <th class="py-2.5 px-3 border border-slate-800">ชื่อสี</th>
-                                    <th id="printTableCodeHeader" class="py-2.5 px-3 border border-slate-800">โค้ดสีที่กรอก (CMYK)</th>
+                                    <th id="printTableCodeHeader" class="py-2.5 px-3 border border-slate-800">
+                                        โค้ดสีที่กรอก (CMYK)</th>
                                     <th class="py-2.5 px-3 border border-slate-800 text-right">ปริมาณ</th>
                                     <th class="py-2.5 px-3 border border-slate-800 text-right">สัดส่วน</th>
                                 </tr>
@@ -1057,8 +877,10 @@
                             <tbody id="printSheetRows"></tbody>
                             <tfoot>
                                 <tr class="bg-slate-100 font-mono font-extrabold text-slate-950">
-                                    <td colspan="4" class="py-2.5 px-3 border border-slate-300 text-right">รวมปริมาณทั้งหมด</td>
-                                    <td id="printSheetTotalQty" class="py-2.5 px-3 border border-slate-300 text-right">0 ส่วน (Part)</td>
+                                    <td colspan="4" class="py-2.5 px-3 border border-slate-300 text-right">
+                                        รวมปริมาณทั้งหมด</td>
+                                    <td id="printSheetTotalQty" class="py-2.5 px-3 border border-slate-300 text-right">0
+                                        ส่วน (Part)</td>
                                     <td class="py-2.5 px-3 border border-slate-300 text-right">100.0%</td>
                                 </tr>
                             </tfoot>
@@ -1071,7 +893,8 @@
                         <span id="printSheetNoticeText">—</span>
                     </div>
 
-                    <div class="pt-3 border-t border-slate-300 flex items-center justify-between font-mono text-[10px] text-slate-500">
+                    <div
+                        class="pt-3 border-t border-slate-300 flex items-center justify-between font-mono text-[10px] text-slate-500">
                         <span>CLEVERTENSAI Color Mixer &amp; Formula Studio</span>
                         <span>&copy; 2026 Clever Tensai</span>
                     </div>
@@ -1085,10 +908,12 @@
     <!-- ===================================================================== -->
     <div id="systemSelectorModal" onclick="if (event.target === this) closeSystemSelectorModal()"
         class="no-print hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
-        <div class="studio-panel border rounded-3xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+        <div
+            class="studio-panel border rounded-3xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="bg-slate-950 text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-[#E11D48]/20 border border-[#E11D48]/40 text-[#FB7185] flex items-center justify-center text-base shrink-0">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-[#E11D48]/20 border border-[#E11D48]/40 text-[#FB7185] flex items-center justify-center text-base shrink-0">
                         <i class="fa-solid fa-layer-group"></i>
                     </div>
                     <div>
@@ -1112,7 +937,8 @@
                 <div id="colorSystemsModalGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
             </div>
 
-            <div class="px-5 sm:px-6 py-3.5 studio-subtle border-t flex items-center justify-between text-xs studio-muted shrink-0">
+            <div
+                class="px-5 sm:px-6 py-3.5 studio-subtle border-t flex items-center justify-between text-xs studio-muted shrink-0">
                 <span>ค่าเริ่มต้นของระบบคือ <strong class="font-mono text-[#E11D48]">CMYK</strong></span>
                 <button type="button" onclick="closeSystemSelectorModal()"
                     class="px-4 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-bold text-xs transition cursor-pointer">
@@ -1127,10 +953,12 @@
     <!-- ===================================================================== -->
     <div id="sampleColorsModal" onclick="if (event.target === this) closeSampleColorsModal()"
         class="no-print hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
-        <div class="studio-panel border rounded-3xl max-w-6xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+        <div
+            class="studio-panel border rounded-3xl max-w-6xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="bg-slate-950 text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-[#E11D48]/20 border border-[#E11D48]/40 text-[#FB7185] flex items-center justify-center text-base shrink-0">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-[#E11D48]/20 border border-[#E11D48]/40 text-[#FB7185] flex items-center justify-center text-base shrink-0">
                         <i class="fa-solid fa-swatchbook"></i>
                     </div>
                     <div class="min-w-0">
@@ -1138,7 +966,8 @@
                             คลังตัวอย่างสี (240 เฉดสีมาตรฐาน • 12 หมวดหมู่)
                         </h3>
                         <p id="sampleModalContextDesc" class="text-[11px] text-slate-400 font-mono truncate">
-                            ACTIVE SYSTEM: <span id="sampleModalActiveFormat" class="text-[#FB7185] font-bold">CMYK</span> • คลิกคัดลอกหรือนำเข้าช่องสี
+                            ACTIVE SYSTEM: <span id="sampleModalActiveFormat"
+                                class="text-[#FB7185] font-bold">CMYK</span> • คลิกคัดลอกหรือนำเข้าช่องสี
                         </p>
                     </div>
                 </div>
@@ -1150,12 +979,17 @@
                 </button>
             </div>
 
-            <div id="sampleDestinationBar" class="px-5 sm:px-6 py-2.5 studio-panel border-b flex flex-wrap items-center justify-between gap-2 shrink-0"></div>
+            <div id="sampleDestinationBar"
+                class="px-5 sm:px-6 py-2.5 studio-panel border-b flex flex-wrap items-center justify-between gap-2 shrink-0">
+            </div>
 
-            <div class="px-5 sm:px-6 py-3 studio-subtle border-b flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0">
-                <div id="sampleCategoryTabs" class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 lg:flex-wrap"></div>
+            <div
+                class="px-5 sm:px-6 py-3 studio-subtle border-b flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0">
+                <div id="sampleCategoryTabs"
+                    class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 lg:flex-wrap"></div>
                 <div class="relative w-full lg:w-64 shrink-0">
-                    <i class="fa-solid fa-magnifying-glass studio-muted text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <i
+                        class="fa-solid fa-magnifying-glass studio-muted text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                     <input id="sampleSearchInput" type="text" oninput="handleSampleSearchInput(this.value)"
                         placeholder="ค้นหาชื่อสี หรือ โค้ดสี..."
                         class="w-full h-9 pl-9 pr-3 rounded-xl studio-input border outline-none text-xs font-bold" />
@@ -1163,11 +997,14 @@
             </div>
 
             <div class="p-5 sm:p-6 overflow-y-auto flex-grow">
-                <div id="sampleColorsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
+                <div id="sampleColorsGrid"
+                    class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
             </div>
 
-            <div class="px-5 sm:px-6 py-3.5 studio-subtle border-t flex items-center justify-between gap-2 text-xs studio-muted shrink-0">
-                <span id="sampleModalFooterHint" class="truncate">คลิก <strong class="text-[#E11D48]">นำเข้า</strong> เพื่อแสดงพรีวิวบนการ์ดที่เลือก</span>
+            <div
+                class="px-5 sm:px-6 py-3.5 studio-subtle border-t flex items-center justify-between gap-2 text-xs studio-muted shrink-0">
+                <span id="sampleModalFooterHint" class="truncate">คลิก <strong class="text-[#E11D48]">นำเข้า</strong>
+                    เพื่อแสดงพรีวิวบนการ์ดที่เลือก</span>
                 <button type="button" onclick="closeSampleColorsModal()"
                     class="px-4 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-bold text-xs transition cursor-pointer shrink-0">
                     ปิดหน้าต่าง
@@ -1181,10 +1018,12 @@
     <!-- ===================================================================== -->
     <div id="imageSamplerModal" onclick="if (event.target === this) closeImageSamplerModal()"
         class="no-print hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
-        <div class="studio-panel border rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+        <div
+            class="studio-panel border rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="bg-slate-950 text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-[#E11D48]/20 border border-[#E11D48]/40 text-[#FB7185] flex items-center justify-center text-base shrink-0">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-[#E11D48]/20 border border-[#E11D48]/40 text-[#FB7185] flex items-center justify-center text-base shrink-0">
                         <i class="fa-solid fa-eye-dropper"></i>
                     </div>
                     <div>
@@ -1192,7 +1031,9 @@
                             ดูดสีจากรูปภาพ (Image Pixel Eyedropper)
                         </h3>
                         <p class="text-[11px] text-slate-400">
-                            เลื่อนเมาส์เพื่อส่องแว่นขยายและคลิกเลือกจุดสี ระบบแปลงเป็นโค้ด <span id="imgSamplerActiveFmt" class="font-mono text-[#FB7185] font-bold">CMYK</span> อัตโนมัติ
+                            เลื่อนเมาส์เพื่อส่องแว่นขยายและคลิกเลือกจุดสี ระบบแปลงเป็นโค้ด <span
+                                id="imgSamplerActiveFmt" class="font-mono text-[#FB7185] font-bold">CMYK</span>
+                            อัตโนมัติ
                         </p>
                     </div>
                 </div>
@@ -1204,14 +1045,17 @@
             </div>
 
             <div class="p-5 sm:p-6 overflow-y-auto flex-grow space-y-4">
-                <div class="relative rounded-2xl studio-subtle border p-3 flex items-center justify-center overflow-hidden min-h-[240px]">
-                    <canvas id="imageSamplerCanvas" class="max-w-full max-h-[48vh] rounded-xl cursor-crosshair shadow-sm"></canvas>
+                <div
+                    class="relative rounded-2xl studio-subtle border p-3 flex items-center justify-center overflow-hidden min-h-[240px]">
+                    <canvas id="imageSamplerCanvas"
+                        class="max-w-full max-h-[48vh] rounded-xl cursor-crosshair shadow-sm"></canvas>
                     <!-- Magnifier Loupe Canvas -->
                     <canvas id="imageMagnifierLoupe" width="96" height="96"
                         class="hidden pointer-events-none absolute top-3 right-3 rounded-2xl border-2 border-[#E11D48] shadow-xl bg-slate-950"></canvas>
                 </div>
 
-                <div class="rounded-2xl studio-subtle border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div
+                    class="rounded-2xl studio-subtle border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
                         <div id="imgSamplerPickedSwatch"
                             class="w-12 h-12 rounded-xl border-2 border-[var(--border-color)] shrink-0 shadow-2xs"
@@ -1243,7 +1087,8 @@
         <div class="studio-panel border rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
             <div class="bg-slate-950 text-white px-5 py-4 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center">
+                    <div
+                        class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center">
                         <i class="fa-solid fa-triangle-exclamation"></i>
                     </div>
                     <div>
@@ -1259,16 +1104,19 @@
 
             <div class="p-5 sm:p-6 space-y-4">
                 <div class="rounded-2xl studio-subtle border p-4 flex items-center gap-3.5">
-                    <div id="dupModalSwatch" class="w-14 h-14 rounded-xl border-2 border-[var(--border-color)] shrink-0 shadow-2xs"></div>
+                    <div id="dupModalSwatch"
+                        class="w-14 h-14 rounded-xl border-2 border-[var(--border-color)] shrink-0 shadow-2xs"></div>
                     <div class="min-w-0">
                         <div id="dupModalColorName" class="font-extrabold text-sm truncate">—</div>
-                        <div id="dupModalColorCode" class="font-mono text-xs font-bold text-[#E11D48] break-all mt-0.5">—</div>
+                        <div id="dupModalColorCode" class="font-mono text-xs font-bold text-[#E11D48] break-all mt-0.5">
+                            —</div>
                         <div id="dupModalSlotInfo" class="text-[11px] studio-muted mt-1">—</div>
                     </div>
                 </div>
 
                 <p class="text-xs studio-muted leading-relaxed">
-                    สีนี้มีอยู่ในช่องผสมแล้ว คุณต้องการ <strong class="text-[var(--text-primary)]">ยกเลิก</strong> หรือ <strong class="text-[#E11D48]">บวกเพิ่ม (+1)</strong> เข้าไปในช่องสีเดิม?
+                    สีนี้มีอยู่ในช่องผสมแล้ว คุณต้องการ <strong class="text-[var(--text-primary)]">ยกเลิก</strong> หรือ
+                    <strong class="text-[#E11D48]">บวกเพิ่ม (+1)</strong> เข้าไปในช่องสีเดิม?
                 </p>
 
                 <div class="grid grid-cols-2 gap-2.5 pt-1">
@@ -1294,7 +1142,8 @@
         <div class="studio-panel border rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
             <div class="bg-slate-950 text-white px-5 py-4 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-[#E11D48]/20 border border-[#E11D48]/40 text-[#FB7185] flex items-center justify-center">
+                    <div
+                        class="w-9 h-9 rounded-xl bg-[#E11D48]/20 border border-[#E11D48]/40 text-[#FB7185] flex items-center justify-center">
                         <i class="fa-solid fa-bookmark"></i>
                     </div>
                     <div>
@@ -1310,9 +1159,11 @@
 
             <div class="p-5 sm:p-6 space-y-4">
                 <div class="rounded-2xl studio-subtle border p-3.5 flex items-center gap-3.5">
-                    <div id="saveRecipePreviewSwatch" class="w-14 h-14 rounded-xl border border-black/15 shrink-0 shadow-2xs"></div>
+                    <div id="saveRecipePreviewSwatch"
+                        class="w-14 h-14 rounded-xl border border-black/15 shrink-0 shadow-2xs"></div>
                     <div class="min-w-0">
-                        <div id="saveRecipePreviewCode" class="font-mono text-xs font-extrabold text-[#E11D48] break-all">—</div>
+                        <div id="saveRecipePreviewCode"
+                            class="font-mono text-xs font-extrabold text-[#E11D48] break-all">—</div>
                         <div id="saveRecipePreviewMeta" class="text-[11px] studio-muted mt-1">—</div>
                     </div>
                 </div>
@@ -1347,10 +1198,12 @@
     <!-- ===================================================================== -->
     <div id="savedRecipesListModal" onclick="if (event.target === this) closeSavedRecipesModal()"
         class="no-print hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
-        <div class="studio-panel border rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+        <div
+            class="studio-panel border rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="bg-slate-950 text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-[#E11D48]/20 border border-[#E11D48]/40 text-[#FB7185] flex items-center justify-center text-base shrink-0">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-[#E11D48]/20 border border-[#E11D48]/40 text-[#FB7185] flex items-center justify-center text-base shrink-0">
                         <i class="fa-solid fa-bookmark"></i>
                     </div>
                     <div class="min-w-0">
@@ -1370,7 +1223,8 @@
                 </button>
             </div>
 
-            <div class="px-5 sm:px-6 py-3 studio-subtle border-b flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div
+                class="px-5 sm:px-6 py-3 studio-subtle border-b flex flex-wrap items-center justify-between gap-2 shrink-0">
                 <span id="savedRecipesModalCountText" class="font-mono text-xs font-extrabold text-[#E11D48]">
                     ทั้งหมด 0 สูตร
                 </span>
@@ -1391,7 +1245,8 @@
                     </div>
 
                     <div class="relative flex-grow sm:w-56">
-                        <i class="fa-solid fa-magnifying-glass studio-muted text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <i
+                            class="fa-solid fa-magnifying-glass studio-muted text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                         <input id="savedRecipesSearchInput" type="text" oninput="renderSavedRecipesModal()"
                             placeholder="ค้นหาชื่อสูตร หรือ โค้ดสี..."
                             class="w-full h-9 pl-9 pr-3 rounded-xl studio-input border outline-none text-xs font-bold" />
@@ -1401,7 +1256,8 @@
 
             <div id="savedRecipesGridMount" class="p-5 sm:p-6 overflow-y-auto flex-grow space-y-3"></div>
 
-            <div class="px-5 sm:px-6 py-3.5 studio-subtle border-t flex items-center justify-between gap-2 text-xs studio-muted shrink-0">
+            <div
+                class="px-5 sm:px-6 py-3.5 studio-subtle border-t flex items-center justify-between gap-2 text-xs studio-muted shrink-0">
                 <span>ข้อมูลถูกเก็บไว้ในเครื่องของคุณอย่างปลอดภัย</span>
                 <button type="button" onclick="closeSavedRecipesModal()"
                     class="px-4 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-bold text-xs transition cursor-pointer">
@@ -1438,268 +1294,268 @@
         // =====================================================================
         const NAMED_COLORS_REF = [
             // 1. แม่สี & มาตรฐานงานพิมพ์ (20)
-            { name: 'แดงแม่สี (RYB Red)', hex: '#E63946', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 3020', pantone: 'PMS 185 C' },
-            { name: 'เหลืองแม่สี (RYB Yellow)', hex: '#FACC15', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 1023', pantone: 'PMS 109 C' },
-            { name: 'น้ำเงินแม่สี (RYB Blue)', hex: '#1D4ED8', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 5002', pantone: 'PMS 2728 C' },
-            { name: 'แดงแสง (RGB Red)', hex: '#FF0000', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 3024', pantone: 'PMS Red 032 C' },
-            { name: 'เขียวแสง (RGB Green)', hex: '#00FF00', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 6038', pantone: 'PMS 802 C' },
-            { name: 'น้ำเงินแสง (RGB Blue)', hex: '#0000FF', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 5005', pantone: 'PMS Blue 072 C' },
-            { name: 'ฟ้าไซแอนพิมพ์ (CMYK Cyan)', hex: '#00FFFF', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 5012', pantone: 'PMS Process Cyan C' },
-            { name: 'บานเย็นพิมพ์ (CMYK Magenta)', hex: '#FF00FF', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 4010', pantone: 'PMS Process Magenta C' },
-            { name: 'เหลืองพิมพ์ (CMYK Yellow)', hex: '#FFFF00', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 1016', pantone: 'PMS Process Yellow C' },
-            { name: 'ดำหมึกพิมพ์แท้ (100K Black)', hex: '#18181B', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 9005', pantone: 'PMS Process Black C' },
-            { name: 'ดำเข้มงานพิมพ์ (Rich Black)', hex: '#09090B', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 9011', pantone: 'PMS Black 6 C' },
-            { name: 'ขาวบริสุทธิ์งานพิมพ์ (Pure White)', hex: '#FFFFFF', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 9016', pantone: 'PMS White' },
-            { name: 'แดงคริมสันสด (Vivid Crimson)', hex: '#E11D48', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 3027', pantone: 'PMS 199 C' },
-            { name: 'ส้มสดมาตรฐาน (Vivid Orange)', hex: '#F97316', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 2009', pantone: 'PMS Orange 021 C' },
-            { name: 'เขียวมรกตสด (Vivid Emerald)', hex: '#10B981', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 6024', pantone: 'PMS 3395 C' },
-            { name: 'น้ำเงินรอยัลสด (Vivid Royal Blue)', hex: '#2563EB', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 5015', pantone: 'PMS 285 C' },
-            { name: 'ม่วงไวโอเล็ตสด (Vivid Violet)', hex: '#8B5CF6', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 4005', pantone: 'PMS 2665 C' },
-            { name: 'เทากลางอ้างอิง (18% Neutral Grey)', hex: '#808080', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 7037', pantone: 'PMS Cool Gray 8 C' },
-            { name: 'ทองเมทัลลิกมาตรฐาน (Metallic Gold)', hex: '#D4AF37', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 1036', pantone: 'PMS 871 C' },
-            { name: 'เงินเมทัลลิกมาตรฐาน (Metallic Silver)', hex: '#C0C0C0', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 9006', pantone: 'PMS 877 C' },
+            {name: 'แดงแม่สี (RYB Red)', hex: '#E63946', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 3020', pantone: 'PMS 185 C'},
+            {name: 'เหลืองแม่สี (RYB Yellow)', hex: '#FACC15', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 1023', pantone: 'PMS 109 C'},
+            {name: 'น้ำเงินแม่สี (RYB Blue)', hex: '#1D4ED8', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 5002', pantone: 'PMS 2728 C'},
+            {name: 'แดงแสง (RGB Red)', hex: '#FF0000', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 3024', pantone: 'PMS Red 032 C'},
+            {name: 'เขียวแสง (RGB Green)', hex: '#00FF00', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 6038', pantone: 'PMS 802 C'},
+            {name: 'น้ำเงินแสง (RGB Blue)', hex: '#0000FF', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 5005', pantone: 'PMS Blue 072 C'},
+            {name: 'ฟ้าไซแอนพิมพ์ (CMYK Cyan)', hex: '#00FFFF', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 5012', pantone: 'PMS Process Cyan C'},
+            {name: 'บานเย็นพิมพ์ (CMYK Magenta)', hex: '#FF00FF', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 4010', pantone: 'PMS Process Magenta C'},
+            {name: 'เหลืองพิมพ์ (CMYK Yellow)', hex: '#FFFF00', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 1016', pantone: 'PMS Process Yellow C'},
+            {name: 'ดำหมึกพิมพ์แท้ (100K Black)', hex: '#18181B', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 9005', pantone: 'PMS Process Black C'},
+            {name: 'ดำเข้มงานพิมพ์ (Rich Black)', hex: '#09090B', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 9011', pantone: 'PMS Black 6 C'},
+            {name: 'ขาวบริสุทธิ์งานพิมพ์ (Pure White)', hex: '#FFFFFF', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 9016', pantone: 'PMS White'},
+            {name: 'แดงคริมสันสด (Vivid Crimson)', hex: '#E11D48', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 3027', pantone: 'PMS 199 C'},
+            {name: 'ส้มสดมาตรฐาน (Vivid Orange)', hex: '#F97316', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 2009', pantone: 'PMS Orange 021 C'},
+            {name: 'เขียวมรกตสด (Vivid Emerald)', hex: '#10B981', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 6024', pantone: 'PMS 3395 C'},
+            {name: 'น้ำเงินรอยัลสด (Vivid Royal Blue)', hex: '#2563EB', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 5015', pantone: 'PMS 285 C'},
+            {name: 'ม่วงไวโอเล็ตสด (Vivid Violet)', hex: '#8B5CF6', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 4005', pantone: 'PMS 2665 C'},
+            {name: 'เทากลางอ้างอิง (18% Neutral Grey)', hex: '#808080', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 7037', pantone: 'PMS Cool Gray 8 C'},
+            {name: 'ทองเมทัลลิกมาตรฐาน (Metallic Gold)', hex: '#D4AF37', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 1036', pantone: 'PMS 871 C'},
+            {name: 'เงินเมทัลลิกมาตรฐาน (Metallic Silver)', hex: '#C0C0C0', category: 'แม่สี & มาตรฐานงานพิมพ์', ral: 'RAL 9006', pantone: 'PMS 877 C'},
 
             // 2. โทนแดง & เบอร์กันดี (20)
-            { name: 'แดงสการ์เล็ต (Scarlet Red)', hex: '#EF4444', category: 'โทนแดง & เบอร์กันดี' },
-            { name: 'แดงชาด (Vermilion Red)', hex: '#DC2626', category: 'โทนแดง & เบอร์กันดี' },
-            { name: 'แดงคาร์ไมน์ (Carmine Red)', hex: '#B91C1C', category: 'โทนแดง & เบอร์กันดี' },
-            { name: 'แดงเชอร์รี (Cherry Red)', hex: '#BE123C', category: 'โทนแดง & เบอร์กันดี' },
-            { name: 'แดงทับทิม (Ruby Red)', hex: '#9F1239', category: 'โทนแดง & เบอร์กันดี' },
-            { name: 'แดงเบอร์กันดี (Deep Burgundy)', hex: '#881337', category: 'โทนแดง & เบอร์กันดี' },
-            { name: 'แดงไวน์มารูน (Wine Maroon)', hex: '#7F1D1D', category: 'โทนแดง & เบอร์กันดี' },
-            { name: 'แดงเลือดหมูเข้ม (Oxblood Red)', hex: '#5C1111', category: 'โทนแดง & เบอร์กันดี' },
-            { name: 'แดงอิฐ (Brick Red)', hex: '#991B1B', category: 'โทนแดง & เบอร์กันดี' },
-            { name: 'แดงราสป์เบอร์รี (Raspberry Red)', hex: '#D61F48', category: 'โทนแดง & เบอร์กันดี' },
-            { name: 'แดงสตรอว์เบอร์รี (Strawberry Red)', hex: '#F43F5E', category: 'โทนแดง & เบอร์กันดี' },
-            { name: 'แดงแตงโม (Watermelon Red)', hex: '#FB7185', category: 'โทนแดง & เบอร์กันดี' },
-            { name: 'แดงสนิมเหล็ก (Iron Oxide Red)', hex: '#8B261D', category: 'โทนแดง & เบอร์กันดี' },
-            { name: 'แดงมะฮอกกานี (Mahogany Red)', hex: '#6B1D1D', category: 'โทนแดง & เบอร์กันดี' },
-            { name: 'แดงปาปริก้า (Paprika Red)', hex: '#C83E37', category: 'โทนแดง & เบอร์กันดี' },
-            { name: 'แดงกุหลาบเข้ม (Deep Rose Red)', hex: '#9E1B32', category: 'โทนแดง & เบอร์กันดี' },
-            { name: 'แดงแครนเบอร์รี (Cranberry Red)', hex: '#9E003A', category: 'โทนแดง & เบอร์กันดี' },
-            { name: 'แดงโกเมนเข้ม (Dark Garnet)', hex: '#640D14', category: 'โทนแดง & เบอร์กันดี' },
-            { name: 'แดงป๊อปปี้ (Poppy Red)', hex: '#E32636', category: 'โทนแดง & เบอร์กันดี' },
-            { name: 'แดงคาร์เนเลียน (Carnelian Red)', hex: '#B31B1B', category: 'โทนแดง & เบอร์กันดี' },
+            {name: 'แดงสการ์เล็ต (Scarlet Red)', hex: '#EF4444', category: 'โทนแดง & เบอร์กันดี'},
+            {name: 'แดงชาด (Vermilion Red)', hex: '#DC2626', category: 'โทนแดง & เบอร์กันดี'},
+            {name: 'แดงคาร์ไมน์ (Carmine Red)', hex: '#B91C1C', category: 'โทนแดง & เบอร์กันดี'},
+            {name: 'แดงเชอร์รี (Cherry Red)', hex: '#BE123C', category: 'โทนแดง & เบอร์กันดี'},
+            {name: 'แดงทับทิม (Ruby Red)', hex: '#9F1239', category: 'โทนแดง & เบอร์กันดี'},
+            {name: 'แดงเบอร์กันดี (Deep Burgundy)', hex: '#881337', category: 'โทนแดง & เบอร์กันดี'},
+            {name: 'แดงไวน์มารูน (Wine Maroon)', hex: '#7F1D1D', category: 'โทนแดง & เบอร์กันดี'},
+            {name: 'แดงเลือดหมูเข้ม (Oxblood Red)', hex: '#5C1111', category: 'โทนแดง & เบอร์กันดี'},
+            {name: 'แดงอิฐ (Brick Red)', hex: '#991B1B', category: 'โทนแดง & เบอร์กันดี'},
+            {name: 'แดงราสป์เบอร์รี (Raspberry Red)', hex: '#D61F48', category: 'โทนแดง & เบอร์กันดี'},
+            {name: 'แดงสตรอว์เบอร์รี (Strawberry Red)', hex: '#F43F5E', category: 'โทนแดง & เบอร์กันดี'},
+            {name: 'แดงแตงโม (Watermelon Red)', hex: '#FB7185', category: 'โทนแดง & เบอร์กันดี'},
+            {name: 'แดงสนิมเหล็ก (Iron Oxide Red)', hex: '#8B261D', category: 'โทนแดง & เบอร์กันดี'},
+            {name: 'แดงมะฮอกกานี (Mahogany Red)', hex: '#6B1D1D', category: 'โทนแดง & เบอร์กันดี'},
+            {name: 'แดงปาปริก้า (Paprika Red)', hex: '#C83E37', category: 'โทนแดง & เบอร์กันดี'},
+            {name: 'แดงกุหลาบเข้ม (Deep Rose Red)', hex: '#9E1B32', category: 'โทนแดง & เบอร์กันดี'},
+            {name: 'แดงแครนเบอร์รี (Cranberry Red)', hex: '#9E003A', category: 'โทนแดง & เบอร์กันดี'},
+            {name: 'แดงโกเมนเข้ม (Dark Garnet)', hex: '#640D14', category: 'โทนแดง & เบอร์กันดี'},
+            {name: 'แดงป๊อปปี้ (Poppy Red)', hex: '#E32636', category: 'โทนแดง & เบอร์กันดี'},
+            {name: 'แดงคาร์เนเลียน (Carnelian Red)', hex: '#B31B1B', category: 'โทนแดง & เบอร์กันดี'},
 
             // 3. โทนชมพู & กุหลาบ (20)
-            { name: 'ชมพูช็อกกิ้งพิงก์ (Shocking Pink)', hex: '#EC4899', category: 'โทนชมพู & กุหลาบ' },
-            { name: 'ชมพูบานเย็นเข้ม (Deep Magenta)', hex: '#DB2777', category: 'โทนชมพู & กุหลาบ' },
-            { name: 'ชมพูฟูเชีย (Fuchsia Pink)', hex: '#D946EF', category: 'โทนชมพู & กุหลาบ' },
-            { name: 'ชมพูกุหลาบ (Rose Pink)', hex: '#F472B6', category: 'โทนชมพู & กุหลาบ' },
-            { name: 'ชมพูฟลามิงโก (Flamingo Pink)', hex: '#F984A9', category: 'โทนชมพู & กุหลาบ' },
-            { name: 'ชมพูซากุระ (Sakura Pink)', hex: '#F9A8D4', category: 'โทนชมพู & กุหลาบ' },
-            { name: 'ชมพูเบบี้พิงก์ (Baby Pink)', hex: '#FBCFE8', category: 'โทนชมพู & กุหลาบ' },
-            { name: 'ชมพูพาสเทลอ่อน (Pastel Blush)', hex: '#FCE7F3', category: 'โทนชมพู & กุหลาบ' },
-            { name: 'ชมพูกะปิ (Dusty Rose)', hex: '#C08081', category: 'โทนชมพู & กุหลาบ' },
-            { name: 'ชมพูกะปิเข้ม (Deep Dusty Rose)', hex: '#9D5C63', category: 'โทนชมพู & กุหลาบ' },
-            { name: 'ชมพูนู้ดอุ่น (Warm Nude Pink)', hex: '#E6B8B7', category: 'โทนชมพู & กุหลาบ' },
-            { name: 'ชมพูแซลมอน (Salmon Pink)', hex: '#FA8072', category: 'โทนชมพู & กุหลาบ' },
-            { name: 'ชมพูคาร์เนชัน (Carnation Pink)', hex: '#FFA6C9', category: 'โทนชมพู & กุหลาบ' },
-            { name: 'ชมพูพีโอนี (Peony Pink)', hex: '#DE5D83', category: 'โทนชมพู & กุหลาบ' },
-            { name: 'ชมพูเบอร์รี (Berry Pink)', hex: '#BE185D', category: 'โทนชมพู & กุหลาบ' },
-            { name: 'ชมพูมัลเบอร์รี (Mulberry Pink)', hex: '#831843', category: 'โทนชมพู & กุหลาบ' },
-            { name: 'ชมพูโมแรนดี (Morandi Pink)', hex: '#D8A7B1', category: 'โทนชมพู & กุหลาบ' },
-            { name: 'ชมพูคอตตอนแคนดี (Cotton Candy)', hex: '#FFBCD9', category: 'โทนชมพู & กุหลาบ' },
-            { name: 'ชมพูกุหลาบโบราณ (Antique Rose)', hex: '#B56576', category: 'โทนชมพู & กุหลาบ' },
-            { name: 'ชมพูอมส้มโรสโกลด์ (Rose Gold Blush)', hex: '#E0A99A', category: 'โทนชมพู & กุหลาบ' },
+            {name: 'ชมพูช็อกกิ้งพิงก์ (Shocking Pink)', hex: '#EC4899', category: 'โทนชมพู & กุหลาบ'},
+            {name: 'ชมพูบานเย็นเข้ม (Deep Magenta)', hex: '#DB2777', category: 'โทนชมพู & กุหลาบ'},
+            {name: 'ชมพูฟูเชีย (Fuchsia Pink)', hex: '#D946EF', category: 'โทนชมพู & กุหลาบ'},
+            {name: 'ชมพูกุหลาบ (Rose Pink)', hex: '#F472B6', category: 'โทนชมพู & กุหลาบ'},
+            {name: 'ชมพูฟลามิงโก (Flamingo Pink)', hex: '#F984A9', category: 'โทนชมพู & กุหลาบ'},
+            {name: 'ชมพูซากุระ (Sakura Pink)', hex: '#F9A8D4', category: 'โทนชมพู & กุหลาบ'},
+            {name: 'ชมพูเบบี้พิงก์ (Baby Pink)', hex: '#FBCFE8', category: 'โทนชมพู & กุหลาบ'},
+            {name: 'ชมพูพาสเทลอ่อน (Pastel Blush)', hex: '#FCE7F3', category: 'โทนชมพู & กุหลาบ'},
+            {name: 'ชมพูกะปิ (Dusty Rose)', hex: '#C08081', category: 'โทนชมพู & กุหลาบ'},
+            {name: 'ชมพูกะปิเข้ม (Deep Dusty Rose)', hex: '#9D5C63', category: 'โทนชมพู & กุหลาบ'},
+            {name: 'ชมพูนู้ดอุ่น (Warm Nude Pink)', hex: '#E6B8B7', category: 'โทนชมพู & กุหลาบ'},
+            {name: 'ชมพูแซลมอน (Salmon Pink)', hex: '#FA8072', category: 'โทนชมพู & กุหลาบ'},
+            {name: 'ชมพูคาร์เนชัน (Carnation Pink)', hex: '#FFA6C9', category: 'โทนชมพู & กุหลาบ'},
+            {name: 'ชมพูพีโอนี (Peony Pink)', hex: '#DE5D83', category: 'โทนชมพู & กุหลาบ'},
+            {name: 'ชมพูเบอร์รี (Berry Pink)', hex: '#BE185D', category: 'โทนชมพู & กุหลาบ'},
+            {name: 'ชมพูมัลเบอร์รี (Mulberry Pink)', hex: '#831843', category: 'โทนชมพู & กุหลาบ'},
+            {name: 'ชมพูโมแรนดี (Morandi Pink)', hex: '#D8A7B1', category: 'โทนชมพู & กุหลาบ'},
+            {name: 'ชมพูคอตตอนแคนดี (Cotton Candy)', hex: '#FFBCD9', category: 'โทนชมพู & กุหลาบ'},
+            {name: 'ชมพูกุหลาบโบราณ (Antique Rose)', hex: '#B56576', category: 'โทนชมพู & กุหลาบ'},
+            {name: 'ชมพูอมส้มโรสโกลด์ (Rose Gold Blush)', hex: '#E0A99A', category: 'โทนชมพู & กุหลาบ'},
 
             // 4. โทนส้ม & คอรัล (20)
-            { name: 'ส้มแสด (Tangerine)', hex: '#EA580C', category: 'โทนส้ม & คอรัล' },
-            { name: 'ส้มแมนดาริน (Mandarin Orange)', hex: '#FB923C', category: 'โทนส้ม & คอรัล' },
-            { name: 'ส้มแครอท (Carrot Orange)', hex: '#ED7D31', category: 'โทนส้ม & คอรัล' },
-            { name: 'ส้มฟักทอง (Pumpkin Orange)', hex: '#D95D1E', category: 'โทนส้ม & คอรัล' },
-            { name: 'ส้มอิฐดินเผา (Terracotta)', hex: '#C2410C', category: 'โทนส้ม & คอรัล' },
-            { name: 'ส้มสนิม (Burnt Orange)', hex: '#9A3412', category: 'โทนส้ม & คอรัล' },
-            { name: 'ส้มปะการังสด (Vibrant Coral)', hex: '#FF6F61', category: 'โทนส้ม & คอรัล' },
-            { name: 'ส้มปะการังอ่อน (Soft Coral)', hex: '#FDA4AF', category: 'โทนส้ม & คอรัล' },
-            { name: 'ส้มพีช (Peach)', hex: '#FDBA74', category: 'โทนส้ม & คอรัล' },
-            { name: 'ส้มพีชละมุน (Soft Peach)', hex: '#FED7AA', category: 'โทนส้ม & คอรัล' },
-            { name: 'ส้มแอปริคอต (Apricot)', hex: '#FFEDD5', category: 'โทนส้ม & คอรัล' },
-            { name: 'ส้มแคนตาลูป (Cantaloupe)', hex: '#FFA07A', category: 'โทนส้ม & คอรัล' },
-            { name: 'ส้มมะละกอ (Papaya Orange)', hex: '#FF9E6D', category: 'โทนส้ม & คอรัล' },
-            { name: 'ส้มทองแดง (Copper Orange)', hex: '#B85D19', category: 'โทนส้ม & คอรัล' },
-            { name: 'ส้มอำพันเข้ม (Deep Amber)', hex: '#B45309', category: 'โทนส้ม & คอรัล' },
-            { name: 'ส้มน้ำผึ้ง (Honey Orange)', hex: '#E07A22', category: 'โทนส้ม & คอรัล' },
-            { name: 'ส้มมาริโกลด์ (Marigold Orange)', hex: '#F28500', category: 'โทนส้ม & คอรัล' },
-            { name: 'ส้มลูกพลับ (Persimmon)', hex: '#EC5800', category: 'โทนส้ม & คอรัล' },
-            { name: 'ส้มพีชตุ่น (Muted Apricot)', hex: '#DFB29B', category: 'โทนส้ม & คอรัล' },
-            { name: 'ส้มเซียนน่าเผา (Burnt Sienna)', hex: '#E97451', category: 'โทนส้ม & คอรัล' },
+            {name: 'ส้มแสด (Tangerine)', hex: '#EA580C', category: 'โทนส้ม & คอรัล'},
+            {name: 'ส้มแมนดาริน (Mandarin Orange)', hex: '#FB923C', category: 'โทนส้ม & คอรัล'},
+            {name: 'ส้มแครอท (Carrot Orange)', hex: '#ED7D31', category: 'โทนส้ม & คอรัล'},
+            {name: 'ส้มฟักทอง (Pumpkin Orange)', hex: '#D95D1E', category: 'โทนส้ม & คอรัล'},
+            {name: 'ส้มอิฐดินเผา (Terracotta)', hex: '#C2410C', category: 'โทนส้ม & คอรัล'},
+            {name: 'ส้มสนิม (Burnt Orange)', hex: '#9A3412', category: 'โทนส้ม & คอรัล'},
+            {name: 'ส้มปะการังสด (Vibrant Coral)', hex: '#FF6F61', category: 'โทนส้ม & คอรัล'},
+            {name: 'ส้มปะการังอ่อน (Soft Coral)', hex: '#FDA4AF', category: 'โทนส้ม & คอรัล'},
+            {name: 'ส้มพีช (Peach)', hex: '#FDBA74', category: 'โทนส้ม & คอรัล'},
+            {name: 'ส้มพีชละมุน (Soft Peach)', hex: '#FED7AA', category: 'โทนส้ม & คอรัล'},
+            {name: 'ส้มแอปริคอต (Apricot)', hex: '#FFEDD5', category: 'โทนส้ม & คอรัล'},
+            {name: 'ส้มแคนตาลูป (Cantaloupe)', hex: '#FFA07A', category: 'โทนส้ม & คอรัล'},
+            {name: 'ส้มมะละกอ (Papaya Orange)', hex: '#FF9E6D', category: 'โทนส้ม & คอรัล'},
+            {name: 'ส้มทองแดง (Copper Orange)', hex: '#B85D19', category: 'โทนส้ม & คอรัล'},
+            {name: 'ส้มอำพันเข้ม (Deep Amber)', hex: '#B45309', category: 'โทนส้ม & คอรัล'},
+            {name: 'ส้มน้ำผึ้ง (Honey Orange)', hex: '#E07A22', category: 'โทนส้ม & คอรัล'},
+            {name: 'ส้มมาริโกลด์ (Marigold Orange)', hex: '#F28500', category: 'โทนส้ม & คอรัล'},
+            {name: 'ส้มลูกพลับ (Persimmon)', hex: '#EC5800', category: 'โทนส้ม & คอรัล'},
+            {name: 'ส้มพีชตุ่น (Muted Apricot)', hex: '#DFB29B', category: 'โทนส้ม & คอรัล'},
+            {name: 'ส้มเซียนน่าเผา (Burnt Sienna)', hex: '#E97451', category: 'โทนส้ม & คอรัล'},
 
             // 5. โทนเหลือง & ทองคำ (20)
-            { name: 'เหลืองเลมอน (Lemon Yellow)', hex: '#FEF08A', category: 'โทนเหลือง & ทองคำ' },
-            { name: 'เหลืองคานารี (Canary Yellow)', hex: '#FDE047', category: 'โทนเหลือง & ทองคำ' },
-            { name: 'เหลืองดอกทานตะวัน (Sunflower)', hex: '#F59E0B', category: 'โทนเหลือง & ทองคำ' },
-            { name: 'เหลืองบุษราคัม (Topaz Gold)', hex: '#EAB308', category: 'โทนเหลือง & ทองคำ' },
-            { name: 'เหลืองอำพัน (Warm Amber)', hex: '#D97706', category: 'โทนเหลือง & ทองคำ' },
-            { name: 'เหลืองมัสตาร์ด (Warm Mustard)', hex: '#CA8A04', category: 'โทนเหลือง & ทองคำ' },
-            { name: 'เหลืองมัสตาร์ดเข้ม (Dark Mustard)', hex: '#A16207', category: 'โทนเหลือง & ทองคำ' },
-            { name: 'เหลืองดินเหลือง (Yellow Ochre)', hex: '#CC7722', category: 'โทนเหลือง & ทองคำ' },
-            { name: 'เหลืองหญ้าฝรั่น (Saffron Yellow)', hex: '#F4C430', category: 'โทนเหลือง & ทองคำ' },
-            { name: 'เหลืองข้าวโพด (Corn Yellow)', hex: '#FBEC5D', category: 'โทนเหลือง & ทองคำ' },
-            { name: 'เหลืองบัตเตอร์ครีม (Buttercream)', hex: '#FEF9C3', category: 'โทนเหลือง & ทองคำ' },
-            { name: 'เหลืองครีมวานิลลา (Vanilla Cream)', hex: '#FFFBEB', category: 'โทนเหลือง & ทองคำ' },
-            { name: 'เหลืองแชมเปญอ่อน (Pale Champagne)', hex: '#F7E7CE', category: 'โทนเหลือง & ทองคำ' },
-            { name: 'เหลืองทองอร่าม (Marigold Gold)', hex: '#EAA221', category: 'โทนเหลือง & ทองคำ' },
-            { name: 'เหลืองกล้วยหอม (Banana Pastel)', hex: '#FAE7B5', category: 'โทนเหลือง & ทองคำ' },
-            { name: 'เหลืองขมิ้น (Turmeric Gold)', hex: '#D49B1A', category: 'โทนเหลือง & ทองคำ' },
-            { name: 'ทองแชมเปญเข้ม (Champagne Gold)', hex: '#E6C98C', category: 'โทนเหลือง & ทองคำ' },
-            { name: 'ทองเหลืองโบราณ (Antique Brass)', hex: '#996515', category: 'โทนเหลือง & ทองคำ' },
-            { name: 'เหลืองครีมตุ่น (Muted Cream)', hex: '#E3D5B8', category: 'โทนเหลือง & ทองคำ' },
-            { name: 'เหลืองดอกแดนดิไลออน (Dandelion)', hex: '#FED85D', category: 'โทนเหลือง & ทองคำ' },
+            {name: 'เหลืองเลมอน (Lemon Yellow)', hex: '#FEF08A', category: 'โทนเหลือง & ทองคำ'},
+            {name: 'เหลืองคานารี (Canary Yellow)', hex: '#FDE047', category: 'โทนเหลือง & ทองคำ'},
+            {name: 'เหลืองดอกทานตะวัน (Sunflower)', hex: '#F59E0B', category: 'โทนเหลือง & ทองคำ'},
+            {name: 'เหลืองบุษราคัม (Topaz Gold)', hex: '#EAB308', category: 'โทนเหลือง & ทองคำ'},
+            {name: 'เหลืองอำพัน (Warm Amber)', hex: '#D97706', category: 'โทนเหลือง & ทองคำ'},
+            {name: 'เหลืองมัสตาร์ด (Warm Mustard)', hex: '#CA8A04', category: 'โทนเหลือง & ทองคำ'},
+            {name: 'เหลืองมัสตาร์ดเข้ม (Dark Mustard)', hex: '#A16207', category: 'โทนเหลือง & ทองคำ'},
+            {name: 'เหลืองดินเหลือง (Yellow Ochre)', hex: '#CC7722', category: 'โทนเหลือง & ทองคำ'},
+            {name: 'เหลืองหญ้าฝรั่น (Saffron Yellow)', hex: '#F4C430', category: 'โทนเหลือง & ทองคำ'},
+            {name: 'เหลืองข้าวโพด (Corn Yellow)', hex: '#FBEC5D', category: 'โทนเหลือง & ทองคำ'},
+            {name: 'เหลืองบัตเตอร์ครีม (Buttercream)', hex: '#FEF9C3', category: 'โทนเหลือง & ทองคำ'},
+            {name: 'เหลืองครีมวานิลลา (Vanilla Cream)', hex: '#FFFBEB', category: 'โทนเหลือง & ทองคำ'},
+            {name: 'เหลืองแชมเปญอ่อน (Pale Champagne)', hex: '#F7E7CE', category: 'โทนเหลือง & ทองคำ'},
+            {name: 'เหลืองทองอร่าม (Marigold Gold)', hex: '#EAA221', category: 'โทนเหลือง & ทองคำ'},
+            {name: 'เหลืองกล้วยหอม (Banana Pastel)', hex: '#FAE7B5', category: 'โทนเหลือง & ทองคำ'},
+            {name: 'เหลืองขมิ้น (Turmeric Gold)', hex: '#D49B1A', category: 'โทนเหลือง & ทองคำ'},
+            {name: 'ทองแชมเปญเข้ม (Champagne Gold)', hex: '#E6C98C', category: 'โทนเหลือง & ทองคำ'},
+            {name: 'ทองเหลืองโบราณ (Antique Brass)', hex: '#996515', category: 'โทนเหลือง & ทองคำ'},
+            {name: 'เหลืองครีมตุ่น (Muted Cream)', hex: '#E3D5B8', category: 'โทนเหลือง & ทองคำ'},
+            {name: 'เหลืองดอกแดนดิไลออน (Dandelion)', hex: '#FED85D', category: 'โทนเหลือง & ทองคำ'},
 
             // 6. โทนเขียวใบไม้ & มรกต (20)
-            { name: 'เขียวมรกต (Emerald Forest)', hex: '#059669', category: 'โทนเขียวใบไม้ & มรกต' },
-            { name: 'เขียวหยก (Jade Green)', hex: '#00A86B', category: 'โทนเขียวใบไม้ & มรกต' },
-            { name: 'เขียวใบไม้ธรรมชาติ (Natural Leaf Green)', hex: '#16A34A', category: 'โทนเขียวใบไม้ & มรกต' },
-            { name: 'เขียวเคลลี (Kelly Green)', hex: '#22C55E', category: 'โทนเขียวใบไม้ & มรกต' },
-            { name: 'เขียวแอปเปิล (Apple Green)', hex: '#4ADE80', category: 'โทนเขียวใบไม้ & มรกต' },
-            { name: 'เขียวมิ้นต์สด (Fresh Mint)', hex: '#34D399', category: 'โทนเขียวใบไม้ & มรกต' },
-            { name: 'เขียวมิ้นต์พาสเทล (Pastel Mint)', hex: '#A7F3D0', category: 'โทนเขียวใบไม้ & มรกต' },
-            { name: 'เขียวมิ้นต์น้ำแข็ง (Ice Mint)', hex: '#D1FAE5', category: 'โทนเขียวใบไม้ & มรกต' },
-            { name: 'เขียวป่าสน (Forest Green)', hex: '#15803D', category: 'โทนเขียวใบไม้ & มรกต' },
-            { name: 'เขียวป่าสนเข้ม (Deep Forest Green)', hex: '#14532D', category: 'โทนเขียวใบไม้ & มรกต' },
-            { name: 'เขียวฮันเตอร์ (Hunter Green)', hex: '#1B4D3E', category: 'โทนเขียวใบไม้ & มรกต' },
-            { name: 'เขียวสนไซเปรส (Cypress Green)', hex: '#065F46', category: 'โทนเขียวใบไม้ & มรกต' },
-            { name: 'เขียวมาลาไคต์ (Malachite Green)', hex: '#0BDA51', category: 'โทนเขียวใบไม้ & มรกต' },
-            { name: 'เขียวใบเตย (Pandan Green)', hex: '#3B7A57', category: 'โทนเขียวใบไม้ & มรกต' },
-            { name: 'เขียวซีโฟม (Seafoam Green)', hex: '#93E9BE', category: 'โทนเขียวใบไม้ & มรกต' },
-            { name: 'เขียวยูคาลิปตัส (Eucalyptus Green)', hex: '#44D7A8', category: 'โทนเขียวใบไม้ & มรกต' },
-            { name: 'เขียวโคลเวอร์ (Shamrock Green)', hex: '#009E60', category: 'โทนเขียวใบไม้ & มรกต' },
-            { name: 'เขียวสนบริติช (British Racing Green)', hex: '#004225', category: 'โทนเขียวใบไม้ & มรกต' },
-            { name: 'เขียวศิลาดล (Celadon Green)', hex: '#ACE1AF', category: 'โทนเขียวใบไม้ & มรกต' },
-            { name: 'เขียวสเปียร์มิ้นต์ (Spearmint)', hex: '#45B08C', category: 'โทนเขียวใบไม้ & มรกต' },
+            {name: 'เขียวมรกต (Emerald Forest)', hex: '#059669', category: 'โทนเขียวใบไม้ & มรกต'},
+            {name: 'เขียวหยก (Jade Green)', hex: '#00A86B', category: 'โทนเขียวใบไม้ & มรกต'},
+            {name: 'เขียวใบไม้ธรรมชาติ (Natural Leaf Green)', hex: '#16A34A', category: 'โทนเขียวใบไม้ & มรกต'},
+            {name: 'เขียวเคลลี (Kelly Green)', hex: '#22C55E', category: 'โทนเขียวใบไม้ & มรกต'},
+            {name: 'เขียวแอปเปิล (Apple Green)', hex: '#4ADE80', category: 'โทนเขียวใบไม้ & มรกต'},
+            {name: 'เขียวมิ้นต์สด (Fresh Mint)', hex: '#34D399', category: 'โทนเขียวใบไม้ & มรกต'},
+            {name: 'เขียวมิ้นต์พาสเทล (Pastel Mint)', hex: '#A7F3D0', category: 'โทนเขียวใบไม้ & มรกต'},
+            {name: 'เขียวมิ้นต์น้ำแข็ง (Ice Mint)', hex: '#D1FAE5', category: 'โทนเขียวใบไม้ & มรกต'},
+            {name: 'เขียวป่าสน (Forest Green)', hex: '#15803D', category: 'โทนเขียวใบไม้ & มรกต'},
+            {name: 'เขียวป่าสนเข้ม (Deep Forest Green)', hex: '#14532D', category: 'โทนเขียวใบไม้ & มรกต'},
+            {name: 'เขียวฮันเตอร์ (Hunter Green)', hex: '#1B4D3E', category: 'โทนเขียวใบไม้ & มรกต'},
+            {name: 'เขียวสนไซเปรส (Cypress Green)', hex: '#065F46', category: 'โทนเขียวใบไม้ & มรกต'},
+            {name: 'เขียวมาลาไคต์ (Malachite Green)', hex: '#0BDA51', category: 'โทนเขียวใบไม้ & มรกต'},
+            {name: 'เขียวใบเตย (Pandan Green)', hex: '#3B7A57', category: 'โทนเขียวใบไม้ & มรกต'},
+            {name: 'เขียวซีโฟม (Seafoam Green)', hex: '#93E9BE', category: 'โทนเขียวใบไม้ & มรกต'},
+            {name: 'เขียวยูคาลิปตัส (Eucalyptus Green)', hex: '#44D7A8', category: 'โทนเขียวใบไม้ & มรกต'},
+            {name: 'เขียวโคลเวอร์ (Shamrock Green)', hex: '#009E60', category: 'โทนเขียวใบไม้ & มรกต'},
+            {name: 'เขียวสนบริติช (British Racing Green)', hex: '#004225', category: 'โทนเขียวใบไม้ & มรกต'},
+            {name: 'เขียวศิลาดล (Celadon Green)', hex: '#ACE1AF', category: 'โทนเขียวใบไม้ & มรกต'},
+            {name: 'เขียวสเปียร์มิ้นต์ (Spearmint)', hex: '#45B08C', category: 'โทนเขียวใบไม้ & มรกต'},
 
             // 7. โทนเขียวมะกอก & เอิร์ธกรีน (20)
-            { name: 'เขียวมะนาว (Electric Lime)', hex: '#84CC16', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
-            { name: 'เขียวชาร์ทรูส (Chartreuse)', hex: '#A3E635', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
-            { name: 'เขียวพิสตาชิโอ (Pistachio)', hex: '#BBF7D0', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
-            { name: 'เขียวลูกแพร์ (Pear Green)', hex: '#D9F99D', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
-            { name: 'เขียวมะกอก (Olive Leaf)', hex: '#65A30D', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
-            { name: 'เขียวมะกอกเข้ม (Dark Olive)', hex: '#3F6212', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
-            { name: 'เขียวมอส (Moss Green)', hex: '#4D7C0F', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
-            { name: 'เขียวเสจ (Sage Green)', hex: '#6B8E78', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
-            { name: 'เขียวเสจอ่อน (Soft Sage)', hex: '#9CAF88', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
-            { name: 'เขียวขี้ม้า (Army Olive)', hex: '#4B5320', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
-            { name: 'เขียวอะโวคาโด (Avocado Green)', hex: '#568203', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
-            { name: 'เขียวมัทฉะ (Matcha Green)', hex: '#74A12E', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
-            { name: 'เขียวเฟิร์น (Fern Green)', hex: '#4F7942', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
-            { name: 'เขียวอาร์ติโชก (Artichoke Green)', hex: '#8F9779', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
-            { name: 'เขียวมะกอกหม่น (Muted Olive)', hex: '#708238', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
-            { name: 'เขียวไพร (Deep Pine Moss)', hex: '#2D3B1E', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
-            { name: 'เขียวตุ่นยูคาลิปตัส (Dusty Eucalyptus)', hex: '#95A792', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
-            { name: 'เขียวมิ้นต์ตุ่น (Muted Celadon)', hex: '#A3B899', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
-            { name: 'เขียวใบลอเรล (Laurel Green)', hex: '#A9BA9D', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
-            { name: 'เขียวสับปะรด (Sap Green)', hex: '#507D2A', category: 'โทนเขียวมะกอก & เอิร์ธกรีน' },
+            {name: 'เขียวมะนาว (Electric Lime)', hex: '#84CC16', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
+            {name: 'เขียวชาร์ทรูส (Chartreuse)', hex: '#A3E635', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
+            {name: 'เขียวพิสตาชิโอ (Pistachio)', hex: '#BBF7D0', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
+            {name: 'เขียวลูกแพร์ (Pear Green)', hex: '#D9F99D', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
+            {name: 'เขียวมะกอก (Olive Leaf)', hex: '#65A30D', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
+            {name: 'เขียวมะกอกเข้ม (Dark Olive)', hex: '#3F6212', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
+            {name: 'เขียวมอส (Moss Green)', hex: '#4D7C0F', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
+            {name: 'เขียวเสจ (Sage Green)', hex: '#6B8E78', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
+            {name: 'เขียวเสจอ่อน (Soft Sage)', hex: '#9CAF88', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
+            {name: 'เขียวขี้ม้า (Army Olive)', hex: '#4B5320', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
+            {name: 'เขียวอะโวคาโด (Avocado Green)', hex: '#568203', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
+            {name: 'เขียวมัทฉะ (Matcha Green)', hex: '#74A12E', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
+            {name: 'เขียวเฟิร์น (Fern Green)', hex: '#4F7942', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
+            {name: 'เขียวอาร์ติโชก (Artichoke Green)', hex: '#8F9779', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
+            {name: 'เขียวมะกอกหม่น (Muted Olive)', hex: '#708238', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
+            {name: 'เขียวไพร (Deep Pine Moss)', hex: '#2D3B1E', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
+            {name: 'เขียวตุ่นยูคาลิปตัส (Dusty Eucalyptus)', hex: '#95A792', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
+            {name: 'เขียวมิ้นต์ตุ่น (Muted Celadon)', hex: '#A3B899', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
+            {name: 'เขียวใบลอเรล (Laurel Green)', hex: '#A9BA9D', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
+            {name: 'เขียวสับปะรด (Sap Green)', hex: '#507D2A', category: 'โทนเขียวมะกอก & เอิร์ธกรีน'},
 
             // 8. โทนฟ้าอควา & เทอร์ควอยซ์ (20)
-            { name: 'ฟ้าเทอร์ควอยซ์ (Turquoise)', hex: '#06B6D4', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
-            { name: 'ฟ้าอควาสด (Vivid Aqua)', hex: '#22D3EE', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
-            { name: 'ฟ้าทิฟฟานี (Tiffany Blue)', hex: '#0ABAB5', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
-            { name: 'ฟ้าน้ำแข็งอควา (Aqua Ice Blue)', hex: '#99F6E4', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
-            { name: 'ฟ้าคริสตัล (Crystal Mist)', hex: '#CFFAFE', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
-            { name: 'เขียวน้ำทะเล (Ocean Teal)', hex: '#0D9488', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
-            { name: 'เขียวหัวเป็ดเข้ม (Deep Teal)', hex: '#115E59', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
-            { name: 'เขียวเป็ดน้ำลึก (Dark Petrol Teal)', hex: '#134E4A', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
-            { name: 'ฟ้าเซอร์รูเลียน (Cerulean Blue)', hex: '#0284C7', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
-            { name: 'ฟ้าสกายบลู (Sky Blue)', hex: '#38BDF8', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
-            { name: 'ฟ้าเบบี้บลู (Sky Baby Blue)', hex: '#BAE6FD', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
-            { name: 'ฟ้าไอซ์บลู (Ice Blue)', hex: '#E0F2FE', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
-            { name: 'ฟ้าแปซิฟิก (Pacific Blue)', hex: '#009DC4', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
-            { name: 'ฟ้าลากูน (Lagoon Blue)', hex: '#2DD4BF', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
-            { name: 'ฟ้าโรบินเอ้ก (Robin Egg Blue)', hex: '#00CCCC', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
-            { name: 'ฟ้าพีค็อก (Peacock Blue)', hex: '#005F69', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
-            { name: 'ฟ้าอะความารีน (Aquamarine)', hex: '#7FFFD4', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
-            { name: 'ฟ้าแคริบเบียน (Caribbean Blue)', hex: '#1AC1DD', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
-            { name: 'ฟ้าอมเทาหมอก (Misty Slate Blue)', hex: '#8E9AAF', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
-            { name: 'ฟ้ากลาเซียร์ (Glacier Blue)', hex: '#78B1BF', category: 'โทนฟ้าอควา & เทอร์ควอยซ์' },
+            {name: 'ฟ้าเทอร์ควอยซ์ (Turquoise)', hex: '#06B6D4', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
+            {name: 'ฟ้าอควาสด (Vivid Aqua)', hex: '#22D3EE', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
+            {name: 'ฟ้าทิฟฟานี (Tiffany Blue)', hex: '#0ABAB5', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
+            {name: 'ฟ้าน้ำแข็งอควา (Aqua Ice Blue)', hex: '#99F6E4', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
+            {name: 'ฟ้าคริสตัล (Crystal Mist)', hex: '#CFFAFE', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
+            {name: 'เขียวน้ำทะเล (Ocean Teal)', hex: '#0D9488', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
+            {name: 'เขียวหัวเป็ดเข้ม (Deep Teal)', hex: '#115E59', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
+            {name: 'เขียวเป็ดน้ำลึก (Dark Petrol Teal)', hex: '#134E4A', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
+            {name: 'ฟ้าเซอร์รูเลียน (Cerulean Blue)', hex: '#0284C7', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
+            {name: 'ฟ้าสกายบลู (Sky Blue)', hex: '#38BDF8', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
+            {name: 'ฟ้าเบบี้บลู (Sky Baby Blue)', hex: '#BAE6FD', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
+            {name: 'ฟ้าไอซ์บลู (Ice Blue)', hex: '#E0F2FE', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
+            {name: 'ฟ้าแปซิฟิก (Pacific Blue)', hex: '#009DC4', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
+            {name: 'ฟ้าลากูน (Lagoon Blue)', hex: '#2DD4BF', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
+            {name: 'ฟ้าโรบินเอ้ก (Robin Egg Blue)', hex: '#00CCCC', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
+            {name: 'ฟ้าพีค็อก (Peacock Blue)', hex: '#005F69', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
+            {name: 'ฟ้าอะความารีน (Aquamarine)', hex: '#7FFFD4', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
+            {name: 'ฟ้าแคริบเบียน (Caribbean Blue)', hex: '#1AC1DD', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
+            {name: 'ฟ้าอมเทาหมอก (Misty Slate Blue)', hex: '#8E9AAF', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
+            {name: 'ฟ้ากลาเซียร์ (Glacier Blue)', hex: '#78B1BF', category: 'โทนฟ้าอควา & เทอร์ควอยซ์'},
 
             // 9. โทนน้ำเงิน & คราม (20)
-            { name: 'น้ำเงินคอร์นฟลาวเวอร์ (Cornflower Blue)', hex: '#4E7AE6', category: 'โทนน้ำเงิน & คราม' },
-            { name: 'น้ำเงินรอยัลบลู (Royal Blue)', hex: '#1D4ED8', category: 'โทนน้ำเงิน & คราม' },
-            { name: 'น้ำเงินโคบอลต์ (Cobalt Blue)', hex: '#0047AB', category: 'โทนน้ำเงิน & คราม' },
-            { name: 'น้ำเงินไพลิน (Sapphire Blue)', hex: '#0F52BA', category: 'โทนน้ำเงิน & คราม' },
-            { name: 'น้ำเงินอัลตร้ามารีน (Ultramarine)', hex: '#120A8F', category: 'โทนน้ำเงิน & คราม' },
-            { name: 'น้ำเงินอาซูร์ (Azure Blue)', hex: '#007FFF', category: 'โทนน้ำเงิน & คราม' },
-            { name: 'น้ำเงินเดนิม (Denim Blue)', hex: '#1560BD', category: 'โทนน้ำเงิน & คราม' },
-            { name: 'น้ำเงินสตีล (Steel Blue)', hex: '#4682B4', category: 'โทนน้ำเงิน & คราม' },
-            { name: 'น้ำเงินเพอริวิงเคิล (Periwinkle)', hex: '#8E9BFF', category: 'โทนน้ำเงิน & คราม' },
-            { name: 'ฟ้าพาวเดอร์บลู (Powder Blue)', hex: '#93C5FD', category: 'โทนน้ำเงิน & คราม' },
-            { name: 'น้ำเงินโคบอลต์ลึก (Deep Cobalt)', hex: '#1E3A8A', category: 'โทนน้ำเงิน & คราม' },
-            { name: 'น้ำเงินกรมท่า (Midnight Navy)', hex: '#1E293B', category: 'โทนน้ำเงิน & คราม' },
-            { name: 'น้ำเงินปรัสเซียน (Prussian Blue)', hex: '#0F294A', category: 'โทนน้ำเงิน & คราม' },
-            { name: 'น้ำเงินออกซ์ฟอร์ด (Oxford Navy)', hex: '#002147', category: 'โทนน้ำเงิน & คราม' },
-            { name: 'น้ำเงินครามเข้ม (Deep Indigo Blue)', hex: '#1E1B4B', category: 'โทนน้ำเงิน & คราม' },
-            { name: 'น้ำเงินหม่นสเลท (Muted Slate Blue)', hex: '#475569', category: 'โทนน้ำเงิน & คราม' },
-            { name: 'ฟ้าเดนิมตุ่น (Dusty Denim)', hex: '#6C809A', category: 'โทนน้ำเงิน & คราม' },
-            { name: 'น้ำเงินอียิปต์ (Egyptian Blue)', hex: '#1034A6', category: 'โทนน้ำเงิน & คราม' },
-            { name: 'น้ำเงินลาพิส (Lapis Lazuli)', hex: '#26619C', category: 'โทนน้ำเงิน & คราม' },
-            { name: 'น้ำเงินเทาเข้ม (Dark Slate Indigo)', hex: '#3D4856', category: 'โทนน้ำเงิน & คราม' },
+            {name: 'น้ำเงินคอร์นฟลาวเวอร์ (Cornflower Blue)', hex: '#4E7AE6', category: 'โทนน้ำเงิน & คราม'},
+            {name: 'น้ำเงินรอยัลบลู (Royal Blue)', hex: '#1D4ED8', category: 'โทนน้ำเงิน & คราม'},
+            {name: 'น้ำเงินโคบอลต์ (Cobalt Blue)', hex: '#0047AB', category: 'โทนน้ำเงิน & คราม'},
+            {name: 'น้ำเงินไพลิน (Sapphire Blue)', hex: '#0F52BA', category: 'โทนน้ำเงิน & คราม'},
+            {name: 'น้ำเงินอัลตร้ามารีน (Ultramarine)', hex: '#120A8F', category: 'โทนน้ำเงิน & คราม'},
+            {name: 'น้ำเงินอาซูร์ (Azure Blue)', hex: '#007FFF', category: 'โทนน้ำเงิน & คราม'},
+            {name: 'น้ำเงินเดนิม (Denim Blue)', hex: '#1560BD', category: 'โทนน้ำเงิน & คราม'},
+            {name: 'น้ำเงินสตีล (Steel Blue)', hex: '#4682B4', category: 'โทนน้ำเงิน & คราม'},
+            {name: 'น้ำเงินเพอริวิงเคิล (Periwinkle)', hex: '#8E9BFF', category: 'โทนน้ำเงิน & คราม'},
+            {name: 'ฟ้าพาวเดอร์บลู (Powder Blue)', hex: '#93C5FD', category: 'โทนน้ำเงิน & คราม'},
+            {name: 'น้ำเงินโคบอลต์ลึก (Deep Cobalt)', hex: '#1E3A8A', category: 'โทนน้ำเงิน & คราม'},
+            {name: 'น้ำเงินกรมท่า (Midnight Navy)', hex: '#1E293B', category: 'โทนน้ำเงิน & คราม'},
+            {name: 'น้ำเงินปรัสเซียน (Prussian Blue)', hex: '#0F294A', category: 'โทนน้ำเงิน & คราม'},
+            {name: 'น้ำเงินออกซ์ฟอร์ด (Oxford Navy)', hex: '#002147', category: 'โทนน้ำเงิน & คราม'},
+            {name: 'น้ำเงินครามเข้ม (Deep Indigo Blue)', hex: '#1E1B4B', category: 'โทนน้ำเงิน & คราม'},
+            {name: 'น้ำเงินหม่นสเลท (Muted Slate Blue)', hex: '#475569', category: 'โทนน้ำเงิน & คราม'},
+            {name: 'ฟ้าเดนิมตุ่น (Dusty Denim)', hex: '#6C809A', category: 'โทนน้ำเงิน & คราม'},
+            {name: 'น้ำเงินอียิปต์ (Egyptian Blue)', hex: '#1034A6', category: 'โทนน้ำเงิน & คราม'},
+            {name: 'น้ำเงินลาพิส (Lapis Lazuli)', hex: '#26619C', category: 'โทนน้ำเงิน & คราม'},
+            {name: 'น้ำเงินเทาเข้ม (Dark Slate Indigo)', hex: '#3D4856', category: 'โทนน้ำเงิน & คราม'},
 
             // 10. โทนม่วง & พลัม (20)
-            { name: 'ม่วงอเมทิสต์ (Amethyst Violet)', hex: '#834BB1', category: 'โทนม่วง & พลัม' },
-            { name: 'ม่วงไวโอเล็ต (Royal Violet)', hex: '#7C3AED', category: 'โทนม่วง & พลัม' },
-            { name: 'ม่วงออร์คิด (Orchid Purple)', hex: '#DA70D6', category: 'โทนม่วง & พลัม' },
-            { name: 'ม่วงลาเวนเดอร์ (Soft Lavender)', hex: '#C4B5FD', category: 'โทนม่วง & พลัม' },
-            { name: 'ม่วงไลแลค (Pastel Lilac)', hex: '#DDD6FE', category: 'โทนม่วง & พลัม' },
-            { name: 'ม่วงวิสทีเรีย (Wisteria Purple)', hex: '#C9A0DC', category: 'โทนม่วง & พลัม' },
-            { name: 'ม่วงไอริส (Iris Purple)', hex: '#5A4FCF', category: 'โทนม่วง & พลัม' },
-            { name: 'ม่วงอินดิโก (Deep Indigo)', hex: '#312E81', category: 'โทนม่วง & พลัม' },
-            { name: 'ม่วงองุ่นเข้ม (Deep Grape)', hex: '#7E4491', category: 'โทนม่วง & พลัม' },
-            { name: 'ม่วงพลัม (Plum Purple)', hex: '#8E4585', category: 'โทนม่วง & พลัม' },
-            { name: 'ม่วงเปลือกมังคุด (Deep Eggplant Plum)', hex: '#581C87', category: 'โทนม่วง & พลัม' },
-            { name: 'ม่วงออบอร์จีน (Aubergine)', hex: '#3B0764', category: 'โทนม่วง & พลัม' },
-            { name: 'ม่วงบอยเซนเบอร์รี (Boysenberry)', hex: '#873260', category: 'โทนม่วง & พลัม' },
-            { name: 'ม่วงเฮลิโอโทรป (Heliotrope)', hex: '#DF73FF', category: 'โทนม่วง & พลัม' },
-            { name: 'ม่วงองุ่นแดง (Concord Grape)', hex: '#6B21A8', category: 'โทนม่วง & พลัม' },
-            { name: 'ม่วงอมน้ำเงินเข้ม (Byzantium Purple)', hex: '#4C1D95', category: 'โทนม่วง & พลัม' },
-            { name: 'ม่วงกะปิตุ่น (Muted Mauve)', hex: '#9F8189', category: 'โทนม่วง & พลัม' },
-            { name: 'ม่วงตุ่นลาเวนเดอร์ (Dusty Lavender)', hex: '#A69CAC', category: 'โทนม่วง & พลัม' },
-            { name: 'ม่วงมัลเบอร์รีเข้ม (Dark Mulberry)', hex: '#4A0E4E', category: 'โทนม่วง & พลัม' },
-            { name: 'ม่วงดอกไฮยาซินธ์ (Hyacinth Purple)', hex: '#6A5ACD', category: 'โทนม่วง & พลัม' },
+            {name: 'ม่วงอเมทิสต์ (Amethyst Violet)', hex: '#834BB1', category: 'โทนม่วง & พลัม'},
+            {name: 'ม่วงไวโอเล็ต (Royal Violet)', hex: '#7C3AED', category: 'โทนม่วง & พลัม'},
+            {name: 'ม่วงออร์คิด (Orchid Purple)', hex: '#DA70D6', category: 'โทนม่วง & พลัม'},
+            {name: 'ม่วงลาเวนเดอร์ (Soft Lavender)', hex: '#C4B5FD', category: 'โทนม่วง & พลัม'},
+            {name: 'ม่วงไลแลค (Pastel Lilac)', hex: '#DDD6FE', category: 'โทนม่วง & พลัม'},
+            {name: 'ม่วงวิสทีเรีย (Wisteria Purple)', hex: '#C9A0DC', category: 'โทนม่วง & พลัม'},
+            {name: 'ม่วงไอริส (Iris Purple)', hex: '#5A4FCF', category: 'โทนม่วง & พลัม'},
+            {name: 'ม่วงอินดิโก (Deep Indigo)', hex: '#312E81', category: 'โทนม่วง & พลัม'},
+            {name: 'ม่วงองุ่นเข้ม (Deep Grape)', hex: '#7E4491', category: 'โทนม่วง & พลัม'},
+            {name: 'ม่วงพลัม (Plum Purple)', hex: '#8E4585', category: 'โทนม่วง & พลัม'},
+            {name: 'ม่วงเปลือกมังคุด (Deep Eggplant Plum)', hex: '#581C87', category: 'โทนม่วง & พลัม'},
+            {name: 'ม่วงออบอร์จีน (Aubergine)', hex: '#3B0764', category: 'โทนม่วง & พลัม'},
+            {name: 'ม่วงบอยเซนเบอร์รี (Boysenberry)', hex: '#873260', category: 'โทนม่วง & พลัม'},
+            {name: 'ม่วงเฮลิโอโทรป (Heliotrope)', hex: '#DF73FF', category: 'โทนม่วง & พลัม'},
+            {name: 'ม่วงองุ่นแดง (Concord Grape)', hex: '#6B21A8', category: 'โทนม่วง & พลัม'},
+            {name: 'ม่วงอมน้ำเงินเข้ม (Byzantium Purple)', hex: '#4C1D95', category: 'โทนม่วง & พลัม'},
+            {name: 'ม่วงกะปิตุ่น (Muted Mauve)', hex: '#9F8189', category: 'โทนม่วง & พลัม'},
+            {name: 'ม่วงตุ่นลาเวนเดอร์ (Dusty Lavender)', hex: '#A69CAC', category: 'โทนม่วง & พลัม'},
+            {name: 'ม่วงมัลเบอร์รีเข้ม (Dark Mulberry)', hex: '#4A0E4E', category: 'โทนม่วง & พลัม'},
+            {name: 'ม่วงดอกไฮยาซินธ์ (Hyacinth Purple)', hex: '#6A5ACD', category: 'โทนม่วง & พลัม'},
 
             // 11. โทนน้ำตาล & สกินโทน (20)
-            { name: 'เบจลินิน (Natural Linen)', hex: '#E7DFD5', category: 'โทนน้ำตาล & สกินโทน' },
-            { name: 'ทรายอุ่น (Warm Sand)', hex: '#D6C7B2', category: 'โทนน้ำตาล & สกินโทน' },
-            { name: 'น้ำตาลกากี (Khaki Tan)', hex: '#C3B091', category: 'โทนน้ำตาล & สกินโทน' },
-            { name: 'น้ำตาลอูฐ (Camel Brown)', hex: '#C19A6B', category: 'โทนน้ำตาล & สกินโทน' },
-            { name: 'น้ำตาลคาราเมล (Caramel)', hex: '#92400E', category: 'โทนน้ำตาล & สกินโทน' },
-            { name: 'น้ำตาลชินนามอน (Cinnamon)', hex: '#7B3F00', category: 'โทนน้ำตาล & สกินโทน' },
-            { name: 'น้ำตาลไม้สัก (Teak Wood)', hex: '#8B5A2B', category: 'โทนน้ำตาล & สกินโทน' },
-            { name: 'น้ำตาลเชสต์นัท (Chestnut)', hex: '#954535', category: 'โทนน้ำตาล & สกินโทน' },
-            { name: 'น้ำตาลเฮเซลนัท (Hazelnut)', hex: '#A67B5B', category: 'โทนน้ำตาล & สกินโทน' },
-            { name: 'น้ำตาลมอคค่า (Mocha Brown)', hex: '#6F4E37', category: 'โทนน้ำตาล & สกินโทน' },
-            { name: 'น้ำตาลกาแฟคั่ว (Roasted Coffee)', hex: '#5C4033', category: 'โทนน้ำตาล & สกินโทน' },
-            { name: 'น้ำตาลโกโก้ (Cocoa Brown)', hex: '#4E3524', category: 'โทนน้ำตาล & สกินโทน' },
-            { name: 'น้ำตาลช็อกโกแลตเข้ม (Dark Chocolate)', hex: '#3E2723', category: 'โทนน้ำตาล & สกินโทน' },
-            { name: 'น้ำตาลเอสเพรสโซ (Espresso)', hex: '#291D18', category: 'โทนน้ำตาล & สกินโทน' },
-            { name: 'ผิวขาวพอร์ซเลน (Porcelain Fair)', hex: '#FDEEE6', category: 'โทนน้ำตาล & สกินโทน' },
-            { name: 'ผิวขาวธรรมชาติ (Natural Fair)', hex: '#F3CBB2', category: 'โทนน้ำตาล & สกินโทน' },
-            { name: 'ผิวปานกลางธรรมชาติ (Medium Neutral)', hex: '#DFB18B', category: 'โทนน้ำตาล & สกินโทน' },
-            { name: 'ผิวสีน้ำผึ้ง (Honey Tan)', hex: '#C68B59', category: 'โทนน้ำตาล & สกินโทน' },
-            { name: 'ผิวสีอัลมอนด์ (Almond Deep)', hex: '#8D5524', category: 'โทนน้ำตาล & สกินโทน' },
-            { name: 'ผิวน้ำตาลเข้ม (Deep Mahogany Skin)', hex: '#593118', category: 'โทนน้ำตาล & สกินโทน' },
+            {name: 'เบจลินิน (Natural Linen)', hex: '#E7DFD5', category: 'โทนน้ำตาล & สกินโทน'},
+            {name: 'ทรายอุ่น (Warm Sand)', hex: '#D6C7B2', category: 'โทนน้ำตาล & สกินโทน'},
+            {name: 'น้ำตาลกากี (Khaki Tan)', hex: '#C3B091', category: 'โทนน้ำตาล & สกินโทน'},
+            {name: 'น้ำตาลอูฐ (Camel Brown)', hex: '#C19A6B', category: 'โทนน้ำตาล & สกินโทน'},
+            {name: 'น้ำตาลคาราเมล (Caramel)', hex: '#92400E', category: 'โทนน้ำตาล & สกินโทน'},
+            {name: 'น้ำตาลชินนามอน (Cinnamon)', hex: '#7B3F00', category: 'โทนน้ำตาล & สกินโทน'},
+            {name: 'น้ำตาลไม้สัก (Teak Wood)', hex: '#8B5A2B', category: 'โทนน้ำตาล & สกินโทน'},
+            {name: 'น้ำตาลเชสต์นัท (Chestnut)', hex: '#954535', category: 'โทนน้ำตาล & สกินโทน'},
+            {name: 'น้ำตาลเฮเซลนัท (Hazelnut)', hex: '#A67B5B', category: 'โทนน้ำตาล & สกินโทน'},
+            {name: 'น้ำตาลมอคค่า (Mocha Brown)', hex: '#6F4E37', category: 'โทนน้ำตาล & สกินโทน'},
+            {name: 'น้ำตาลกาแฟคั่ว (Roasted Coffee)', hex: '#5C4033', category: 'โทนน้ำตาล & สกินโทน'},
+            {name: 'น้ำตาลโกโก้ (Cocoa Brown)', hex: '#4E3524', category: 'โทนน้ำตาล & สกินโทน'},
+            {name: 'น้ำตาลช็อกโกแลตเข้ม (Dark Chocolate)', hex: '#3E2723', category: 'โทนน้ำตาล & สกินโทน'},
+            {name: 'น้ำตาลเอสเพรสโซ (Espresso)', hex: '#291D18', category: 'โทนน้ำตาล & สกินโทน'},
+            {name: 'ผิวขาวพอร์ซเลน (Porcelain Fair)', hex: '#FDEEE6', category: 'โทนน้ำตาล & สกินโทน'},
+            {name: 'ผิวขาวธรรมชาติ (Natural Fair)', hex: '#F3CBB2', category: 'โทนน้ำตาล & สกินโทน'},
+            {name: 'ผิวปานกลางธรรมชาติ (Medium Neutral)', hex: '#DFB18B', category: 'โทนน้ำตาล & สกินโทน'},
+            {name: 'ผิวสีน้ำผึ้ง (Honey Tan)', hex: '#C68B59', category: 'โทนน้ำตาล & สกินโทน'},
+            {name: 'ผิวสีอัลมอนด์ (Almond Deep)', hex: '#8D5524', category: 'โทนน้ำตาล & สกินโทน'},
+            {name: 'ผิวน้ำตาลเข้ม (Deep Mahogany Skin)', hex: '#593118', category: 'โทนน้ำตาล & สกินโทน'},
 
             // 12. โทนขาว เทา ดำ (20)
-            { name: 'ขาวมณี (Pearl Alabaster)', hex: '#F8FAFC', category: 'โทนขาว เทา ดำ' },
-            { name: 'ขาวนวลไอวอรี (Warm Ivory)', hex: '#FAF8F5', category: 'โทนขาว เทา ดำ' },
-            { name: 'ขาวควันบุหรี่ (Smoke White)', hex: '#F3F4F6', category: 'โทนขาว เทา ดำ' },
-            { name: 'ขาวแพลตินัม (Platinum White)', hex: '#E5E4E2', category: 'โทนขาว เทา ดำ' },
-            { name: 'เทา 10% (10% Cool Grey)', hex: '#E5E7EB', category: 'โทนขาว เทา ดำ' },
-            { name: 'เทา 20% (20% Fog Grey)', hex: '#CBD5E1', category: 'โทนขาว เทา ดำ' },
-            { name: 'เทา 30% (30% Silver Ash)', hex: '#B0B7C3', category: 'โทนขาว เทา ดำ' },
-            { name: 'เทาอุ่นสโตน (Warm Stone Grey)', hex: '#A8A29E', category: 'โทนขาว เทา ดำ' },
-            { name: 'เทาเกรจ (Warm Greige)', hex: '#CFC9C2', category: 'โทนขาว เทา ดำ' },
-            { name: 'เทา 45% (Neutral Medium Grey)', hex: '#9CA3AF', category: 'โทนขาว เทา ดำ' },
-            { name: 'เทาอมเขียวเสจ (Sage Grey)', hex: '#9DA39A', category: 'โทนขาว เทา ดำ' },
-            { name: 'น้ำตาลเทาโทป (Warm Taupe)', hex: '#8B8589', category: 'โทนขาว เทา ดำ' },
-            { name: 'เทา 55% (Pewter Grey)', hex: '#78716C', category: 'โทนขาว เทา ดำ' },
-            { name: 'เทา 65% (Slate Grey)', hex: '#64748B', category: 'โทนขาว เทา ดำ' },
-            { name: 'เทาไทเทเนียม (Titanium Gunmetal)', hex: '#52525B', category: 'โทนขาว เทา ดำ' },
-            { name: 'เทา 75% (Graphite Grey)', hex: '#4B5563', category: 'โทนขาว เทา ดำ' },
-            { name: 'เทาชาร์โคล (Charcoal Slate)', hex: '#334155', category: 'โทนขาว เทา ดำ' },
-            { name: 'ดำถ่านไม้ (Charcoal Black)', hex: '#27272A', category: 'โทนขาว เทา ดำ' },
-            { name: 'ดำออบซิเดียน (Obsidian Ink)', hex: '#0F172A', category: 'โทนขาว เทา ดำ' },
-            { name: 'ดำสนิท (Pure Black)', hex: '#000000', category: 'โทนขาว เทา ดำ' }
+            {name: 'ขาวมณี (Pearl Alabaster)', hex: '#F8FAFC', category: 'โทนขาว เทา ดำ'},
+            {name: 'ขาวนวลไอวอรี (Warm Ivory)', hex: '#FAF8F5', category: 'โทนขาว เทา ดำ'},
+            {name: 'ขาวควันบุหรี่ (Smoke White)', hex: '#F3F4F6', category: 'โทนขาว เทา ดำ'},
+            {name: 'ขาวแพลตินัม (Platinum White)', hex: '#E5E4E2', category: 'โทนขาว เทา ดำ'},
+            {name: 'เทา 10% (10% Cool Grey)', hex: '#E5E7EB', category: 'โทนขาว เทา ดำ'},
+            {name: 'เทา 20% (20% Fog Grey)', hex: '#CBD5E1', category: 'โทนขาว เทา ดำ'},
+            {name: 'เทา 30% (30% Silver Ash)', hex: '#B0B7C3', category: 'โทนขาว เทา ดำ'},
+            {name: 'เทาอุ่นสโตน (Warm Stone Grey)', hex: '#A8A29E', category: 'โทนขาว เทา ดำ'},
+            {name: 'เทาเกรจ (Warm Greige)', hex: '#CFC9C2', category: 'โทนขาว เทา ดำ'},
+            {name: 'เทา 45% (Neutral Medium Grey)', hex: '#9CA3AF', category: 'โทนขาว เทา ดำ'},
+            {name: 'เทาอมเขียวเสจ (Sage Grey)', hex: '#9DA39A', category: 'โทนขาว เทา ดำ'},
+            {name: 'น้ำตาลเทาโทป (Warm Taupe)', hex: '#8B8589', category: 'โทนขาว เทา ดำ'},
+            {name: 'เทา 55% (Pewter Grey)', hex: '#78716C', category: 'โทนขาว เทา ดำ'},
+            {name: 'เทา 65% (Slate Grey)', hex: '#64748B', category: 'โทนขาว เทา ดำ'},
+            {name: 'เทาไทเทเนียม (Titanium Gunmetal)', hex: '#52525B', category: 'โทนขาว เทา ดำ'},
+            {name: 'เทา 75% (Graphite Grey)', hex: '#4B5563', category: 'โทนขาว เทา ดำ'},
+            {name: 'เทาชาร์โคล (Charcoal Slate)', hex: '#334155', category: 'โทนขาว เทา ดำ'},
+            {name: 'ดำถ่านไม้ (Charcoal Black)', hex: '#27272A', category: 'โทนขาว เทา ดำ'},
+            {name: 'ดำออบซิเดียน (Obsidian Ink)', hex: '#0F172A', category: 'โทนขาว เทา ดำ'},
+            {name: 'ดำสนิท (Pure Black)', hex: '#000000', category: 'โทนขาว เทา ดำ'}
         ];
 
         const SAMPLE_CATEGORIES = [
@@ -1727,10 +1583,10 @@
                 desc: 'ระบบแม่สีหมึกพิมพ์ 4 สี สำหรับงานโรงพิมพ์ โบรชัวร์ บรรจุภัณฑ์ และสื่อสิ่งพิมพ์ทุกชนิด (ค่าเริ่มต้น)',
                 supportsScale: true,
                 channels: [
-                    { key: 'c', labelPct: 'C (%)', labelDec: 'C (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true },
-                    { key: 'm', labelPct: 'M (%)', labelDec: 'M (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true },
-                    { key: 'y', labelPct: 'Y (%)', labelDec: 'Y (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true },
-                    { key: 'k', labelPct: 'K (%)', labelDec: 'K (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true }
+                    {key: 'c', labelPct: 'C (%)', labelDec: 'C (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true},
+                    {key: 'm', labelPct: 'M (%)', labelDec: 'M (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true},
+                    {key: 'y', labelPct: 'Y (%)', labelDec: 'Y (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true},
+                    {key: 'k', labelPct: 'K (%)', labelDec: 'K (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true}
                 ]
             },
             RGB: {
@@ -1738,9 +1594,9 @@
                 desc: 'ระบบแม่สีของแสงหน้าจอคอมพิวเตอร์และมือถือ (โหมด % ใช้ 0–255 / โหมดทศนิยมใช้ 0.00–1.00)',
                 supportsScale: true,
                 channels: [
-                    { key: 'r', labelPct: 'R (0-255)', labelDec: 'R (0-1)', phPct: '0-255', phDec: '0.00-1', type: 'number', min: 0, maxPct: 255, maxDec: 1, isFractional: true },
-                    { key: 'g', labelPct: 'G (0-255)', labelDec: 'G (0-1)', phPct: '0-255', phDec: '0.00-1', type: 'number', min: 0, maxPct: 255, maxDec: 1, isFractional: true },
-                    { key: 'b', labelPct: 'B (0-255)', labelDec: 'B (0-1)', phPct: '0-255', phDec: '0.00-1', type: 'number', min: 0, maxPct: 255, maxDec: 1, isFractional: true }
+                    {key: 'r', labelPct: 'R (0-255)', labelDec: 'R (0-1)', phPct: '0-255', phDec: '0.00-1', type: 'number', min: 0, maxPct: 255, maxDec: 1, isFractional: true},
+                    {key: 'g', labelPct: 'G (0-255)', labelDec: 'G (0-1)', phPct: '0-255', phDec: '0.00-1', type: 'number', min: 0, maxPct: 255, maxDec: 1, isFractional: true},
+                    {key: 'b', labelPct: 'B (0-255)', labelDec: 'B (0-1)', phPct: '0-255', phDec: '0.00-1', type: 'number', min: 0, maxPct: 255, maxDec: 1, isFractional: true}
                 ]
             },
             HEX: {
@@ -1748,7 +1604,7 @@
                 desc: 'รหัสสีฐานสิบหก 6 หลักสำหรับงานออกแบบเว็บไซต์ (HTML/CSS) และ UI ดิจิทัล',
                 supportsScale: false,
                 channels: [
-                    { key: 'hex', labelPct: 'HEX (6 หลัก)', labelDec: 'HEX (6 หลัก)', phPct: 'E11D48', phDec: 'E11D48', type: 'text', maxLength: 6 }
+                    {key: 'hex', labelPct: 'HEX (6 หลัก)', labelDec: 'HEX (6 หลัก)', phPct: 'E11D48', phDec: 'E11D48', type: 'text', maxLength: 6}
                 ]
             },
             HSL: {
@@ -1756,9 +1612,9 @@
                 desc: 'แยกองค์ประกอบสีเป็น มุมสี (0–360°), ความสดของสี (S) และความสว่าง (L)',
                 supportsScale: true,
                 channels: [
-                    { key: 'h', labelPct: 'H (0-360°)', labelDec: 'H (0-360°)', phPct: '0-360', phDec: '0-360', type: 'number', min: 0, maxPct: 360, maxDec: 360, isFractional: false },
-                    { key: 's', labelPct: 'S (%)', labelDec: 'S (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true },
-                    { key: 'l', labelPct: 'L (%)', labelDec: 'L (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true }
+                    {key: 'h', labelPct: 'H (0-360°)', labelDec: 'H (0-360°)', phPct: '0-360', phDec: '0-360', type: 'number', min: 0, maxPct: 360, maxDec: 360, isFractional: false},
+                    {key: 's', labelPct: 'S (%)', labelDec: 'S (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true},
+                    {key: 'l', labelPct: 'L (%)', labelDec: 'L (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true}
                 ]
             },
             HSV: {
@@ -1766,9 +1622,9 @@
                 desc: 'ระบบสีมาตรฐานในโปรแกรมแต่งภาพและวาดรูปดิจิทัล เช่น Photoshop, Illustrator และ Procreate',
                 supportsScale: true,
                 channels: [
-                    { key: 'h', labelPct: 'H (0-360°)', labelDec: 'H (0-360°)', phPct: '0-360', phDec: '0-360', type: 'number', min: 0, maxPct: 360, maxDec: 360, isFractional: false },
-                    { key: 's', labelPct: 'S (%)', labelDec: 'S (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true },
-                    { key: 'v', labelPct: 'V (%)', labelDec: 'V (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true }
+                    {key: 'h', labelPct: 'H (0-360°)', labelDec: 'H (0-360°)', phPct: '0-360', phDec: '0-360', type: 'number', min: 0, maxPct: 360, maxDec: 360, isFractional: false},
+                    {key: 's', labelPct: 'S (%)', labelDec: 'S (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true},
+                    {key: 'v', labelPct: 'V (%)', labelDec: 'V (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true}
                 ]
             },
             LAB: {
@@ -1776,9 +1632,9 @@
                 desc: 'ปริภูมิสีมาตรฐานอุตสาหกรรมที่ตรงกับการมองเห็นของดวงตามนุษย์ ใช้เทียบค่าความต่างสี Delta-E',
                 supportsScale: true,
                 channels: [
-                    { key: 'l', labelPct: 'L (%)', labelDec: 'L (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true },
-                    { key: 'a', labelPct: 'a (-128..127)', labelDec: 'a (-128..127)', phPct: '78', phDec: '78', type: 'number', min: -128, maxPct: 127, maxDec: 127, isFractional: false },
-                    { key: 'b', labelPct: 'b (-128..127)', labelDec: 'b (-128..127)', phPct: '32', phDec: '32', type: 'number', min: -128, maxPct: 127, maxDec: 127, isFractional: false }
+                    {key: 'l', labelPct: 'L (%)', labelDec: 'L (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true},
+                    {key: 'a', labelPct: 'a (-128..127)', labelDec: 'a (-128..127)', phPct: '78', phDec: '78', type: 'number', min: -128, maxPct: 127, maxDec: 127, isFractional: false},
+                    {key: 'b', labelPct: 'b (-128..127)', labelDec: 'b (-128..127)', phPct: '32', phDec: '32', type: 'number', min: -128, maxPct: 127, maxDec: 127, isFractional: false}
                 ]
             },
             LCH: {
@@ -1786,9 +1642,9 @@
                 desc: 'แปลงค่าจาก CIE LAB ให้อยู่ในรูปทรงกระบอก (ความสว่าง, ความอิ่มตัวสี Chroma, มุมสี)',
                 supportsScale: true,
                 channels: [
-                    { key: 'l', labelPct: 'L (%)', labelDec: 'L (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true },
-                    { key: 'c', labelPct: 'C (0-150)', labelDec: 'C (0-150)', phPct: '0-150', phDec: '0-150', type: 'number', min: 0, maxPct: 150, maxDec: 150, isFractional: false },
-                    { key: 'h', labelPct: 'H (0-360°)', labelDec: 'H (0-360°)', phPct: '0-360', phDec: '0-360', type: 'number', min: 0, maxPct: 360, maxDec: 360, isFractional: false }
+                    {key: 'l', labelPct: 'L (%)', labelDec: 'L (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true},
+                    {key: 'c', labelPct: 'C (0-150)', labelDec: 'C (0-150)', phPct: '0-150', phDec: '0-150', type: 'number', min: 0, maxPct: 150, maxDec: 150, isFractional: false},
+                    {key: 'h', labelPct: 'H (0-360°)', labelDec: 'H (0-360°)', phPct: '0-360', phDec: '0-360', type: 'number', min: 0, maxPct: 360, maxDec: 360, isFractional: false}
                 ]
             },
             OKLCH: {
@@ -1796,9 +1652,9 @@
                 desc: 'มาตรฐานสี CSS ยุคใหม่ล่าสุด รักษาความสว่างของสีให้สม่ำเสมอในทุกเฉด',
                 supportsScale: true,
                 channels: [
-                    { key: 'L', labelPct: 'L (%)', labelDec: 'L (0-1)', phPct: '0-100', phDec: '0.63', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true },
-                    { key: 'c', labelPct: 'C (0..0.4)', labelDec: 'C (0..0.4)', phPct: '0.24', phDec: '0.24', type: 'number', min: 0, maxPct: 0.4, maxDec: 0.4, isFractional: false },
-                    { key: 'h', labelPct: 'H (0-360°)', labelDec: 'H (0-360°)', phPct: '0-360', phDec: '0-360', type: 'number', min: 0, maxPct: 360, maxDec: 360, isFractional: false }
+                    {key: 'L', labelPct: 'L (%)', labelDec: 'L (0-1)', phPct: '0-100', phDec: '0.63', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true},
+                    {key: 'c', labelPct: 'C (0..0.4)', labelDec: 'C (0..0.4)', phPct: '0.24', phDec: '0.24', type: 'number', min: 0, maxPct: 0.4, maxDec: 0.4, isFractional: false},
+                    {key: 'h', labelPct: 'H (0-360°)', labelDec: 'H (0-360°)', phPct: '0-360', phDec: '0-360', type: 'number', min: 0, maxPct: 360, maxDec: 360, isFractional: false}
                 ]
             },
             XYZ: {
@@ -1806,9 +1662,9 @@
                 desc: 'ปริภูมิสีอ้างอิงพื้นฐานทางวิทยาศาสตร์ของค่าแสง ใช้เป็นตัวกลางในการแปลงค่าระหว่างเครื่องวัดสี',
                 supportsScale: true,
                 channels: [
-                    { key: 'x', labelPct: 'X (%)', labelDec: 'X (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true },
-                    { key: 'y', labelPct: 'Y (%)', labelDec: 'Y (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true },
-                    { key: 'z', labelPct: 'Z (%)', labelDec: 'Z (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true }
+                    {key: 'x', labelPct: 'X (%)', labelDec: 'X (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true},
+                    {key: 'y', labelPct: 'Y (%)', labelDec: 'Y (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true},
+                    {key: 'z', labelPct: 'Z (%)', labelDec: 'Z (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true}
                 ]
             },
             RYB: {
@@ -1816,9 +1672,9 @@
                 desc: 'ระบบแม่สีงานจิตรกรรมและศิลปะ แดง-เหลือง-น้ำเงิน สำหรับผสมสีอะคริลิก สีน้ำมัน และสีน้ำ',
                 supportsScale: true,
                 channels: [
-                    { key: 'r', labelPct: 'R (%)', labelDec: 'R (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true },
-                    { key: 'y', labelPct: 'Y (%)', labelDec: 'Y (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true },
-                    { key: 'b', labelPct: 'B (%)', labelDec: 'B (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true }
+                    {key: 'r', labelPct: 'R (%)', labelDec: 'R (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true},
+                    {key: 'y', labelPct: 'Y (%)', labelDec: 'Y (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true},
+                    {key: 'b', labelPct: 'B (%)', labelDec: 'B (0-1)', phPct: '0-100', phDec: '0.00-1', type: 'number', min: 0, maxPct: 100, maxDec: 1, isFractional: true}
                 ]
             },
             RAL: {
@@ -1826,7 +1682,7 @@
                 desc: 'มาตรฐานรหัสสีอุตสาหกรรมยุโรป (4 หลัก เช่น 3020, 5002, 9005) สำหรับสีพ่นอุตสาหกรรมและสถาปัตยกรรม',
                 supportsScale: false,
                 channels: [
-                    { key: 'ral', labelPct: 'รหัส RAL (เช่น 3020)', labelDec: 'รหัส RAL', phPct: '3020', phDec: '3020', type: 'text', maxLength: 12 }
+                    {key: 'ral', labelPct: 'รหัส RAL (เช่น 3020)', labelDec: 'รหัส RAL', phPct: '3020', phDec: '3020', type: 'text', maxLength: 12}
                 ]
             },
             PANTONE: {
@@ -1834,30 +1690,30 @@
                 desc: 'ระบบเทียบสีมาตรฐานสากลสำหรับงานกราฟิก บรรจุภัณฑ์ และแฟชั่น (เช่น 185 C, 285 C, 109 C)',
                 supportsScale: false,
                 channels: [
-                    { key: 'pms', labelPct: 'รหัส PANTONE (เช่น 185 C)', labelDec: 'รหัส PANTONE', phPct: '185 C', phDec: '185 C', type: 'text', maxLength: 20 }
+                    {key: 'pms', labelPct: 'รหัส PANTONE (เช่น 185 C)', labelDec: 'รหัส PANTONE', phPct: '185 C', phDec: '185 C', type: 'text', maxLength: 20}
                 ]
             }
         };
 
         const RAL_LOOKUP = [
-            { code: 'RAL 1016', hex: '#FFFF00' }, { code: 'RAL 1023', hex: '#FACC15' }, { code: 'RAL 1036', hex: '#D4AF37' },
-            { code: 'RAL 2009', hex: '#F97316' }, { code: 'RAL 3020', hex: '#E63946' }, { code: 'RAL 3024', hex: '#FF0000' },
-            { code: 'RAL 3027', hex: '#E11D48' }, { code: 'RAL 4005', hex: '#8B5CF6' }, { code: 'RAL 4010', hex: '#FF00FF' },
-            { code: 'RAL 5002', hex: '#1D4ED8' }, { code: 'RAL 5005', hex: '#0000FF' }, { code: 'RAL 5012', hex: '#00FFFF' },
-            { code: 'RAL 5015', hex: '#2563EB' }, { code: 'RAL 6024', hex: '#10B981' }, { code: 'RAL 6038', hex: '#00FF00' },
-            { code: 'RAL 7037', hex: '#808080' }, { code: 'RAL 9005', hex: '#18181B' }, { code: 'RAL 9006', hex: '#C0C0C0' },
-            { code: 'RAL 9011', hex: '#09090B' }, { code: 'RAL 9016', hex: '#FFFFFF' }
+            {code: 'RAL 1016', hex: '#FFFF00'}, {code: 'RAL 1023', hex: '#FACC15'}, {code: 'RAL 1036', hex: '#D4AF37'},
+            {code: 'RAL 2009', hex: '#F97316'}, {code: 'RAL 3020', hex: '#E63946'}, {code: 'RAL 3024', hex: '#FF0000'},
+            {code: 'RAL 3027', hex: '#E11D48'}, {code: 'RAL 4005', hex: '#8B5CF6'}, {code: 'RAL 4010', hex: '#FF00FF'},
+            {code: 'RAL 5002', hex: '#1D4ED8'}, {code: 'RAL 5005', hex: '#0000FF'}, {code: 'RAL 5012', hex: '#00FFFF'},
+            {code: 'RAL 5015', hex: '#2563EB'}, {code: 'RAL 6024', hex: '#10B981'}, {code: 'RAL 6038', hex: '#00FF00'},
+            {code: 'RAL 7037', hex: '#808080'}, {code: 'RAL 9005', hex: '#18181B'}, {code: 'RAL 9006', hex: '#C0C0C0'},
+            {code: 'RAL 9011', hex: '#09090B'}, {code: 'RAL 9016', hex: '#FFFFFF'}
         ];
 
         const PANTONE_LOOKUP = [
-            { code: 'PMS 185 C', hex: '#E63946' }, { code: 'PMS 109 C', hex: '#FACC15' }, { code: 'PMS 2728 C', hex: '#1D4ED8' },
-            { code: 'PMS Red 032 C', hex: '#FF0000' }, { code: 'PMS 802 C', hex: '#00FF00' }, { code: 'PMS Blue 072 C', hex: '#0000FF' },
-            { code: 'PMS Process Cyan C', hex: '#00FFFF' }, { code: 'PMS Process Magenta C', hex: '#FF00FF' },
-            { code: 'PMS Process Yellow C', hex: '#FFFF00' }, { code: 'PMS Process Black C', hex: '#18181B' },
-            { code: 'PMS Black 6 C', hex: '#09090B' }, { code: 'PMS White', hex: '#FFFFFF' }, { code: 'PMS 199 C', hex: '#E11D48' },
-            { code: 'PMS Orange 021 C', hex: '#F97316' }, { code: 'PMS 3395 C', hex: '#10B981' }, { code: 'PMS 285 C', hex: '#2563EB' },
-            { code: 'PMS 2665 C', hex: '#8B5CF6' }, { code: 'PMS Cool Gray 8 C', hex: '#808080' },
-            { code: 'PMS 871 C', hex: '#D4AF37' }, { code: 'PMS 877 C', hex: '#C0C0C0' }
+            {code: 'PMS 185 C', hex: '#E63946'}, {code: 'PMS 109 C', hex: '#FACC15'}, {code: 'PMS 2728 C', hex: '#1D4ED8'},
+            {code: 'PMS Red 032 C', hex: '#FF0000'}, {code: 'PMS 802 C', hex: '#00FF00'}, {code: 'PMS Blue 072 C', hex: '#0000FF'},
+            {code: 'PMS Process Cyan C', hex: '#00FFFF'}, {code: 'PMS Process Magenta C', hex: '#FF00FF'},
+            {code: 'PMS Process Yellow C', hex: '#FFFF00'}, {code: 'PMS Process Black C', hex: '#18181B'},
+            {code: 'PMS Black 6 C', hex: '#09090B'}, {code: 'PMS White', hex: '#FFFFFF'}, {code: 'PMS 199 C', hex: '#E11D48'},
+            {code: 'PMS Orange 021 C', hex: '#F97316'}, {code: 'PMS 3395 C', hex: '#10B981'}, {code: 'PMS 285 C', hex: '#2563EB'},
+            {code: 'PMS 2665 C', hex: '#8B5CF6'}, {code: 'PMS Cool Gray 8 C', hex: '#808080'},
+            {code: 'PMS 871 C', hex: '#D4AF37'}, {code: 'PMS 877 C', hex: '#C0C0C0'}
         ];
 
         // =====================================================================
@@ -1865,16 +1721,65 @@
         // =====================================================================
         const MAX_SLOTS = 8;
 
+        function detectThemeMode() {
+            const root = document.documentElement;
+            if (root.classList.contains('dark')) {
+                return root.classList.contains('dark-warm') ? 'dark-warm' : 'dark';
+            }
+            return 'light';
+        }
+
+        function updateThemeButtonUI() {
+            const mode = detectThemeMode();
+            const isDark = mode === 'dark' || mode === 'dark-warm';
+            const icon = document.getElementById('themeToggleIcon');
+            const label = document.getElementById('themeToggleLabel');
+            const hint = document.getElementById('themeToggleHint');
+
+            if (icon) {
+                icon.className = isDark
+                    ? 'fa-solid fa-sun w-4 text-center text-amber-300 shrink-0'
+                    : 'fa-solid fa-moon w-4 text-center text-slate-600 shrink-0';
+            }
+            if (label) {
+                label.textContent = mode === 'dark-warm'
+                    ? 'โหมดกลางคืน (เทาอมอุ่น)'
+                    : isDark
+                        ? 'โหมดกลางคืน'
+                        : 'โหมดสว่าง';
+            }
+            if (hint) {
+                hint.textContent = isDark
+                    ? 'กดเพื่อเปลี่ยนเป็นโหมดกลางวัน'
+                    : 'กดเพื่อเปลี่ยนเป็นโหมดกลางคืน';
+            }
+        }
+
         function toggleTheme() {
-            const isDark = document.documentElement.classList.toggle('dark');
+            const root = document.documentElement;
+            const isCurrentlyDark = root.classList.contains('dark');
+
+            if (isCurrentlyDark) {
+                root.classList.remove('dark', 'dark-warm');
+            } else {
+                root.classList.add('dark');
+            }
+
             try {
-                localStorage.setItem('clevertensai_mixcolor_theme', isDark ? 'dark' : 'light');
-            } catch (_) {}
+                localStorage.setItem('clevertensai_mixcolor_theme', isCurrentlyDark ? 'light' : 'dark');
+            } catch (_) { }
+
+            updateThemeButtonUI();
+
             if (state.activeWorkspaceTab === 'solver') {
                 updateSidebarSolverPreview();
             }
-            showToast(isDark ? 'Soft Dark Mode (เลือกสลับโทน 1 / 2 ได้ที่แถบซ้าย)' : 'Alabaster Light Mode');
+
+            showToast(!isCurrentlyDark ? 'Soft Dark Mode (เลือกสลับโทน 1 / 2 ได้ที่แถบซ้าย)' : 'Alabaster Light Mode');
         }
+
+        // เรียกตอนโหลดหน้าเพื่อตั้งปุ่มให้ตรงกับโหมดปัจจุบันทันที
+        updateThemeButtonUI();
 
         function setDarkToneVariant(variant) {
             const isWarm = variant === 'warm';
@@ -2082,7 +1987,7 @@
             const gn = clamp(g, 0, 255) / 255;
             const bn = clamp(b, 0, 255) / 255;
             const k = 1 - Math.max(rn, gn, bn);
-            if (k >= 0.9999) return { c: 0, m: 0, y: 0, k: 100 };
+            if (k >= 0.9999) return {c: 0, m: 0, y: 0, k: 100};
             return {
                 c: Math.round(((1 - rn - k) / (1 - k)) * 100),
                 m: Math.round(((1 - gn - k) / (1 - k)) * 100),
@@ -2120,7 +2025,7 @@
                 else h = (rn - gn) / d + 4;
                 h /= 6;
             }
-            return { h: Math.round(h * 360) % 360, s: Math.round(s * 100), l: Math.round(l * 100) };
+            return {h: Math.round(h * 360) % 360, s: Math.round(s * 100), l: Math.round(l * 100)};
         }
 
         function hslToRgb(h, s, l) {
@@ -2129,7 +2034,7 @@
             const ln = clamp(l, 0, 100) / 100;
             if (sn === 0) {
                 const v = Math.round(ln * 255);
-                return { r: v, g: v, b: v };
+                return {r: v, g: v, b: v};
             }
             const hue2rgb = (p, q, t) => {
                 let tn = t;
@@ -2165,7 +2070,7 @@
                 else h = (rn - gn) / d + 4;
                 h /= 6;
             }
-            return { h: Math.round(h * 360) % 360, s: Math.round(s * 100), v: Math.round(v * 100) };
+            return {h: Math.round(h * 360) % 360, s: Math.round(s * 100), v: Math.round(v * 100)};
         }
 
         function hsvToRgb(h, s, v) {
@@ -2179,13 +2084,13 @@
             const t = vn * (1 - (1 - f) * sn);
             let r = 0, g = 0, b = 0;
             const mod = i % 6;
-            if (mod === 0) { r = vn; g = t; b = p; }
-            else if (mod === 1) { r = q; g = vn; b = p; }
-            else if (mod === 2) { r = p; g = vn; b = t; }
-            else if (mod === 3) { r = p; g = q; b = vn; }
-            else if (mod === 4) { r = t; g = p; b = vn; }
-            else { r = vn; g = p; b = q; }
-            return { r: Math.round(r * 255), g: Math.round(g * 255), b: Math.round(b * 255) };
+            if (mod === 0) {r = vn; g = t; b = p;}
+            else if (mod === 1) {r = q; g = vn; b = p;}
+            else if (mod === 2) {r = p; g = vn; b = t;}
+            else if (mod === 3) {r = p; g = q; b = vn;}
+            else if (mod === 4) {r = t; g = p; b = vn;}
+            else {r = vn; g = p; b = q;}
+            return {r: Math.round(r * 255), g: Math.round(g * 255), b: Math.round(b * 255)};
         }
 
         function srgbToLinear(c) {
@@ -2217,7 +2122,7 @@
             const rl = xn * 3.2404542 - yn * 1.5371385 - zn * 0.4985314;
             const gl = -xn * 0.9692660 + yn * 1.8760108 + zn * 0.0415560;
             const bl = xn * 0.0556434 - yn * 0.2040259 + zn * 1.0572252;
-            return { r: linearToSrgb(rl), g: linearToSrgb(gl), b: linearToSrgb(bl) };
+            return {r: linearToSrgb(rl), g: linearToSrgb(gl), b: linearToSrgb(bl)};
         }
 
         function rgbToLab(r, g, b) {
@@ -2246,7 +2151,7 @@
             const c = Math.sqrt(lab.a * lab.a + lab.b * lab.b);
             let h = (Math.atan2(lab.b, lab.a) * 180) / Math.PI;
             if (h < 0) h += 360;
-            return { l: lab.l, c: Number(c.toFixed(1)), h: Number(h.toFixed(1)) };
+            return {l: lab.l, c: Number(c.toFixed(1)), h: Number(h.toFixed(1))};
         }
 
         function lchToRgb(l, c, h) {
@@ -2281,7 +2186,7 @@
             const rl = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
             const gl = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
             const bl = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
-            return { r: linearToSrgb(rl), g: linearToSrgb(gl), b: linearToSrgb(bl) };
+            return {r: linearToSrgb(rl), g: linearToSrgb(gl), b: linearToSrgb(bl)};
         }
 
         function rgbToOklch(r, g, b) {
@@ -2289,7 +2194,7 @@
             const c = Math.sqrt(ok.a * ok.a + ok.b * ok.b);
             let h = (Math.atan2(ok.b, ok.a) * 180) / Math.PI;
             if (h < 0) h += 360;
-            return { L: ok.L, c: Number(c.toFixed(3)), h: Number(h.toFixed(1)) };
+            return {L: ok.L, c: Number(c.toFixed(3)), h: Number(h.toFixed(1))};
         }
 
         function oklchToRgb(L, c, h) {
@@ -2322,9 +2227,9 @@
             if (maxY > 0) {
                 const n = maxG / maxY;
                 rn *= n;
-                return { r: rn + w, y: outY * n + w, b: outB * n + w };
+                return {r: rn + w, y: outY * n + w, b: outB * n + w};
             }
-            return { r: rn + w, y: outY + w, b: outB + w };
+            return {r: rn + w, y: outY + w, b: outB + w};
         }
 
         function rybToRgb(r, y, b) {
@@ -2351,9 +2256,9 @@
             const maxG = Math.max(outR, outG, bn);
             if (maxG > 0) {
                 const n = maxY / maxG;
-                return { r: (outR * n + w) * 255, g: (outG * n + w) * 255, b: (bn * n + w) * 255 };
+                return {r: (outR * n + w) * 255, g: (outG * n + w) * 255, b: (bn * n + w) * 255};
             }
-            return { r: (outR + w) * 255, g: (outG + w) * 255, b: (bn + w) * 255 };
+            return {r: (outR + w) * 255, g: (outG + w) * 255, b: (bn + w) * 255};
         }
 
         function findNearestRalCode(hex) {
@@ -2398,7 +2303,7 @@
 
         function getAll12ColorCodes(hex, scaleMode = 'percent') {
             const norm = normalizeHex(hex) || '#000000';
-            const { r, g, b } = hexToRgb(norm);
+            const {r, g, b} = hexToRgb(norm);
             const cmyk = rgbToCmyk(r, g, b);
             const hsl = rgbToHsl(r, g, b);
             const hsv = rgbToHsv(r, g, b);
@@ -2450,68 +2355,68 @@
 
         function hexToDraftChannels(hex, format = state.activeFormat, scaleMode = 'percent') {
             const norm = normalizeHex(hex) || '#000000';
-            const { r, g, b } = hexToRgb(norm);
+            const {r, g, b} = hexToRgb(norm);
             const isDec = scaleMode === 'decimal';
 
             if (format === 'CMYK') {
                 const c = rgbToCmyk(r, g, b);
                 return isDec
-                    ? { c: formatNumDec(c.c, 100), m: formatNumDec(c.m, 100), y: formatNumDec(c.y, 100), k: formatNumDec(c.k, 100) }
-                    : { c: c.c, m: c.m, y: c.y, k: c.k };
+                    ? {c: formatNumDec(c.c, 100), m: formatNumDec(c.m, 100), y: formatNumDec(c.y, 100), k: formatNumDec(c.k, 100)}
+                    : {c: c.c, m: c.m, y: c.y, k: c.k};
             }
             if (format === 'RGB') {
                 return isDec
-                    ? { r: formatNumDec(r, 255), g: formatNumDec(g, 255), b: formatNumDec(b, 255) }
-                    : { r, g, b };
+                    ? {r: formatNumDec(r, 255), g: formatNumDec(g, 255), b: formatNumDec(b, 255)}
+                    : {r, g, b};
             }
-            if (format === 'HEX') return { hex: norm.slice(1) };
+            if (format === 'HEX') return {hex: norm.slice(1)};
             if (format === 'HSL') {
                 const h = rgbToHsl(r, g, b);
                 return isDec
-                    ? { h: h.h, s: formatNumDec(h.s, 100), l: formatNumDec(h.l, 100) }
-                    : { h: h.h, s: h.s, l: h.l };
+                    ? {h: h.h, s: formatNumDec(h.s, 100), l: formatNumDec(h.l, 100)}
+                    : {h: h.h, s: h.s, l: h.l};
             }
             if (format === 'HSV') {
                 const hv = rgbToHsv(r, g, b);
                 return isDec
-                    ? { h: hv.h, s: formatNumDec(hv.s, 100), v: formatNumDec(hv.v, 100) }
-                    : { h: hv.h, s: hv.s, v: hv.v };
+                    ? {h: hv.h, s: formatNumDec(hv.s, 100), v: formatNumDec(hv.v, 100)}
+                    : {h: hv.h, s: hv.s, v: hv.v};
             }
             if (format === 'LAB') {
                 const l = rgbToLab(r, g, b);
                 return isDec
-                    ? { l: formatNumDec(l.l, 100), a: l.a, b: l.b }
-                    : { l: l.l, a: l.a, b: l.b };
+                    ? {l: formatNumDec(l.l, 100), a: l.a, b: l.b}
+                    : {l: l.l, a: l.a, b: l.b};
             }
             if (format === 'LCH') {
                 const lc = rgbToLch(r, g, b);
                 return isDec
-                    ? { l: formatNumDec(lc.l, 100), c: lc.c, h: lc.h }
-                    : { l: lc.l, c: lc.c, h: lc.h };
+                    ? {l: formatNumDec(lc.l, 100), c: lc.c, h: lc.h}
+                    : {l: lc.l, c: lc.c, h: lc.h};
             }
             if (format === 'OKLCH') {
                 const oc = rgbToOklch(r, g, b);
                 return isDec
-                    ? { L: oc.L, c: oc.c, h: oc.h }
-                    : { L: Math.round(oc.L * 100), c: oc.c, h: oc.h };
+                    ? {L: oc.L, c: oc.c, h: oc.h}
+                    : {L: Math.round(oc.L * 100), c: oc.c, h: oc.h};
             }
             if (format === 'XYZ') {
                 const x = rgbToXyz(r, g, b);
                 return isDec
-                    ? { x: formatNumDec(x.x, 100), y: formatNumDec(x.y, 100), z: formatNumDec(x.z, 100) }
-                    : { x: x.x, y: x.y, z: x.z };
+                    ? {x: formatNumDec(x.x, 100), y: formatNumDec(x.y, 100), z: formatNumDec(x.z, 100)}
+                    : {x: x.x, y: x.y, z: x.z};
             }
             if (format === 'RYB') {
                 const ryb = rgbToRyb(r, g, b);
                 return isDec
-                    ? { r: Number(ryb.r.toFixed(2)), y: Number(ryb.y.toFixed(2)), b: Number(ryb.b.toFixed(2)) }
-                    : { r: Math.round(ryb.r * 100), y: Math.round(ryb.y * 100), b: Math.round(ryb.b * 100) };
+                    ? {r: Number(ryb.r.toFixed(2)), y: Number(ryb.y.toFixed(2)), b: Number(ryb.b.toFixed(2))}
+                    : {r: Math.round(ryb.r * 100), y: Math.round(ryb.y * 100), b: Math.round(ryb.b * 100)};
             }
             if (format === 'RAL') {
-                return { ral: findNearestRalCode(norm).replace(/^RAL\s*/i, '') };
+                return {ral: findNearestRalCode(norm).replace(/^RAL\s*/i, '')};
             }
             if (format === 'PANTONE') {
-                return { pms: findNearestPantoneCode(norm).replace(/^PMS\s*/i, '') };
+                return {pms: findNearestPantoneCode(norm).replace(/^PMS\s*/i, '')};
             }
             return {};
         }
@@ -2578,7 +2483,7 @@
 
         function parseSplitChannelsToHex(format, draft, scaleMode = 'percent') {
             const meta = COLOR_FORMAT_META[format];
-            if (!meta) return { hex: null, error: 'ไม่พบระบบสีที่เลือก', rawInputText: '' };
+            if (!meta) return {hex: null, error: 'ไม่พบระบบสีที่เลือก', rawInputText: ''};
 
             const isDec = scaleMode === 'decimal';
             const rawVals = {};
@@ -2589,17 +2494,17 @@
                 const label = isDec ? ch.labelDec : ch.labelPct;
 
                 if (rawStr === '') {
-                    return { hex: null, error: `กรุณากรอกค่าในช่อง ${label}`, rawInputText: '' };
+                    return {hex: null, error: `กรุณากรอกค่าในช่อง ${label}`, rawInputText: ''};
                 }
 
                 if (ch.type === 'number') {
                     const num = Number(rawStr);
                     const maxAllowed = isDec ? ch.maxDec : ch.maxPct;
                     if (!Number.isFinite(num)) {
-                        return { hex: null, error: `ช่อง ${label} ต้องเป็นตัวเลข`, rawInputText: '' };
+                        return {hex: null, error: `ช่อง ${label} ต้องเป็นตัวเลข`, rawInputText: ''};
                     }
                     if (ch.min !== undefined && num < ch.min) {
-                        return { hex: null, error: `ค่าในช่อง ${label} ต้องไม่ต่ำกว่า ${ch.min}`, rawInputText: '' };
+                        return {hex: null, error: `ค่าในช่อง ${label} ต้องไม่ต่ำกว่า ${ch.min}`, rawInputText: ''};
                     }
                     if (maxAllowed !== undefined && num > maxAllowed) {
                         return {
@@ -2636,7 +2541,7 @@
             } else if (format === 'HEX') {
                 const norm = normalizeHex(normVals.hex);
                 if (!norm) {
-                    return { hex: null, error: 'รหัส HEX ไม่ถูกต้อง (เช่น E11D48)', rawInputText: '' };
+                    return {hex: null, error: 'รหัส HEX ไม่ถูกต้อง (เช่น E11D48)', rawInputText: ''};
                 }
                 parsedHex = norm;
             } else if (format === 'HSL') {
@@ -2664,26 +2569,26 @@
                 const clean = String(normVals.ral).replace(/^RAL\s*/i, '').trim().toUpperCase();
                 const found = RAL_LOOKUP.find(r => r.code.replace(/^RAL\s*/i, '') === clean);
                 if (!found) {
-                    return { hex: null, error: 'ไม่พบรหัส RAL นี้ในฐานข้อมูล (ลอง 3020, 5002, 1023, 9005)', rawInputText: '' };
+                    return {hex: null, error: 'ไม่พบรหัส RAL นี้ในฐานข้อมูล (ลอง 3020, 5002, 1023, 9005)', rawInputText: ''};
                 }
                 parsedHex = found.hex;
             } else if (format === 'PANTONE') {
                 const clean = String(normVals.pms).replace(/^PMS\s*/i, '').trim().toUpperCase();
                 const found = PANTONE_LOOKUP.find(p => p.code.replace(/^PMS\s*/i, '').toUpperCase() === clean || p.code.replace(/^PMS\s*|\s*C$/gi, '').toUpperCase() === clean);
                 if (!found) {
-                    return { hex: null, error: 'ไม่พบรหัส PANTONE นี้ (ลอง 185 C, 285 C, 109 C, 199 C)', rawInputText: '' };
+                    return {hex: null, error: 'ไม่พบรหัส PANTONE นี้ (ลอง 185 C, 285 C, 109 C, 199 C)', rawInputText: ''};
                 }
                 parsedHex = found.hex;
             }
 
             if (!parsedHex) {
-                return { hex: null, error: 'รูปแบบโค้ดสีไม่ถูกต้อง', rawInputText: '' };
+                return {hex: null, error: 'รูปแบบโค้ดสีไม่ถูกต้อง', rawInputText: ''};
             }
 
             return {
                 hex: parsedHex,
                 rawCmyk: format === 'CMYK'
-                    ? { c: normVals.c, m: normVals.m, y: normVals.y, k: normVals.k }
+                    ? {c: normVals.c, m: normVals.m, y: normVals.y, k: normVals.k}
                     : null,
                 error: '',
                 rawInputText: formatRawInputString(format, scaleMode, rawVals)
@@ -2702,7 +2607,7 @@
             const gn = clamp(g, 0, 255) / 255;
             const bn = clamp(b, 0, 255) / 255;
             const k = 1 - Math.max(rn, gn, bn);
-            if (k >= 0.999999) return { c: 0, m: 0, y: 0, k: 100 };
+            if (k >= 0.999999) return {c: 0, m: 0, y: 0, k: 100};
             return {
                 c: ((1 - rn - k) / (1 - k)) * 100,
                 m: ((1 - gn - k) / (1 - k)) * 100,
@@ -2882,12 +2787,12 @@
                 y += cmyk.y * w;
                 k += cmyk.k * w;
             });
-            return { c, m, y, k };
+            return {c, m, y, k};
         }
 
         function getMixedResultDisplayCode(scaleMode = 'percent') {
             if (state.activeFormat === 'CMYK' && state.mixingModel === 'cmyk' && state.resultRawCmyk) {
-                const { c, m, y, k } = state.resultRawCmyk;
+                const {c, m, y, k} = state.resultRawCmyk;
                 if (scaleMode === 'decimal') {
                     return `cmyk(${formatNumDec(c, 100)}, ${formatNumDec(m, 100)}, ${formatNumDec(y, 100)}, ${formatNumDec(k, 100)})`;
                 }
@@ -3496,12 +3401,12 @@
                 const rect = canvas.getBoundingClientRect();
                 const x = Math.max(0, Math.min(canvas.width - 1, Math.floor(((ev.clientX - rect.left) / rect.width) * canvas.width)));
                 const y = Math.max(0, Math.min(canvas.height - 1, Math.floor(((ev.clientY - rect.top) / rect.height) * canvas.height)));
-                return { x, y };
+                return {x, y};
             };
 
             canvas.onmousemove = function (ev) {
                 if (!loupe) return;
-                const { x, y } = getCanvasCoords(ev);
+                const {x, y} = getCanvasCoords(ev);
                 loupe.classList.remove('hidden');
                 const lCtx = loupe.getContext('2d');
                 lCtx.imageSmoothingEnabled = false;
@@ -3517,7 +3422,7 @@
             };
 
             canvas.onclick = function (ev) {
-                const { x, y } = getCanvasCoords(ev);
+                const {x, y} = getCanvasCoords(ev);
                 const px = ctx.getImageData(x, y, 1, 1).data;
                 updateImageSamplerPreview(rgbToHex(px[0], px[1], px[2]));
             };
@@ -3707,7 +3612,7 @@
 
             const q = String(state.sampleSearch || '').trim().toLowerCase();
             const qNumsOnly = q.replace(/[^0-9.\s]/g, ' ').replace(/\s+/g, ' ').trim();
-            const filtered = NAMED_COLORS_REF.map((item, idx) => ({ item, idx })).filter(({ item }) => {
+            const filtered = NAMED_COLORS_REF.map((item, idx) => ({item, idx})).filter(({item}) => {
                 const catMatch = state.sampleCategory === 'ทั้งหมด' || item.category === state.sampleCategory;
                 if (!catMatch) return false;
                 if (!q) return true;
@@ -3731,7 +3636,7 @@
             const ctx = state.sampleTargetContext;
             const actionBtnLabel = ctx === 'solver-target' ? 'พรีวิวเป้าหมาย' : 'เลือกพรีวิว';
 
-            gridEl.innerHTML = filtered.map(({ item, idx }) => {
+            gridEl.innerHTML = filtered.map(({item, idx}) => {
                 const codeStr = formatHexInSelectedSystem(item.hex, fmt, 'percent');
                 const rgb = hexToRgb(item.hex);
                 const useDarkTxt = getRelativeLuminance(rgb) > 0.45;
@@ -3828,7 +3733,7 @@
 
         function openDuplicateColorModal(payload) {
             state.pendingDuplicate = payload;
-            const { hex, label, targetSlotIndex, rawInputText } = payload;
+            const {hex, label, targetSlotIndex, rawInputText} = payload;
             const fmt = state.activeFormat;
             const unitLabel = state.mixingUnit;
             const targetSlot = state.slots[targetSlotIndex];
@@ -3865,7 +3770,7 @@
 
         function confirmDuplicateModalMerge() {
             if (!state.pendingDuplicate) return;
-            const { targetSlotIndex, sourceSlotIndex, rawInputText, rawInputFormat } = state.pendingDuplicate;
+            const {targetSlotIndex, sourceSlotIndex, rawInputText, rawInputFormat} = state.pendingDuplicate;
             const existingSlot = state.slots[targetSlotIndex];
             const unitLabel = state.mixingUnit;
 
@@ -3978,7 +3883,7 @@
 
             const fmt = state.activeFormat;
             const scaleMode = slot.inputMode || 'percent';
-            const { hex: parsedHex, rawCmyk, error, rawInputText } = parseSplitChannelsToHex(
+            const {hex: parsedHex, rawCmyk, error, rawInputText} = parseSplitChannelsToHex(
                 fmt,
                 slot.draftChannels,
                 scaleMode
@@ -4396,7 +4301,7 @@
                 return;
             }
             const hex = state.resultHex;
-            const savedRawCmyk = state.resultRawCmyk ? { ...state.resultRawCmyk } : null;
+            const savedRawCmyk = state.resultRawCmyk ? {...state.resultRawCmyk} : null;
             const fmt = state.activeFormat;
             const label = resolveColorNameByHex(hex);
             const rawInputText = getMixedResultDisplayCode('percent');
@@ -4493,7 +4398,7 @@
             const selectedCode = getMixedResultDisplayCode('percent');
             const dominantName = resolveColorNameByHex(mixedHex);
             const denom = totalAmt > 0 ? totalAmt : 1;
-            const { r, g, b } = hexToRgb(mixedHex);
+            const {r, g, b} = hexToRgb(mixedHex);
 
             if (ambientGlow) {
                 ambientGlow.style.background = `radial-gradient(circle, rgba(${r}, ${g}, ${b}, 0.28), transparent 70%)`;
@@ -4850,23 +4755,23 @@
 
         function parseMatchRangeSpec(rawStr) {
             const cleaned = String(rawStr ?? '').trim().replace(/%/g, '');
-            if (!cleaned) return { min: 0, max: 100, label: '0% – 100%' };
+            if (!cleaned) return {min: 0, max: 100, label: '0% – 100%'};
 
             const rangeMatch = cleaned.match(/^(\d+(?:\.\d+)?)\s*[-–~ถึง]\s*(\d+(?:\.\d+)?)$/);
             if (rangeMatch) {
                 let a = clamp(Math.round(parseFloat(rangeMatch[1])), 0, 100);
                 let b = clamp(Math.round(parseFloat(rangeMatch[2])), 0, 100);
                 if (a > b) [a, b] = [b, a];
-                return { min: a, max: b, label: `${a}% – ${b}%` };
+                return {min: a, max: b, label: `${a}% – ${b}%`};
             }
 
             const singleMatch = cleaned.match(/^(\d+(?:\.\d+)?)$/);
             if (singleMatch) {
                 const v = clamp(Math.round(parseFloat(singleMatch[1])), 0, 100);
-                return { min: v, max: 100, label: `≥ ${v}%` };
+                return {min: v, max: 100, label: `≥ ${v}%`};
             }
 
-            return { min: 0, max: 100, label: '0% – 100%' };
+            return {min: 0, max: 100, label: '0% – 100%'};
         }
 
         function updateSolverMatchRangeFilter(rawVal) {
@@ -4917,7 +4822,7 @@
                 const tName = resolveColorNameByHex(tHex);
                 const tCode = state.solver.targetRawText || formatHexInSelectedSystem(tHex, fmt, scaleMode);
                 const useDark = getRelativeLuminance(hexToRgb(tHex)) > 0.45;
-                const { r, g, b } = hexToRgb(tHex);
+                const {r, g, b} = hexToRgb(tHex);
 
                 const ambient = document.getElementById('solverTargetAmbientGlow');
                 const heroSwatch = document.getElementById('solverTargetHeroSwatch');
@@ -5348,7 +5253,7 @@
         // =====================================================================
         function solveWeightsConstrained(paletteHexes, maxShares, targetHex, initialWeights = null) {
             const n = paletteHexes.length;
-            if (n === 0 || !targetHex) return { weights: [], hex: null, matchPct: 0, deltaE: 100 };
+            if (n === 0 || !targetHex) return {weights: [], hex: null, matchPct: 0, deltaE: 100};
 
             const model = state.mixingModel || 'cmyk';
             const targetRgb = hexToRgb(targetHex);
@@ -5442,7 +5347,7 @@
                         g += precomp[i].rgb.g * w;
                         b += precomp[i].rgb.b * w;
                     }
-                    return { r, g, b };
+                    return {r, g, b};
                 }
                 let r = 0, y = 0, b = 0;
                 for (let i = 0; i < n; i++) {
@@ -5491,14 +5396,14 @@
             }
 
             const solvedRgb = mixFastRgb(shares);
-            if (!solvedRgb) return { weights: shares, hex: null, matchPct: 0, deltaE: 100 };
+            if (!solvedRgb) return {weights: shares, hex: null, matchPct: 0, deltaE: 100};
 
             const solvedHex = rgbToHex(solvedRgb.r, solvedRgb.g, solvedRgb.b);
             const solvedLab = rgbToLab(solvedRgb.r, solvedRgb.g, solvedRgb.b);
             const deltaE = Number(deltaE2000(solvedLab, targetLab).toFixed(2));
             const matchPct = clamp(Number((100 - deltaE * 1.45).toFixed(1)), 0, 100);
 
-            return { weights: shares, hex: solvedHex, matchPct, deltaE };
+            return {weights: shares, hex: solvedHex, matchPct, deltaE};
         }
 
         function allocateExactTotalVolumeWithCaps(shares, totalVolume, maxCaps) {
@@ -5544,14 +5449,14 @@
         function evaluateMixAgainstTargetLab(itemsWithAmounts, targetLab) {
             const active = itemsWithAmounts.filter(it => (Number(it.amount) || 0) > 0);
             const total = active.reduce((sum, it) => sum + (Number(it.amount) || 0), 0);
-            if (total <= 1e-9) return { hex: null, matchPct: 0, deltaE: 100 };
+            if (total <= 1e-9) return {hex: null, matchPct: 0, deltaE: 100};
 
             const mixHex = mixWeightedHexes(active, state.mixingModel);
             const mixRgb = hexToRgb(mixHex);
             const mixLab = rgbToLab(mixRgb.r, mixRgb.g, mixRgb.b);
             const deltaE = Number(deltaE2000(mixLab, targetLab).toFixed(2));
             const matchPct = clamp(Number((100 - deltaE * 1.45).toFixed(1)), 0, 100);
-            return { hex: mixHex, matchPct, deltaE };
+            return {hex: mixHex, matchPct, deltaE};
         }
 
         function calculateSolverFormulas(notify = false) {
@@ -5650,7 +5555,7 @@
             const maxAchievable = seedSolutions.reduce((best, seed) => {
                 const amts = allocateExactTotalVolumeWithCaps(seed.weights, totalVol, maxCaps);
                 const ev = evaluateMixAgainstTargetLab(
-                    chosenEntries.map((e, i) => ({ hex: e.hex, amount: amts[i] })),
+                    chosenEntries.map((e, i) => ({hex: e.hex, amount: amts[i]})),
                     targetLab
                 );
                 return Math.max(best, ev.matchPct);
@@ -5666,7 +5571,7 @@
                 seenRatioSigs.add(sig);
 
                 const reEval = evaluateMixAgainstTargetLab(
-                    chosenEntries.map((e, i) => ({ hex: e.hex, amount: exactAmounts[i] })),
+                    chosenEntries.map((e, i) => ({hex: e.hex, amount: exactAmounts[i]})),
                     targetLab
                 );
 
@@ -5727,7 +5632,7 @@
             }
 
             candidatePool.sort((a, b) => b.matchPct - a.matchPct || a.deltaE - b.deltaE);
-            candidatePool.forEach((c, idx) => { c.rank = idx + 1; });
+            candidatePool.forEach((c, idx) => {c.rank = idx + 1;});
 
             state.solver.maxAchievableMatchPct = maxAchievable;
             state.solver.showMissingColorAdvice = false;
@@ -5865,7 +5770,7 @@
         function scrollToSolverSelectedDetail() {
             const detailEl = document.getElementById('solverSelectedDetailCard');
             if (!detailEl) return;
-            detailEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            detailEl.scrollIntoView({behavior: 'smooth', block: 'start'});
         }
 
         function updateSidebarSolverPreview(selectedCand = null) {
@@ -6321,7 +6226,7 @@
 
             lines.push('============================================================');
 
-            const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+            const blob = new Blob([lines.join('\n')], {type: 'text/plain;charset=utf-8'});
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -6365,7 +6270,7 @@
 
             lines.push('============================================================');
 
-            const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+            const blob = new Blob([lines.join('\n')], {type: 'text/plain;charset=utf-8'});
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -6484,7 +6389,7 @@
         function persistSavedRecipesToStorage(list) {
             try {
                 localStorage.setItem(SAVED_RECIPES_STORAGE_KEY, JSON.stringify(list));
-            } catch (_) {}
+            } catch (_) { }
             updateSavedRecipesBadgeCount();
         }
 
@@ -6640,7 +6545,7 @@
                 count: records.length,
                 recipes: records
             };
-            const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json;charset=utf-8' });
+            const blob = new Blob([JSON.stringify(bundle, null, 2)], {type: 'application/json;charset=utf-8'});
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             const dateSlug = new Date().toISOString().slice(0, 10);
