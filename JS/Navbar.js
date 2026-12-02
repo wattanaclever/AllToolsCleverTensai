@@ -76,6 +76,18 @@
             "previewType": "color",
             "icon": "fa-solid fa-droplet",
             "tags": ["12 ระบบสี", "คลังสี 240 เฉด", "Formula Solver"]
+        },
+        {
+            "id": "webapp-bgremover",
+            "title": "Background Studio Pro",
+            "category": "DESIGN & LAB",
+            "version": "v1.0",
+            "description": "สตูดิโอลบพื้นหลังและไดคัทโลโก้ความคมชัดสูง ประมวลผลด้วย 2x Supersampled Worker AI ตัดเส้นเวกเตอร์ ทำขอบสติกเกอร์ และส่งออกไฟล์โปร่งใสทันที",
+            "url": "BgRemoverStudio.html",
+            "image": "",
+            "previewType": "image",
+            "icon": "fa-solid fa-wand-magic-sparkles",
+            "tags": ["2x AI Cutout", "Logo Extract", "Sticker & Shadow"]
         }
     ];
     // =====================================================================
