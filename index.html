@@ -401,6 +401,7 @@
                                     <option value="qr">QR Matrix Theme</option>
                                     <option value="unit">Unit Converter Theme</option>
                                     <option value="color">Color Mixer Theme</option>
+                                    <option value="image">Background Studio Theme</option>
                                     <option value="default">Standard Cube Theme</option>
                                 </select>
                             </div>
@@ -614,6 +615,22 @@
                     "คลังสี 240 เฉด",
                     "Formula Solver"
                 ]
+            },
+            {
+                "id": "webapp-bgremover",
+                "title": "Background Studio Pro",
+                "category": "DESIGN & LAB",
+                "version": "v1.0",
+                "description": "สตูดิโอลบพื้นหลังและไดคัทโลโก้ความคมชัดสูง ประมวลผลด้วย 2x Supersampled Worker AI ตัดเส้นเวกเตอร์ ทำขอบสติกเกอร์ และส่งออกไฟล์โปร่งใสทันที",
+                "url": "BgRemoverStudio.html",
+                "image": "",
+                "previewType": "image",
+                "icon": "fa-solid fa-wand-magic-sparkles",
+                "tags": [
+                    "2x AI Cutout",
+                    "Logo Extract",
+                    "Sticker & Shadow"
+                ]
             }
         ];
         /*__WEB_APPS_END__*/
@@ -803,6 +820,31 @@
                         </div>
                     </div>
                 `;
+            } else if (app.previewType === "image") {
+                innerGraphic = `
+                    <div class="preview-zoom relative z-10 w-64 bg-gray-900/95 border border-gray-800 rounded-xl p-3.5 shadow-2xl">
+                        <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-gray-800">
+                            <div class="flex items-center gap-1.5 text-crimson-500 text-xs font-mono">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span class="text-[10px] text-red-400">CUTOUT_AI.EXE</span>
+                            </div>
+                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono text-[9px]">2X WORKER</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2.5">
+                            <div class="w-14 h-12 rounded-lg border border-gray-700 flex items-center justify-center shrink-0"
+                                 style="background-color: #1F2937; background-image: linear-gradient(45deg, #374151 25%, transparent 25%), linear-gradient(-45deg, #374151 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #374151 75%), linear-gradient(-45deg, transparent 75%, #374151 75%); background-size: 10px 10px; background-position: 0 0, 0 5px, 5px -5px, -5px 0;">
+                                <i class="fa-solid fa-shapes text-crimson-500 text-xl drop-shadow"></i>
+                            </div>
+                            <div class="flex-1 space-y-1 text-left">
+                                <div class="font-mono text-[10px] font-bold text-white">ALPHA MATTING</div>
+                                <div class="flex gap-1 font-mono text-[8px]">
+                                    <span class="px-1.5 py-0.5 rounded bg-gray-800 text-gray-300 border border-gray-700">PNG</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-crimson-500/20 text-red-300 border border-crimson-500/30">STICKER</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
             } else {
                 innerGraphic = `
                     <div class="preview-zoom relative z-10 text-center">
@@ -946,8 +988,8 @@
             }
 
             const filteredWithIndex = WEB_APPS
-                .map((app, realIndex) => ({ app, realIndex }))
-                .filter(({ app }) => {
+                .map((app, realIndex) => ({app, realIndex}))
+                .filter(({app}) => {
                     const catUpper = (app.category || "UTILITY").toUpperCase();
                     const matchCat = activeCategory === "ALL" || catUpper === activeCategory;
                     const matchText =
@@ -968,7 +1010,7 @@
                 if (emptyState) emptyState.classList.add("hidden");
                 if (grid) {
                     grid.innerHTML = filteredWithIndex
-                        .map(({ app, realIndex }) => buildCardArticleHtml(app, realIndex, false))
+                        .map(({app, realIndex}) => buildCardArticleHtml(app, realIndex, false))
                         .join("");
                 }
             }
@@ -1251,11 +1293,11 @@
             });
 
             const dynamicContainers = [
-                { selector: "#categoryFilterBar", comment: "<" + "!-- Rendered dynamically from WEB_APPS --" + ">" },
-                { selector: "#portalGrid", comment: "<" + "!-- Rendered dynamically from WEB_APPS --" + ">" }
+                {selector: "#categoryFilterBar", comment: "<" + "!-- Rendered dynamically from WEB_APPS --" + ">"},
+                {selector: "#portalGrid", comment: "<" + "!-- Rendered dynamically from WEB_APPS --" + ">"}
             ];
 
-            dynamicContainers.forEach(({ selector, comment }) => {
+            dynamicContainers.forEach(({selector, comment}) => {
                 const container = clonedDoc.querySelector(selector);
                 if (container) {
                     container.innerHTML = `\n                ${comment}\n            `;
@@ -1291,7 +1333,7 @@
                         suggestedName: "index.html",
                         types: [{
                             description: "HTML Source File (*.html)",
-                            accept: { "text/html": [".html"] }
+                            accept: {"text/html": [".html"]}
                         }]
                     });
                     const writable = await fileHandle.createWritable();
@@ -1304,7 +1346,7 @@
                 }
             }
 
-            const blob = new Blob([cleanFullHtml], { type: "text/html;charset=utf-8" });
+            const blob = new Blob([cleanFullHtml], {type: "text/html;charset=utf-8"});
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
             link.download = "index.html";
