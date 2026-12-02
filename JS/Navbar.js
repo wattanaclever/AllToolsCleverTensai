@@ -92,16 +92,20 @@
     ];
     // =====================================================================
 
-    // ดึงข้อมูลล่าสุดจาก localStorage (กรณีแก้ไขผ่านโหมด Admin ในหน้า index)
-    try {
-        const saved = localStorage.getItem("clevertensai_portal_apps_v2");
-        if (saved) {
-            const parsed = JSON.parse(saved);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-                WEB_APPS = parsed;
-            }
-        }
-    } catch (e) {}
+    // 3. ปุ่มฝั่งขวาของ Navbar (แสดงสถานะในหน้า index และปุ่มกลับหน้าหลักในหน้าแอปย่อย)
+    const rightControlsHtml = isIndexPage ? `
+        <span class="hidden md:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] font-mono text-[11px] text-gray-300 tracking-wider">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span>${WEB_APPS.length} APPS READY</span>
+        </span>
+    ` : `
+        <a href="${basePath}index.html"
+            class="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 hover:border-white/20 text-gray-200 hover:text-white font-medium text-xs sm:text-[13px] flex items-center gap-2 transition-all"
+            title="กลับสู่หน้าหลัก CLEVERTENSAI Portal">
+            <i class="fa-solid fa-house text-red-500/90 text-xs"></i>
+            <span class="hidden sm:inline">หน้าหลัก Portal</span>
+        </a>
+    `;
 
     // 2. หาข้อมูลของหน้าปัจจุบันเพื่อเปลี่ยนไอคอนและข้อความใต้โลโก้อัตโนมัติ
     const currentApp = WEB_APPS.find(app => {
