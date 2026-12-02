@@ -1010,13 +1010,13 @@
                             <div class="grid grid-cols-3 gap-1.5">
                                 <button type="button" id="btnWeight_300" onclick="setTextFontWeight(300)"
                                     class="py-1.5 rounded-xl panel-subtle border font-light text-center cursor-pointer transition">บาง
-                                    </button>
+                                </button>
                                 <button type="button" id="btnWeight_400" onclick="setTextFontWeight(400)"
                                     class="py-1.5 rounded-xl bg-[#E11D48] text-white border border-[#E11D48] font-normal text-center cursor-pointer transition">ปกติ
-                                    </button>
+                                </button>
                                 <button type="button" id="btnWeight_700" onclick="setTextFontWeight(700)"
                                     class="py-1.5 rounded-xl panel-subtle border font-bold text-center cursor-pointer transition">หนา
-                                    </button>
+                                </button>
                             </div>
                         </div>
 
@@ -2840,6 +2840,48 @@
                 const menu = $('exportDropdownMenu');
                 if (menu) menu.classList.add('hidden');
             }
+            function checkIncomingTransferFromConvert() {
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    if (params.get('transfer') !== '1') return;
+                    if (typeof indexedDB === 'undefined') return;
+
+                    const dbReq = indexedDB.open('CleverTensaiTransferDB', 1);
+
+                    dbReq.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains('pendingFiles')) {
+                            db.createObjectStore('pendingFiles');
+                        }
+                    };
+
+                    dbReq.onsuccess = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains('pendingFiles')) return;
+
+                        const tx = db.transaction('pendingFiles', 'readwrite');
+                        const store = tx.objectStore('pendingFiles');
+                        const getReq = store.get('latest_pdf');
+
+                        getReq.onsuccess = () => {
+                            const record = getReq.result;
+                            if (record && record.bytes) {
+                                store.delete('latest_pdf');
+                                window.history.replaceState({}, document.title, window.location.pathname);
+
+                                const incomingFile = new File(
+                                    [record.bytes],
+                                    record.filename || 'converted.pdf',
+                                    {type: 'application/pdf'}
+                                );
+                                loadPdfFile(incomingFile);
+                            }
+                        };
+                    };
+                } catch (err) {
+                    console.error('Transfer check error:', err);
+                }
+            }
 
             // =================================================================
             // 4. INITIALIZATION & GLOBAL EVENTS
@@ -2958,6 +3000,7 @@
                     window.visualViewport.addEventListener('resize', onVisualViewportChange);
                     window.visualViewport.addEventListener('scroll', onVisualViewportChange);
                 }
+                checkIncomingTransferFromConvert();
             }
 
             // =================================================================
