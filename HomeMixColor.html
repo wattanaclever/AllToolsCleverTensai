@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" class="text-[17px] sm:text-[17.5px]">
 
 <head>
     <meta charset="UTF-8">
@@ -72,7 +72,7 @@
             --border-color: rgba(15, 23, 42, 0.09);
             --border-strong: rgba(15, 23, 42, 0.16);
             --text-primary: #0F172A;
-            --text-secondary: #64748B;
+            --text-secondary: #475569;
             --accent: #E11D48;
             --dot-pattern: rgba(15, 23, 42, 0.06);
             --card-shadow: 0 14px 36px -12px rgba(15, 23, 42, 0.07), 0 0 0 1px rgba(15, 23, 42, 0.04);
@@ -86,7 +86,7 @@
             --border-color: rgba(255, 255, 255, 0.08);
             --border-strong: rgba(255, 255, 255, 0.16);
             --text-primary: #F8FAFC;
-            --text-secondary: #94A3B8;
+            --text-secondary: #CBD5E1;
             --accent: #FB7185;
             --dot-pattern: rgba(255, 255, 255, 0.05);
             --card-shadow: 0 20px 46px -14px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.06);
@@ -243,45 +243,45 @@
     <!-- ===================================================================== -->
     <!-- 2. ATELIER SHELL: LEFT STUDIO RAIL + WIDE RESPONSIVE STUDIO CANVAS    -->
     <!-- ===================================================================== -->
-    <div class="flex-grow max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6 items-start">
+    <div class="flex-grow max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6 items-start">
 
         <!-- ================================================================= -->
         <!-- LEFT STUDIO RAIL (SIDEBAR + INTEGRATED SOLVER CONTROL)            -->
         <!-- ================================================================= -->
-        <aside class="no-print w-full lg:w-[272px] shrink-0 lg:sticky lg:top-6 z-20 space-y-4">
-            <div class="studio-surface rounded-3xl border p-4 space-y-4">
+        <aside class="no-print w-full lg:w-[300px] shrink-0 lg:sticky lg:top-6 z-20 space-y-4">
+            <div class="studio-surface rounded-3xl border p-5 space-y-5">
 
                 <!-- Brand Header -->
-                <div class="flex items-center justify-between lg:justify-start gap-3 px-1.5 pb-3 border-b border-[var(--border-color)]">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#E11D48] to-[#FB7185] text-white flex items-center justify-center text-sm shadow-sm shrink-0">
+                <div class="flex items-center justify-between lg:justify-start gap-3.5 px-1.5 pb-3.5 border-b border-[var(--border-color)]">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#E11D48] to-[#FB7185] text-white flex items-center justify-center text-base shadow-sm shrink-0">
                             <i class="fa-solid fa-droplet"></i>
                         </div>
                         <div class="min-w-0">
-                            <div class="text-xs font-extrabold tracking-wider uppercase truncate">COLOR LAB</div>
-                            <div class="font-mono text-[9px] studio-muted tracking-[0.2em] uppercase">ATELIER SUITE</div>
+                            <div class="text-sm font-extrabold tracking-wider uppercase truncate">COLOR LAB</div>
+                            <div class="font-mono text-[11px] studio-muted tracking-[0.18em] uppercase">ATELIER SUITE</div>
                         </div>
                     </div>
                     <span id="mobileActiveSystemPill"
-                        class="lg:hidden px-2.5 py-0.5 rounded-md bg-[#E11D48]/12 text-[#E11D48] font-mono text-[10px] font-extrabold">
+                        class="lg:hidden px-3 py-1 rounded-lg bg-[#E11D48]/12 text-[#E11D48] font-mono text-xs font-extrabold">
                         CMYK
                     </span>
                 </div>
 
                 <!-- Primary Workspace Mode Switcher -->
-                <div class="space-y-1.5">
-                    <div class="px-1.5 font-mono text-[9px] font-bold studio-muted uppercase tracking-widest">
+                <div class="space-y-2">
+                    <div class="px-1.5 font-mono text-[11px] font-bold studio-muted uppercase tracking-widest">
                         WORKSPACE MODE
                     </div>
-                    <div class="grid grid-cols-2 lg:grid-cols-1 gap-1.5">
+                    <div class="grid grid-cols-2 lg:grid-cols-1 gap-2">
                         <button id="modeTabBtn-mixer" type="button" onclick="switchWorkspaceMode('mixer')"
-                            class="px-3.5 py-2.5 rounded-2xl font-bold text-xs flex items-center gap-2.5 transition cursor-pointer bg-[#E11D48] text-white shadow-sm">
+                            class="px-4 py-3 rounded-2xl font-bold text-sm flex items-center gap-3 transition cursor-pointer bg-[#E11D48] text-white shadow-sm">
                             <i class="fa-solid fa-sliders w-4 text-center"></i>
                             <span>Color Mixer</span>
                         </button>
 
                         <button id="modeTabBtn-solver" type="button" onclick="switchWorkspaceMode('solver')"
-                            class="px-3.5 py-2.5 rounded-2xl font-bold text-xs flex items-center gap-2.5 transition cursor-pointer studio-muted hover:text-[var(--text-primary)] hover:bg-[var(--bg-panel-subtle)]">
+                            class="px-4 py-3 rounded-2xl font-bold text-sm flex items-center gap-3 transition cursor-pointer studio-muted hover:text-[var(--text-primary)] hover:bg-[var(--bg-panel-subtle)]">
                             <i class="fa-solid fa-bullseye w-4 text-center text-[#E11D48]"></i>
                             <span>Formula Solver</span>
                         </button>
@@ -289,47 +289,47 @@
                 </div>
 
                 <!-- Studio Utilities -->
-                <div class="space-y-1.5 pt-3 border-t border-[var(--border-color)]">
-                    <div class="px-1.5 font-mono text-[9px] font-bold studio-muted uppercase tracking-widest">
+                <div class="space-y-2 pt-3.5 border-t border-[var(--border-color)]">
+                    <div class="px-1.5 font-mono text-[11px] font-bold studio-muted uppercase tracking-widest">
                         STUDIO TOOLS
                     </div>
 
-                    <div class="grid grid-cols-2 lg:grid-cols-1 gap-1.5">
+                    <div class="grid grid-cols-2 lg:grid-cols-1 gap-2">
                         <button type="button" onclick="openSystemSelectorModal()"
-                            class="px-3.5 py-2.5 rounded-2xl studio-subtle hover:border-[#E11D48] border font-bold text-xs flex items-center justify-between gap-2 transition cursor-pointer"
+                            class="px-4 py-3 rounded-2xl studio-subtle hover:border-[#E11D48] border font-bold text-sm flex items-center justify-between gap-2 transition cursor-pointer"
                             title="เลือกระบบโค้ดสีหลัก (12 ระบบสี)">
-                            <span class="flex items-center gap-2.5 min-w-0">
+                            <span class="flex items-center gap-3 min-w-0">
                                 <i class="fa-solid fa-layer-group w-4 text-center text-[#E11D48] shrink-0"></i>
                                 <span class="truncate">ระบบสี</span>
                             </span>
                             <span id="activeSystemBtnLabel"
-                                class="px-2 py-0.5 rounded-md bg-[#E11D48]/12 text-[#E11D48] font-mono text-[10px] font-extrabold shrink-0">
+                                class="px-2.5 py-0.5 rounded-lg bg-[#E11D48]/12 text-[#E11D48] font-mono text-xs font-extrabold shrink-0">
                                 CMYK
                             </span>
                         </button>
 
                         <button type="button" onclick="openSampleColorsModalForActiveContext(-1)"
-                            class="px-3.5 py-2.5 rounded-2xl hover:bg-[var(--bg-panel-subtle)] font-bold text-xs flex items-center gap-2.5 transition cursor-pointer studio-muted hover:text-[var(--text-primary)]"
+                            class="px-4 py-3 rounded-2xl hover:bg-[var(--bg-panel-subtle)] font-bold text-sm flex items-center gap-3 transition cursor-pointer studio-muted hover:text-[var(--text-primary)]"
                             title="เปิดคลังตัวอย่างสี 240 เฉด">
                             <i class="fa-solid fa-swatchbook w-4 text-center text-[#E11D48] shrink-0"></i>
                             <span class="truncate">คลังสี 240 เฉด</span>
                         </button>
 
                         <button type="button" onclick="openSavedRecipesModal()"
-                            class="px-3.5 py-2.5 rounded-2xl hover:bg-[var(--bg-panel-subtle)] font-bold text-xs flex items-center justify-between gap-2 transition cursor-pointer studio-muted hover:text-[var(--text-primary)]"
+                            class="px-4 py-3 rounded-2xl hover:bg-[var(--bg-panel-subtle)] font-bold text-sm flex items-center justify-between gap-2 transition cursor-pointer studio-muted hover:text-[var(--text-primary)]"
                             title="ดูรายการสูตรผสมสีที่บันทึกไว้">
-                            <span class="flex items-center gap-2.5 min-w-0">
+                            <span class="flex items-center gap-3 min-w-0">
                                 <i class="fa-solid fa-bookmark w-4 text-center text-[#E11D48] shrink-0"></i>
                                 <span class="truncate">สูตรที่บันทึกไว้</span>
                             </span>
                             <span id="sidebarSavedRecipesCountBadge"
-                                class="px-2 py-0.5 rounded-md bg-[#E11D48]/12 text-[#E11D48] font-mono text-[10px] font-extrabold shrink-0 num-tabular">
+                                class="px-2.5 py-0.5 rounded-lg bg-[#E11D48]/12 text-[#E11D48] font-mono text-xs font-extrabold shrink-0 num-tabular">
                                 0
                             </span>
                         </button>
 
                         <button type="button" onclick="toggleTheme()"
-                            class="px-3.5 py-2.5 rounded-2xl hover:bg-[var(--bg-panel-subtle)] font-bold text-xs flex items-center gap-2.5 transition cursor-pointer studio-muted hover:text-[var(--text-primary)]"
+                            class="px-4 py-3 rounded-2xl hover:bg-[var(--bg-panel-subtle)] font-bold text-sm flex items-center gap-3 transition cursor-pointer studio-muted hover:text-[var(--text-primary)]"
                             title="สลับโหมด Alabaster Light / Velvet Midnight Dark">
                             <i class="fa-solid fa-moon dark:hidden w-4 text-center text-slate-600 shrink-0"></i>
                             <i class="fa-solid fa-sun hidden dark:inline w-4 text-center text-amber-300 shrink-0"></i>
@@ -338,7 +338,7 @@
                         </button>
 
                         <button type="button" onclick="resetAllSlots()"
-                            class="px-3.5 py-2.5 rounded-2xl hover:bg-rose-500/10 font-bold text-xs flex items-center gap-2.5 transition cursor-pointer studio-muted hover:text-[#E11D48]"
+                            class="px-4 py-3 rounded-2xl hover:bg-rose-500/10 font-bold text-sm flex items-center gap-3 transition cursor-pointer studio-muted hover:text-[#E11D48]"
                             title="ล้างข้อมูลทั้งหมด">
                             <i class="fa-solid fa-rotate-left w-4 text-center text-[#E11D48] shrink-0"></i>
                             <span class="truncate">ล้างข้อมูลทั้งหมด</span>
@@ -349,29 +349,29 @@
                 <!-- ========================================================= -->
                 <!-- SIDEBAR SOLVER ENGINE PANEL (SHOWN IN SOLVER TAB)         -->
                 <!-- ========================================================= -->
-                <div id="sidebarSolverControlBox" class="hidden pt-3 border-t border-[var(--border-color)] space-y-3.5">
+                <div id="sidebarSolverControlBox" class="hidden pt-3.5 border-t border-[var(--border-color)] space-y-3.5">
                     <div class="px-1.5 flex items-center justify-between gap-2">
-                        <span class="font-mono text-[9px] font-extrabold text-[#E11D48] uppercase tracking-widest flex items-center gap-1.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#E11D48] animate-pulse"></span>
+                        <span class="font-mono text-[11px] font-extrabold text-[#E11D48] uppercase tracking-widest flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-[#E11D48] animate-pulse"></span>
                             <span>SOLVER ENGINE</span>
                         </span>
-                        <span id="sidebarActiveModelLabel" class="font-mono text-[10px] font-extrabold text-[#E11D48]">
+                        <span id="sidebarActiveModelLabel" class="font-mono text-xs font-extrabold text-[#E11D48]">
                             CMYK Direct
                         </span>
                     </div>
 
                     <!-- Mixing Model Selector Pills -->
-                    <div class="space-y-1.5">
-                        <div class="px-1 text-[11px] font-bold studio-muted flex items-center gap-1.5">
-                            <i class="fa-solid fa-flask text-[#E11D48] text-[10px]"></i>
+                    <div class="space-y-2">
+                        <div class="px-1 text-xs font-bold studio-muted flex items-center gap-1.5">
+                            <i class="fa-solid fa-flask text-[#E11D48] text-xs"></i>
                             <span>โหมดคำนวณผสมสี</span>
                         </div>
-                        <div id="sidebarMixingModelSwitcher" class="grid grid-cols-2 gap-1.5"></div>
+                        <div id="sidebarMixingModelSwitcher" class="grid grid-cols-2 gap-2"></div>
                     </div>
 
                     <!-- Dirty State Alert Banner -->
                     <div id="sidebarDirtyNotice"
-                        class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700/70 px-3 py-2 text-[11px] text-amber-900 dark:text-amber-200 font-bold flex items-center gap-2 leading-tight">
+                        class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700/70 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200 font-bold flex items-center gap-2 leading-tight">
                         <i class="fa-solid fa-rotate text-amber-600 dark:text-amber-400 shrink-0"></i>
                         <span>ค่าเปลี่ยน — กดคำนวณใหม่</span>
                     </div>
@@ -432,35 +432,35 @@
                     <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12">
 
                         <!-- Left Side: Large Interactive Swatch Preview & Segmented Pigment Ratio Bar (5 Cols) -->
-                        <div class="lg:col-span-5 p-5 sm:p-7 flex flex-col justify-between gap-4 border-b lg:border-b-0 lg:border-r border-[var(--border-color)]">
+                        <div class="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between gap-4 border-b lg:border-b-0 lg:border-r border-[var(--border-color)]">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="font-mono text-[10px] font-extrabold tracking-[0.2em] uppercase studio-muted flex items-center gap-2">
-                                    <span class="w-2 h-2 rounded-full bg-[#E11D48] animate-pulse"></span>
+                                <span class="font-mono text-xs font-extrabold tracking-[0.18em] uppercase studio-muted flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-[#E11D48] animate-pulse"></span>
                                     <span>LIVE MIXED SWATCH</span>
                                 </span>
 
                                 <span id="topFormatBadge"
-                                    class="px-2.5 py-0.5 rounded-lg bg-[#E11D48]/12 text-[#E11D48] font-mono text-[10px] font-extrabold">
+                                    class="px-3 py-1 rounded-lg bg-[#E11D48]/12 text-[#E11D48] font-mono text-xs font-extrabold">
                                     CMYK
                                 </span>
                             </div>
 
                             <div class="relative group flex-grow flex items-center">
                                 <div id="mixerResultSwatch" onclick="expandTab1MixedResultModal()" title="คลิกเพื่อขยายดูสีเต็มจอ"
-                                    class="w-full h-52 sm:h-60 rounded-2xl border border-[var(--border-color)] shadow-inner flex flex-col items-center justify-center transition-all duration-300 studio-subtle cursor-pointer hover:shadow-lg relative overflow-hidden">
+                                    class="w-full h-60 sm:h-72 rounded-2xl border border-[var(--border-color)] shadow-inner flex flex-col items-center justify-center transition-all duration-300 studio-subtle cursor-pointer hover:shadow-lg relative overflow-hidden">
                                     <div id="resultEmptyIcon"
-                                        class="w-12 h-12 rounded-2xl studio-panel border flex items-center justify-center text-[#E11D48] text-xl mb-2.5 shadow-2xs">
+                                        class="w-14 h-14 rounded-2xl studio-panel border flex items-center justify-center text-[#E11D48] text-2xl mb-3 shadow-2xs">
                                         <i class="fa-solid fa-droplet"></i>
                                     </div>
-                                    <span id="resultEmptyHint" class="text-xs font-bold studio-muted text-center px-4">
+                                    <span id="resultEmptyHint" class="text-sm font-bold studio-muted text-center px-4">
                                         เลือกหรือกรอกแม่สีด้านล่างเพื่อเริ่มผสม
                                     </span>
                                 </div>
 
                                 <button id="resultSwatchExpandIconBtn" type="button" onclick="expandTab1MixedResultModal()"
-                                    class="hidden absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-slate-950/85 hover:bg-[#E11D48] text-white font-mono text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-md transition cursor-pointer"
+                                    class="hidden absolute bottom-3.5 right-3.5 px-3.5 py-2 rounded-xl bg-slate-950/85 hover:bg-[#E11D48] text-white font-mono text-xs font-bold flex items-center gap-1.5 backdrop-blur-md transition cursor-pointer"
                                     title="Expand เต็มจอ">
-                                    <i class="fa-solid fa-up-right-and-down-left-from-center text-[10px]"></i>
+                                    <i class="fa-solid fa-up-right-and-down-left-from-center text-xs"></i>
                                     <span>Expand</span>
                                 </button>
                             </div>
@@ -470,68 +470,68 @@
                         </div>
 
                         <!-- Right Side: Color Identity, Mixing Engine & Actions (7 Cols) -->
-                        <div class="lg:col-span-7 p-5 sm:p-7 flex flex-col justify-between gap-5">
+                        <div class="lg:col-span-7 p-6 sm:p-7 flex flex-col justify-between gap-5">
 
                             <!-- Badges, Color Name, Formatted Code & Copy -->
-                            <div class="space-y-2.5">
+                            <div class="space-y-3">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <span id="resultStatusBadge"
-                                            class="px-2.5 py-0.5 rounded-lg studio-subtle border font-mono text-[10px] font-bold studio-muted">
+                                            class="px-3 py-1 rounded-lg studio-subtle border font-mono text-xs font-bold studio-muted">
                                             รอเลือกสีผสม
                                         </span>
                                         <span id="resultTotalVolumeBadge"
-                                            class="px-2.5 py-0.5 rounded-lg bg-[#E11D48]/10 text-[#E11D48] font-mono text-[11px] font-extrabold num-tabular">
+                                            class="px-3 py-1 rounded-lg bg-[#E11D48]/10 text-[#E11D48] font-mono text-xs font-extrabold num-tabular">
                                             ปริมาณรวม 0 ส่วน (Part)
                                         </span>
                                     </div>
 
                                     <button id="tab1CopyResultBtn" type="button" onclick="copySelectedFormatResult()"
-                                        class="px-3 py-1.5 rounded-xl studio-subtle hover:border-[#E11D48] hover:text-[#E11D48] border font-bold text-xs flex items-center gap-1.5 transition cursor-pointer opacity-40 pointer-events-none">
+                                        class="px-3.5 py-2 rounded-xl studio-subtle hover:border-[#E11D48] hover:text-[#E11D48] border font-bold text-xs flex items-center gap-1.5 transition cursor-pointer opacity-40 pointer-events-none">
                                         <i class="fa-regular fa-copy text-[#E11D48]"></i>
                                         <span>คัดลอกโค้ดสี</span>
                                     </button>
                                 </div>
 
-                                <h1 id="resultColorNameDisplay" class="text-lg sm:text-xl font-extrabold tracking-tight studio-muted pt-1">
+                                <h1 id="resultColorNameDisplay" class="text-xl sm:text-2xl font-extrabold tracking-tight studio-muted pt-1">
                                     ยังไม่มีสีผลลัพธ์ (No Color Mixed)
                                 </h1>
                                 <div id="resultPrimaryCodeDisplay"
-                                    class="rounded-2xl studio-subtle border border-dashed border-[var(--border-strong)] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-                                    <span class="text-xs font-bold studio-muted flex items-center gap-1.5">
+                                    class="rounded-2xl studio-subtle border border-dashed border-[var(--border-strong)] px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                                    <span class="text-sm font-bold studio-muted flex items-center gap-2">
                                         <i class="fa-solid fa-arrow-down text-[#E11D48]"></i>
                                         <span>รอการนำเข้าแม่สีด้านล่างอย่างน้อย 1 ช่อง</span>
                                     </span>
-                                    <span class="font-mono text-xs font-extrabold studio-muted">cmyk( — , — , — , — )</span>
+                                    <span class="font-mono text-sm font-extrabold studio-muted">cmyk( — , — , — , — )</span>
                                 </div>
                             </div>
 
                             <!-- Mixing Model & Unit Controls -->
-                            <div class="rounded-2xl studio-subtle border p-4 space-y-3">
+                            <div class="rounded-2xl studio-subtle border p-4 sm:p-5 space-y-3">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <span class="font-mono text-[10px] font-extrabold studio-muted uppercase tracking-wider flex items-center gap-1.5">
+                                    <span class="font-mono text-xs font-extrabold studio-muted uppercase tracking-wider flex items-center gap-1.5">
                                         <i class="fa-solid fa-flask text-[#E11D48]"></i>
                                         <span>โหมดคำนวณผสมสี (MIXING MODEL)</span>
                                     </span>
                                     <span id="tab1ActiveModelBadge"
-                                        class="px-2 py-0.5 rounded-md studio-panel border font-mono text-[10px] font-extrabold text-[#E11D48]">
+                                        class="px-2.5 py-0.5 rounded-md studio-panel border font-mono text-xs font-extrabold text-[#E11D48]">
                                         CMYK Direct
                                     </span>
                                 </div>
 
-                                <div id="tab1MixingModelSwitcher" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+                                <div id="tab1MixingModelSwitcher" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
 
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-                                    <p id="tab1ActiveModelDesc" class="text-[11px] studio-muted leading-relaxed">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
+                                    <p id="tab1ActiveModelDesc" class="text-xs studio-muted leading-relaxed">
                                         เฉลี่ยค่าหมึก C, M, Y, K โดยตรงตามน้ำหนักส่วนผสม (Mass Balance) เหมาะกับโรงผลิตหมึกพิมพ์
                                     </p>
 
                                     <div class="flex items-center gap-2 shrink-0">
-                                        <label for="mixingUnitSelect" class="font-mono text-[10px] font-bold studio-muted uppercase">
+                                        <label for="mixingUnitSelect" class="font-mono text-xs font-bold studio-muted uppercase">
                                             หน่วยตวง:
                                         </label>
                                         <select id="mixingUnitSelect" onchange="changeMixingUnit(this.value)"
-                                            class="studio-input border rounded-xl px-2.5 py-1.5 font-extrabold text-xs outline-none cursor-pointer">
+                                            class="studio-input border rounded-xl px-3 py-2 font-extrabold text-xs outline-none cursor-pointer">
                                             <option value="ส่วน (Part)" selected>ส่วน (Part)</option>
                                             <option value="หยด (Drop)">หยด (Drop)</option>
                                             <option value="มิลลิลิตร (ml)">มิลลิลิตร (ml)</option>
@@ -543,7 +543,7 @@
                                     </div>
                                 </div>
 
-                                <details class="text-[11px] text-amber-800 dark:text-amber-300 pt-1 border-t border-[var(--border-color)]">
+                                <details class="text-xs text-amber-800 dark:text-amber-300 pt-1 border-t border-[var(--border-color)]">
                                     <summary class="cursor-pointer font-bold flex items-center gap-1.5 select-none pt-1">
                                         <i class="fa-solid fa-circle-info text-amber-500"></i>
                                         <span>หมายเหตุความคลาดเคลื่อนสีหน้าจอ vs งานจริง</span>
@@ -558,27 +558,27 @@
                             <div class="space-y-3">
                                 <div id="tab1BreakdownMount"></div>
 
-                                <div id="tab1ActionButtonsRow" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 opacity-40 pointer-events-none transition-opacity">
+                                <div id="tab1ActionButtonsRow" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 opacity-40 pointer-events-none transition-opacity">
                                     <button type="button" onclick="openSaveRecipeModal('mixer')"
-                                        class="py-2.5 px-3 rounded-xl studio-subtle border hover:border-[#E11D48] hover:text-[#E11D48] font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                        class="py-3 px-3 rounded-xl studio-subtle border hover:border-[#E11D48] hover:text-[#E11D48] font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
                                         <i class="fa-regular fa-bookmark text-[#E11D48]"></i>
                                         <span>บันทึกสูตร</span>
                                     </button>
 
                                     <button type="button" onclick="useMixedResultToContinue()"
-                                        class="py-2.5 px-3 rounded-xl studio-subtle border hover:border-[#E11D48] hover:text-[#E11D48] font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                        class="py-3 px-3 rounded-xl studio-subtle border hover:border-[#E11D48] hover:text-[#E11D48] font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
                                         <i class="fa-solid fa-recycle text-[#E11D48]"></i>
                                         <span>ใช้สีนี้ผสมต่อ</span>
                                     </button>
 
                                     <button type="button" onclick="downloadRecipeTxt()"
-                                        class="py-2.5 px-3 rounded-xl studio-subtle border hover:border-[#E11D48] hover:text-[#E11D48] font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                        class="py-3 px-3 rounded-xl studio-subtle border hover:border-[#E11D48] hover:text-[#E11D48] font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
                                         <i class="fa-regular fa-file-lines text-[#E11D48]"></i>
                                         <span>Export .TXT</span>
                                     </button>
 
                                     <button type="button" onclick="openPrintPreviewModal()"
-                                        class="py-2.5 px-4 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer">
+                                        class="py-3 px-4 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer">
                                         <i class="fa-solid fa-print"></i>
                                         <span>Print Preview</span>
                                     </button>
@@ -592,12 +592,12 @@
                 <section class="space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3 px-1">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-2 h-2 rounded-full bg-[#E11D48]"></span>
-                            <h2 class="text-base font-extrabold tracking-tight">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#E11D48]"></span>
+                            <h2 class="text-lg font-extrabold tracking-tight">
                                 แม่สี / ส่วนผสมที่นำเข้า (Pigment Swatch Board)
                             </h2>
                             <span id="tab1SlotCountBadge"
-                                class="font-mono text-xs font-bold studio-muted studio-panel px-3 py-0.5 rounded-full border num-tabular">
+                                class="font-mono text-xs font-bold studio-muted studio-panel px-3 py-1 rounded-full border num-tabular">
                                 3 / 8 ช่อง
                             </span>
                         </div>
@@ -610,7 +610,7 @@
                         </div>
                     </div>
 
-                    <div id="colorSlotsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5"></div>
+                    <div id="colorSlotsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
                 </section>
             </div>
 
@@ -785,24 +785,24 @@
                 </div>
 
                 <!-- MIDDLE ROW: STEP 2 • COMPACT HORIZONTAL FILTER & UNIT TOOLBAR -->
-                <section class="studio-surface rounded-3xl border px-5 sm:px-6 py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-                    <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
-                        <div class="flex items-center gap-2.5 pr-4 border-r border-[var(--border-color)] shrink-0">
-                            <span class="px-2.5 py-1 rounded-lg bg-[#E11D48] text-white font-mono text-[10px] font-extrabold tracking-wider shadow-2xs">
+                <section class="studio-surface rounded-3xl border px-4 sm:px-5 py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                    <div class="flex flex-wrap xl:flex-nowrap items-center gap-x-3.5 gap-y-2.5">
+                        <div class="flex items-center gap-2 pr-3 border-r border-[var(--border-color)] shrink-0">
+                            <span class="px-2.5 py-1 rounded-lg bg-[#E11D48] text-white font-mono text-xs font-extrabold tracking-wider shadow-2xs">
                                 STEP 2
                             </span>
-                            <span class="text-xs font-extrabold whitespace-nowrap">ตัวกรองคำนวณสูตร</span>
+                            <span class="text-sm font-extrabold whitespace-nowrap">ตัวกรองคำนวณสูตร</span>
                         </div>
 
                         <!-- Total Volume + Integrated Unit Selector -->
-                        <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex items-center gap-1.5 shrink-0">
                             <label for="solverTotalVolumeInput" class="text-xs font-bold studio-muted whitespace-nowrap">
                                 ปริมาณรวม:
                             </label>
-                            <div class="inline-flex items-center h-9 rounded-xl studio-input border focus-within:border-[#E11D48] focus-within:ring-2 focus-within:ring-[#E11D48]/15 overflow-hidden transition">
+                            <div class="inline-flex items-center h-10 rounded-xl studio-input border focus-within:border-[#E11D48] focus-within:ring-2 focus-within:ring-[#E11D48]/15 overflow-hidden transition">
                                 <input id="solverTotalVolumeInput" type="number" min="0.1" step="any" value="100"
                                     oninput="updateSolverTotalVolume(this.value)" placeholder="100"
-                                    class="w-20 h-full px-2.5 bg-transparent outline-none font-mono text-xs font-extrabold text-center num-tabular" />
+                                    class="w-20 h-full px-2 bg-transparent outline-none font-mono text-sm font-extrabold text-center num-tabular" />
                                 <select id="solverMixingUnitSelect" onchange="changeMixingUnit(this.value)"
                                     aria-label="หน่วยตวง"
                                     class="h-full pl-2.5 pr-2 studio-subtle border-l border-[var(--border-color)] text-[#E11D48] font-extrabold text-xs outline-none cursor-pointer">
@@ -818,29 +818,29 @@
                         </div>
 
                         <!-- Recipe Count -->
-                        <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex items-center gap-1.5 shrink-0">
                             <label for="solverRecipeCountInput" class="text-xs font-bold studio-muted whitespace-nowrap">
-                                จำนวนสูตร (1-100):
+                                จำนวนสูตร:
                             </label>
                             <input id="solverRecipeCountInput" type="number" min="1" max="100" step="1" value="10"
                                 oninput="updateSolverRecipeCount(this.value)" placeholder="10"
-                                class="w-24 h-9 px-2.5 rounded-xl studio-input border outline-none font-mono text-xs font-extrabold text-center num-tabular shrink-0" />
+                                class="w-16 h-10 px-2 rounded-xl studio-input border outline-none font-mono text-sm font-extrabold text-center num-tabular shrink-0" />
                         </div>
 
                         <!-- Match Range -->
-                        <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex items-center gap-1.5 shrink-0">
                             <label for="solverMatchRangeInput" class="text-xs font-bold studio-muted whitespace-nowrap">
                                 ความตรงสี %:
                             </label>
                             <input id="solverMatchRangeInput" type="text" value="0-100"
                                 oninput="updateSolverMatchRangeFilter(this.value)" placeholder="0-100"
-                                class="w-24 h-9 px-2.5 rounded-xl studio-input border outline-none font-mono text-xs font-extrabold text-center num-tabular shrink-0" />
+                                class="w-20 h-10 px-2 rounded-xl studio-input border outline-none font-mono text-sm font-extrabold text-center num-tabular shrink-0" />
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between xl:justify-end gap-3 pt-3 xl:pt-0 border-t xl:border-t-0 border-[var(--border-color)] shrink-0">
+                    <div class="flex items-center justify-between xl:justify-end gap-2.5 pt-2.5 xl:pt-0 border-t xl:border-t-0 border-[var(--border-color)] shrink-0">
                         <span class="text-xs studio-muted whitespace-nowrap">
-                            แม่สีที่นำเข้า: <strong id="solverFilterPrimaryStatusText" class="font-mono text-[#E11D48]">0 แม่สี</strong>
+                            นำเข้า: <strong id="solverFilterPrimaryStatusText" class="font-mono text-[#E11D48]">0 แม่สี</strong>
                         </span>
 
                         <button type="button" onclick="resetSolverOnly(true)"
@@ -854,14 +854,14 @@
                 <section class="space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3 px-1">
                         <div class="flex flex-wrap items-center gap-2.5">
-                            <span class="px-2.5 py-1 rounded-lg bg-[#E11D48] text-white font-mono text-[10px] font-extrabold tracking-wider shadow-2xs">
+                            <span class="px-3 py-1 rounded-lg bg-[#E11D48] text-white font-mono text-xs font-extrabold tracking-wider shadow-2xs">
                                 STEP 3
                             </span>
-                            <h3 class="text-base font-extrabold tracking-tight">
+                            <h3 class="text-lg font-extrabold tracking-tight">
                                 แม่สีที่มีในมือ (Primary Pigment Swatch Board)
                             </h3>
                             <span id="solverEnteredPrimariesBadge"
-                                class="font-mono text-xs font-bold studio-muted studio-panel px-3 py-0.5 rounded-full border num-tabular">
+                                class="font-mono text-xs font-bold studio-muted studio-panel px-3 py-1 rounded-full border num-tabular">
                                 นำเข้าแล้ว 0 / 8 แม่สี
                             </span>
                         </div>
@@ -871,7 +871,7 @@
                         </span>
                     </div>
 
-                    <div id="solverPrimaryCardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5"></div>
+                    <div id="solverPrimaryCardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
                 </section>
             </div>
         </main>
@@ -3205,7 +3205,7 @@
                 const isActive = id === tabName;
                 if (sec) sec.classList.toggle('hidden', !isActive);
                 if (btn) {
-                    btn.className = `px-3.5 py-2.5 rounded-2xl font-bold text-xs flex items-center gap-2.5 transition cursor-pointer ${isActive
+                    btn.className = `px-4 py-3 rounded-2xl font-bold text-sm flex items-center gap-3 transition cursor-pointer ${isActive
                         ? 'bg-[#E11D48] text-white shadow-sm'
                         : 'studio-muted hover:text-[var(--text-primary)] hover:bg-[var(--bg-panel-subtle)]'
                         }`;
@@ -3979,17 +3979,17 @@
                 const prefixSymbol = fmt === 'HEX' ? '#' : fmt === 'RAL' ? 'RAL' : 'PMS';
                 return `
                     <div>
-                        <label for="${idPrefix}-${slotIndex}-0" class="block font-mono text-[10px] font-bold studio-muted uppercase mb-1">
+                        <label for="${idPrefix}-${slotIndex}-0" class="block font-mono text-xs font-bold studio-muted uppercase mb-1">
                             ${escapeHtml(ch.labelPct)}
                         </label>
-                        <div class="flex items-center h-10 rounded-xl studio-input border overflow-hidden">
-                            <span class="px-3 h-full flex items-center studio-subtle border-r border-[var(--border-color)] font-mono text-xs font-extrabold select-none">${prefixSymbol}</span>
+                        <div class="flex items-center h-11 rounded-xl studio-input border overflow-hidden">
+                            <span class="px-3.5 h-full flex items-center studio-subtle border-r border-[var(--border-color)] font-mono text-sm font-extrabold select-none">${prefixSymbol}</span>
                             <input id="${idPrefix}-${slotIndex}-0" type="text" maxlength="${ch.maxLength || 16}"
                                 value="${escapeHtml(curVal)}"
                                 oninput="${onInputFn}(${slotIndex}, '${ch.key}', this.value)"
                                 onkeydown="${onKeydownFn}(event, ${slotIndex}, 0, 1)"
                                 placeholder="${escapeHtml(ch.phPct)}"
-                                class="w-full h-full px-3 bg-transparent outline-none font-mono text-xs font-extrabold uppercase" />
+                                class="w-full h-full px-3 bg-transparent outline-none font-mono text-sm font-extrabold uppercase" />
                         </div>
                     </div>
                 `;
@@ -4006,7 +4006,7 @@
                 return `
                             <div>
                                 <label for="${idPrefix}-${slotIndex}-${chIdx}"
-                                    class="block font-mono text-[10px] font-bold studio-muted truncate mb-1"
+                                    class="block font-mono text-[11px] font-bold studio-muted truncate mb-1"
                                     title="${escapeHtml(chLabel)}">
                                     ${escapeHtml(chLabel)}
                                 </label>
@@ -4020,7 +4020,7 @@
                                     oninput="${onInputFn}(${slotIndex}, '${ch.key}', this.value)"
                                     onkeydown="${onKeydownFn}(event, ${slotIndex}, ${chIdx}, ${channels.length})"
                                     placeholder="${escapeHtml(chPlaceholder)}"
-                                    class="w-full h-10 px-1.5 rounded-xl studio-input border outline-none font-mono text-xs font-extrabold text-center ${ch.type === 'text' ? 'uppercase' : ''}" />
+                                    class="w-full h-11 px-1.5 rounded-xl studio-input border outline-none font-mono text-sm font-extrabold text-center ${ch.type === 'text' ? 'uppercase' : ''}" />
                             </div>
                         `;
             }).join('')}
@@ -4549,17 +4549,17 @@
                 const prefixSymbol = fmt === 'HEX' ? '#' : fmt === 'RAL' ? 'RAL' : 'PMS';
                 return `
                     <div>
-                        <label for="${prefix}-0" class="block font-mono text-[10px] font-bold studio-muted uppercase mb-1">
+                        <label for="${prefix}-0" class="block font-mono text-xs font-bold studio-muted uppercase mb-1">
                             ${escapeHtml(ch.labelPct)}
                         </label>
-                        <div class="flex items-center h-10 rounded-xl studio-input border overflow-hidden">
-                            <span class="px-3 h-full flex items-center studio-subtle border-r border-[var(--border-color)] font-mono text-xs font-extrabold select-none">${prefixSymbol}</span>
+                        <div class="flex items-center h-11 rounded-xl studio-input border overflow-hidden">
+                            <span class="px-3.5 h-full flex items-center studio-subtle border-r border-[var(--border-color)] font-mono text-sm font-extrabold select-none">${prefixSymbol}</span>
                             <input id="${prefix}-0" type="text" maxlength="${ch.maxLength || 16}"
                                 value="${escapeHtml(curVal)}"
                                 oninput="${onInputFn}('${ch.key}', this.value)"
                                 onkeydown="${onKeydownFn}(event, 0, 1)"
                                 placeholder="${escapeHtml(ch.phPct)}"
-                                class="w-full h-full px-3 bg-transparent outline-none font-mono text-xs font-extrabold uppercase" />
+                                class="w-full h-full px-3 bg-transparent outline-none font-mono text-sm font-extrabold uppercase" />
                         </div>
                     </div>
                 `;
@@ -4576,7 +4576,7 @@
                 return `
                             <div>
                                 <label for="${prefix}-${chIdx}"
-                                    class="block font-mono text-[10px] font-bold studio-muted truncate mb-1"
+                                    class="block font-mono text-[11px] font-bold studio-muted truncate mb-1"
                                     title="${escapeHtml(chLabel)}">
                                     ${escapeHtml(chLabel)}
                                 </label>
@@ -4590,7 +4590,7 @@
                                     oninput="${onInputFn}('${ch.key}', this.value)"
                                     onkeydown="${onKeydownFn}(event, ${chIdx}, ${meta.channels.length})"
                                     placeholder="${escapeHtml(chPlaceholder)}"
-                                    class="w-full h-10 px-1.5 rounded-xl studio-input border outline-none font-mono text-xs font-extrabold text-center ${ch.type === 'text' ? 'uppercase' : ''}" />
+                                    class="w-full h-11 px-1.5 rounded-xl studio-input border outline-none font-mono text-sm font-extrabold text-center ${ch.type === 'text' ? 'uppercase' : ''}" />
                             </div>
                         `;
             }).join('')}
@@ -6771,6 +6771,12 @@
                                     <div class="font-mono text-xs font-extrabold text-[#E11D48] truncate">
                                         ${escapeHtml(rec.resultCode)}
                                     </div>
+                                    <div class="text-[11px] studio-muted">
+                                        บันทึกเมื่อ ${escapeHtml(rec.createdAt)} • รวม ${rec.totalQty} ${escapeHtml(rec.unit)}
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="flex flex-wrap items-center gap-1.5 shrink-0 self-end sm:self-center">
                                 <button type="button" onclick="copyToClipboardSafe('${escapeHtml(rec.resultCode)}')"
                                     class="px-2.5 py-2 rounded-xl studio-panel border hover:border-[#E11D48] hover:text-[#E11D48] font-bold text-xs flex items-center gap-1 transition cursor-pointer"
