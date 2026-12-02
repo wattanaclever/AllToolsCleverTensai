@@ -1,0 +1,201 @@
+/* ===================================================================== */
+/* STUDIO DESIGN TOKENS (ALABASTER LIGHT / VELVET MIDNIGHT DARK)        */
+/* ===================================================================== */
+:root {
+    --bg-workspace: #F6F5F2;
+    --bg-panel: #FFFFFF;
+    --bg-panel-subtle: #F3F2EE;
+    --bg-input: #FFFFFF;
+    --border-color: rgba(15, 23, 42, 0.09);
+    --border-strong: rgba(15, 23, 42, 0.16);
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --accent: #E11D48;
+    --dot-pattern: rgba(15, 23, 42, 0.06);
+    --card-shadow: 0 14px 36px -12px rgba(15, 23, 42, 0.07), 0 0 0 1px rgba(15, 23, 42, 0.04);
+}
+
+html.dark {
+    --bg-workspace: #1E2025;
+    --bg-panel: #272A31;
+    --bg-panel-subtle: #30343D;
+    --bg-input: #21242B;
+    --border-color: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --text-primary: #DFDFE3;
+    --text-secondary: #9FA4B0;
+    --accent: #FB7185;
+    --dot-pattern: transparent;
+    --card-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+html.dark.dark-warm {
+    --bg-workspace: #22211F;
+    --bg-panel: #2C2B28;
+    --bg-panel-subtle: #363430;
+    --bg-input: #252421;
+    --border-color: rgba(255, 250, 240, 0.08);
+    --border-strong: rgba(255, 250, 240, 0.15);
+    --text-primary: #E5E3DF;
+    --text-secondary: #A8A49C;
+    --accent: #FB7185;
+    --dot-pattern: transparent;
+    --card-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 250, 240, 0.05);
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    background-color: var(--bg-workspace);
+    color: var(--text-primary);
+    background-image:
+        radial-gradient(circle at 55% 0%, rgba(225, 29, 72, 0.045), transparent 55%),
+        radial-gradient(var(--dot-pattern) 1px, transparent 0);
+    background-size: 100% 100%, 24px 24px;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+html.dark body {
+    background-image: none;
+}
+
+.studio-surface {
+    background-color: var(--bg-panel);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+    box-shadow: var(--card-shadow);
+}
+
+.studio-panel {
+    background-color: var(--bg-panel);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.studio-subtle {
+    background-color: var(--bg-panel-subtle);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.studio-input {
+    background-color: var(--bg-input);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+}
+
+.studio-input:focus {
+    border-color: #E11D48;
+    box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+}
+
+.studio-muted {
+    color: var(--text-secondary);
+}
+
+/* ลดความจัดจ้านของปุ่มและตัวอักษรสีแดงใน Dark Mode ให้สบายตา ไม่แย่งซีนสีตัวอย่าง */
+html.dark .bg-\[\#E11D48\] {
+    background-color: #C4455E !important;
+}
+
+html.dark .hover\:bg-\[\#BE123C\]:hover,
+html.dark .hover\:bg-\[\#E11D48\]:hover {
+    background-color: #B03950 !important;
+}
+
+html.dark .text-\[\#E11D48\] {
+    color: #F28B9E !important;
+}
+
+.num-tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.35);
+    border-radius: 999px;
+}
+
+@media (hover: hover) {
+    ::-webkit-scrollbar-thumb:hover {
+        background: #E11D48;
+    }
+}
+
+/* Atelier Pantone-Style Swatch Card Transitions */
+.atelier-card {
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+    .atelier-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(225, 29, 72, 0.45);
+    }
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+@media print {
+    body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #0F172A !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    #printPreviewModal {
+        position: static !important;
+        display: block !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        inset: auto !important;
+    }
+
+    #printPreviewModalCard {
+        border: none !important;
+        box-shadow: none !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+    }
+
+    #printableFormulaSheet {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 2px solid #0F172A !important;
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}
+
