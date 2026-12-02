@@ -880,6 +880,7 @@
     <!-- Hidden Shared Native Color Picker & Image File Input -->
     <input id="hiddenNativeColorInput" type="color" class="sr-only" aria-hidden="true" />
     <input id="hiddenImageFileInput" type="file" accept="image/*" class="sr-only" aria-hidden="true" />
+    <input id="hiddenImportRecipesJsonInput" type="file" accept=".json,application/json" onchange="handleImportRecipesJsonFile(event)" class="sr-only" aria-hidden="true" />
 
     <!-- ===================================================================== -->
     <!-- MODAL 1: UNIVERSAL LARGE EXPAND COLOR MODAL (#expandColorModal)       -->
@@ -1314,11 +1315,28 @@
                 <span id="savedRecipesModalCountText" class="font-mono text-xs font-extrabold text-[#E11D48]">
                     ทั้งหมด 0 สูตร
                 </span>
-                <div class="relative w-full sm:w-64">
-                    <i class="fa-solid fa-magnifying-glass studio-muted text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input id="savedRecipesSearchInput" type="text" oninput="renderSavedRecipesModal()"
-                        placeholder="ค้นหาชื่อสูตร หรือ โค้ดสี..."
-                        class="w-full h-9 pl-9 pr-3 rounded-xl studio-input border outline-none text-xs font-bold" />
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="triggerImportRecipesJson()"
+                            class="px-3 py-1.5 rounded-xl studio-panel border hover:border-[#E11D48] hover:text-[#E11D48] font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
+                            title="นำเข้าสูตรจากไฟล์ .JSON">
+                            <i class="fa-solid fa-file-import text-[#E11D48]"></i>
+                            <span>Import .JSON</span>
+                        </button>
+                        <button type="button" onclick="exportAllSavedRecipesJson()"
+                            class="px-3 py-1.5 rounded-xl studio-panel border hover:border-[#E11D48] hover:text-[#E11D48] font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
+                            title="ส่งออกสูตรทั้งหมดเป็นไฟล์ .JSON">
+                            <i class="fa-solid fa-file-export text-[#E11D48]"></i>
+                            <span>Export ทั้งหมด (.JSON)</span>
+                        </button>
+                    </div>
+
+                    <div class="relative flex-grow sm:w-56">
+                        <i class="fa-solid fa-magnifying-glass studio-muted text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input id="savedRecipesSearchInput" type="text" oninput="renderSavedRecipesModal()"
+                            placeholder="ค้นหาชื่อสูตร หรือ โค้ดสี..."
+                            class="w-full h-9 pl-9 pr-3 rounded-xl studio-input border outline-none text-xs font-bold" />
+                    </div>
                 </div>
             </div>
 
@@ -6539,6 +6557,113 @@
             showToast('ลบสูตรที่บันทึกไว้แล้ว');
         }
 
+        function exportRecipesPayloadAsJson(records, filePrefix) {
+            const bundle = {
+                app: 'CLEVERTENSAI Color Mixer & Formula Studio',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                count: records.length,
+                recipes: records
+            };
+            const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateSlug = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `${filePrefix}_${dateSlug}.json`;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 150);
+        }
+
+        function exportAllSavedRecipesJson() {
+            const all = loadSavedRecipesFromStorage();
+            if (all.length === 0) {
+                showToast('ยังไม่มีสูตรที่บันทึกไว้ให้ Export');
+                return;
+            }
+            exportRecipesPayloadAsJson(all, 'ColorRecipes_Backup');
+            showToast(`Export สูตรทั้งหมด (${all.length} สูตร) เป็นไฟล์ .JSON แล้ว`);
+        }
+
+        function exportSingleSavedRecipeJson(recId) {
+            const rec = loadSavedRecipesFromStorage().find(r => r.id === recId);
+            if (!rec) return;
+            const safeName = String(rec.title || 'Formula').replace(/[^a-zA-Z0-9ก-๙_-]+/g, '_').slice(0, 32);
+            exportRecipesPayloadAsJson([rec], `Recipe_${safeName}`);
+            showToast(`Export สูตร "${rec.title}" เป็นไฟล์ .JSON แล้ว`);
+        }
+
+        function triggerImportRecipesJson() {
+            const input = document.getElementById('hiddenImportRecipesJsonInput');
+            if (!input) return;
+            input.value = '';
+            input.click();
+        }
+
+        function handleImportRecipesJsonFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                try {
+                    const parsed = JSON.parse(String(ev.target.result || ''));
+                    const rawItems = Array.isArray(parsed)
+                        ? parsed
+                        : (parsed && Array.isArray(parsed.recipes) ? parsed.recipes : null);
+
+                    if (!rawItems || rawItems.length === 0) {
+                        showToast('ไม่พบข้อมูลสูตรในไฟล์ .JSON นี้');
+                        return;
+                    }
+
+                    const validItems = rawItems.filter(item =>
+                        item && typeof item === 'object' && normalizeHex(item.resultHex) && Array.isArray(item.ingredients)
+                    );
+
+                    if (validItems.length === 0) {
+                        showToast('รูปแบบข้อมูลสูตรในไฟล์ .JSON ไม่ถูกต้อง');
+                        return;
+                    }
+
+                    const existing = loadSavedRecipesFromStorage();
+                    const existingIds = new Set(existing.map(r => r.id));
+                    let importedCount = 0;
+
+                    validItems.forEach((item, idx) => {
+                        const recId = item.id && !existingIds.has(item.id)
+                            ? item.id
+                            : `rec_imp_${Date.now()}_${idx}`;
+                        existingIds.add(recId);
+
+                        existing.unshift({
+                            ...item,
+                            id: recId,
+                            resultHex: normalizeHex(item.resultHex),
+                            title: String(item.title || item.resultName || 'สูตรนำเข้า (.JSON)'),
+                            format: COLOR_FORMAT_META[item.format] ? item.format : 'CMYK',
+                            mixingModel: MIXING_MODEL_META[item.mixingModel] ? item.mixingModel : 'cmyk',
+                            unit: item.unit || 'ส่วน (Part)',
+                            totalQty: Number(item.totalQty) || 100,
+                            createdAt: item.createdAt || new Date().toLocaleString('th-TH')
+                        });
+                        importedCount++;
+                    });
+
+                    persistSavedRecipesToStorage(existing);
+                    renderSavedRecipesModal();
+                    showToast(`Import สูตรสำเร็จ ${importedCount} สูตรเข้าสู่คลังแล้ว`);
+                } catch (_) {
+                    showToast('อ่านไฟล์ .JSON ไม่สำเร็จ กรุณาตรวจสอบไฟล์อีกครั้ง');
+                }
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
         function loadSavedRecipeIntoMixer(recId) {
             const rec = loadSavedRecipesFromStorage().find(r => r.id === recId);
             if (!rec) return;
@@ -6646,18 +6771,18 @@
                                     <div class="font-mono text-xs font-extrabold text-[#E11D48] truncate">
                                         ${escapeHtml(rec.resultCode)}
                                     </div>
-                                    <div class="font-mono text-[10px] studio-muted">
-                                        รวม ${rec.totalQty} ${escapeHtml(rec.unit)} • บันทึกเมื่อ ${escapeHtml(rec.createdAt)}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+                            <div class="flex flex-wrap items-center gap-1.5 shrink-0 self-end sm:self-center">
                                 <button type="button" onclick="copyToClipboardSafe('${escapeHtml(rec.resultCode)}')"
                                     class="px-2.5 py-2 rounded-xl studio-panel border hover:border-[#E11D48] hover:text-[#E11D48] font-bold text-xs flex items-center gap-1 transition cursor-pointer"
                                     title="คัดลอกโค้ดสีผลลัพธ์">
                                     <i class="fa-regular fa-copy text-[#E11D48]"></i>
                                     <span>คัดลอก</span>
+                                </button>
+                                <button type="button" onclick="exportSingleSavedRecipeJson('${rec.id}')"
+                                    class="px-2.5 py-2 rounded-xl studio-panel border hover:border-[#E11D48] hover:text-[#E11D48] font-bold text-xs flex items-center gap-1 transition cursor-pointer"
+                                    title="Export สูตรนี้เป็นไฟล์ .JSON">
+                                    <i class="fa-solid fa-file-export text-[#E11D48]"></i>
+                                    <span>.JSON</span>
                                 </button>
                                 <button type="button" onclick="loadSavedRecipeIntoMixer('${rec.id}')"
                                     class="px-3.5 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-2xs">
