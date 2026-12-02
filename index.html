@@ -156,30 +156,7 @@
     <!-- ดึง NAVBAR & ALL WEB APPS HUB MODAL จากโฟลเดอร์ JS/Navbar.js           -->
     <!-- ===================================================================== -->
     <div id="navbar-container"></div>
-    <script src="JS/Navbar.js"></script>
-
-    <!-- Admin Mode Banner -->
-    <div id="adminBannerBar"
-        class="bg-gray-900 border-b border-red-500/30 px-4 sm:px-6 py-2.5 text-xs text-gray-200 hidden">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 font-mono">
-                <span class="px-2 py-0.5 rounded bg-crimson-500 text-white font-bold text-[10px]">ADMIN ACTIVE</span>
-                <span>จัดเรียงลำดับ (&lt; / &gt;), แก้ไข/เพิ่ม/ลบการ์ด และกด <strong>Save As ไฟล์โค้ดถาวร</strong>
-                    เพื่อส่งออกไฟล์ HTML สะอาด</span>
-            </div>
-            <div class="flex items-center gap-3 font-mono text-[11px]">
-                <button type="button" onclick="copyCurrentArrayCode()"
-                    class="text-gray-300 hover:text-white underline cursor-pointer">
-                    <i class="fa-regular fa-copy mr-1"></i>คัดลอกโค้ด Array
-                </button>
-                <span class="text-gray-600">|</span>
-                <button type="button" onclick="resetToDefaultCode()"
-                    class="text-amber-400 hover:text-amber-300 underline cursor-pointer">
-                    <i class="fa-solid fa-rotate-left mr-1"></i>รีเซ็ตตามโค้ดตั้งต้น
-                </button>
-            </div>
-        </div>
-    </div>
+    <script src="JS/Navbar.js" onerror="this.remove()"></script>
 
     <!-- ===================================================================== -->
     <!-- MAIN PORTAL CONTENT                                                   -->
@@ -208,7 +185,7 @@
                 </h1>
                 <p class="text-tech-muted text-sm sm:text-base mt-2 max-w-2xl leading-relaxed">
                     เลือกเข้าใช้งานเครื่องมือจัดการเอกสาร PDF, ระบบปลดล็อกไฟล์ Excel, ระบบสร้าง QR Code,
-                    ระบบแปลงมาตราวัดอเนกประสงค์ และสตูดิโอผสมสีคำนวณสูตรแม่สีได้โดยตรงจากรายการด้านล่าง
+                    ระบบแปลงมาตราวัดอเนกประสงค์ สตูดิโอผสมสีคำนวณสูตรแม่สี และสตูดิโอลบพื้นหลังไดคัทโลโก้ได้โดยตรงจากรายการด้านล่าง
                 </p>
             </div>
 
@@ -235,7 +212,7 @@
             </div>
             <div
                 class="font-mono text-xs text-tech-muted bg-white px-3.5 py-2 rounded-xl border border-tech-border shadow-2xs">
-                SHOWING <span id="appCounter" class="font-bold text-crimson-500">5</span> APPS (3 PER ROW)
+                SHOWING <span id="appCounter" class="font-bold text-crimson-500">6</span> APPS (3 PER ROW)
             </div>
         </div>
 
@@ -270,378 +247,109 @@
     </footer>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 1: ADMIN LOGIN MODAL                                            -->
-    <!-- ===================================================================== -->
-    <div id="adminLoginModal" onclick="if (event.target === this) closeAdminLoginModal()"
-        class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="bg-white border-2 border-gray-200 rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
-            <div class="bg-gray-950 text-white px-6 py-4 flex items-center justify-between border-b border-gray-800">
-                <div class="flex items-center gap-2.5">
-                    <span
-                        class="w-9 h-9 rounded-xl bg-crimson-500 flex items-center justify-center text-base shadow-md">
-                        <i class="fa-solid fa-user-shield"></i>
-                    </span>
-                    <div>
-                        <h3 class="font-bold text-base tracking-wide">เข้าสู่ระบบผู้ดูแล (Admin)</h3>
-                        <p class="text-[11px] text-gray-400 font-mono">CLEVERTENSAI SECURITY GATEWAY</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeAdminLoginModal()"
-                    class="text-gray-400 hover:text-white text-lg px-2 cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
-                <div>
-                    <label for="adminPasswordInput"
-                        class="block text-xs font-bold text-gray-700 uppercase font-mono mb-1.5">
-                        รหัสผ่านผู้ดูแลระบบ (Admin Password)
-                    </label>
-                    <div class="relative">
-                        <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
-                        <input type="password" id="adminPasswordInput" required placeholder="กรอกรหัสผ่านผู้ดูแลระบบ..."
-                            class="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-xl font-mono text-sm focus:outline-none focus:border-crimson-500 focus:ring-2 focus:ring-crimson-500/15">
-                        <button type="button" onclick="togglePasswordVisibility()"
-                            class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 text-sm cursor-pointer"
-                            title="แสดง/ซ่อนรหัสผ่าน">
-                            <i id="passwordEyeIcon" class="fa-regular fa-eye"></i>
-                        </button>
-                    </div>
-                    <p id="adminLoginError"
-                        class="hidden text-xs text-crimson-600 font-mono mt-2 flex items-center gap-1.5">
-                        <i class="fa-solid fa-triangle-exclamation"></i>
-                        <span>รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง</span>
-                    </p>
-                </div>
-
-                <div class="pt-2 flex items-center justify-end gap-2">
-                    <button type="button" onclick="closeAdminLoginModal()"
-                        class="px-4 py-2.5 rounded-xl border border-gray-300 hover:bg-gray-100 text-gray-700 font-semibold text-xs cursor-pointer">
-                        ยกเลิก
-                    </button>
-                    <button type="submit"
-                        class="px-5 py-2.5 rounded-xl bg-gray-950 hover:bg-crimson-500 text-white font-bold text-xs tracking-wider uppercase flex items-center gap-2 transition shadow-md cursor-pointer">
-                        <i class="fa-solid fa-unlock-keyhole"></i>
-                        <span>เข้าสู่ระบบ</span>
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL 2: CARD EDITOR MODAL (ADD / EDIT + LIVE PREVIEW)                -->
-    <!-- ===================================================================== -->
-    <div id="cardEditorModal" onclick="if (event.target === this) closeCardEditorModal()"
-        class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="bg-white border-2 border-gray-200 rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden">
-            <div class="bg-gray-950 text-white px-6 py-4 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <span class="w-8 h-8 rounded-lg bg-crimson-500 flex items-center justify-center text-sm">
-                        <i class="fa-solid fa-pen-ruler"></i>
-                    </span>
-                    <div>
-                        <h3 id="editorModalTitle" class="font-bold text-base">แก้ไขการ์ดเว็บแอป</h3>
-                        <p class="text-[11px] text-gray-400 font-mono">ADMIN CARD CONFIGURATION &amp; LIVE PREVIEW</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeCardEditorModal()"
-                    class="text-gray-400 hover:text-white text-lg px-2 cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <form onsubmit="handleCardFormSubmit(event)" class="p-6 text-sm max-h-[84vh] overflow-y-auto">
-                <input type="hidden" id="editCardIndex" value="-1">
-
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <!-- Left Form Inputs (7 Cols) -->
-                    <div class="lg:col-span-7 space-y-4">
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                            <div class="sm:col-span-2">
-                                <label for="cardTitleInput"
-                                    class="block text-xs font-bold text-gray-700 uppercase font-mono mb-1">
-                                    ชื่อเว็บแอป (Title) *
-                                </label>
-                                <input type="text" id="cardTitleInput" required oninput="updateEditorLivePreview()"
-                                    placeholder="เช่น Unit Converter Suite"
-                                    class="w-full px-3.5 py-2 border border-gray-300 rounded-xl focus:outline-none focus:border-crimson-500">
-                            </div>
-                            <div>
-                                <label for="cardVersionInput"
-                                    class="block text-xs font-bold text-gray-700 uppercase font-mono mb-1">
-                                    เวอร์ชัน
-                                </label>
-                                <input type="text" id="cardVersionInput" value="v1.0"
-                                    oninput="updateEditorLivePreview()" placeholder="v1.0"
-                                    class="w-full px-3.5 py-2 border border-gray-300 rounded-xl font-mono text-xs focus:outline-none focus:border-crimson-500">
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            <div>
-                                <label for="cardCategoryInput"
-                                    class="block text-xs font-bold text-gray-700 uppercase font-mono mb-1">
-                                    หมวดหมู่ (Category) *
-                                </label>
-                                <input type="text" id="cardCategoryInput" required oninput="updateEditorLivePreview()"
-                                    placeholder="เช่น UTILITY / DOCUMENT / SECURITY"
-                                    class="w-full px-3.5 py-2 border border-gray-300 rounded-xl font-mono text-xs focus:outline-none focus:border-crimson-500">
-                            </div>
-                            <div>
-                                <label for="cardPreviewTypeInput"
-                                    class="block text-xs font-bold text-gray-700 uppercase font-mono mb-1">
-                                    รูปแบบกราฟิกพรีวิว
-                                </label>
-                                <select id="cardPreviewTypeInput" onchange="updateEditorLivePreview()"
-                                    class="w-full px-3.5 py-2 border border-gray-300 rounded-xl font-mono text-xs focus:outline-none focus:border-crimson-500 bg-white">
-                                    <option value="pdf">PDF Engine Theme</option>
-                                    <option value="excel">Excel Unlocker Theme</option>
-                                    <option value="qr">QR Matrix Theme</option>
-                                    <option value="unit">Unit Converter Theme</option>
-                                    <option value="color">Color Mixer Theme</option>
-                                    <option value="image">Background Studio Theme</option>
-                                    <option value="default">Standard Cube Theme</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="cardDescInput"
-                                class="block text-xs font-bold text-gray-700 uppercase font-mono mb-1">
-                                คำอธิบาย (Description) *
-                            </label>
-                            <textarea id="cardDescInput" rows="2" required oninput="updateEditorLivePreview()"
-                                placeholder="รายละเอียดของเว็บแอปพลิเคชัน..."
-                                class="w-full px-3.5 py-2 border border-gray-300 rounded-xl focus:outline-none focus:border-crimson-500"></textarea>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            <div>
-                                <label for="cardUrlInput"
-                                    class="block text-xs font-bold text-gray-700 uppercase font-mono mb-1">
-                                    ลิงก์เข้าใช้งาน (URL) *
-                                </label>
-                                <input type="text" id="cardUrlInput" required oninput="updateEditorLivePreview()"
-                                    placeholder="เช่น UnitConverter.html"
-                                    class="w-full px-3.5 py-2 border border-gray-300 rounded-xl font-mono text-xs focus:outline-none focus:border-crimson-500">
-                            </div>
-                            <div>
-                                <label for="cardIconInput"
-                                    class="block text-xs font-bold text-gray-700 uppercase font-mono mb-1">
-                                    ไอคอน FontAwesome
-                                </label>
-                                <input type="text" id="cardIconInput" value="fa-solid fa-ruler-combined"
-                                    oninput="updateEditorLivePreview()" placeholder="fa-solid fa-ruler-combined"
-                                    class="w-full px-3.5 py-2 border border-gray-300 rounded-xl font-mono text-xs focus:outline-none focus:border-crimson-500">
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            <div>
-                                <label for="cardImageInput"
-                                    class="block text-xs font-bold text-gray-700 uppercase font-mono mb-1">
-                                    Path รูปภาพตัวอย่าง (ถ้ามี)
-                                </label>
-                                <input type="text" id="cardImageInput" oninput="updateEditorLivePreview()"
-                                    placeholder="เว้นว่างเพื่อใช้กราฟิกอัตโนมัติ"
-                                    class="w-full px-3.5 py-2 border border-gray-300 rounded-xl font-mono text-xs focus:outline-none focus:border-crimson-500">
-                            </div>
-                            <div>
-                                <label for="cardTagsInput"
-                                    class="block text-xs font-bold text-gray-700 uppercase font-mono mb-1">
-                                    ป้ายกำกับ (คั่นด้วย ,)
-                                </label>
-                                <input type="text" id="cardTagsInput" oninput="updateEditorLivePreview()"
-                                    placeholder="เช่น 12 หมวดมาตราวัด, Real-Time"
-                                    class="w-full px-3.5 py-2 border border-gray-300 rounded-xl text-xs focus:outline-none focus:border-crimson-500">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Right Live Card Preview (5 Cols) -->
-                    <div class="lg:col-span-5 flex flex-col">
-                        <div
-                            class="font-mono text-[11px] font-bold text-tech-muted uppercase tracking-wider mb-2 flex items-center justify-between">
-                            <span><i class="fa-solid fa-eye text-crimson-500 mr-1.5"></i>LIVE CARD PREVIEW</span>
-                            <span class="text-emerald-600">REAL-TIME</span>
-                        </div>
-                        <div id="editorLivePreviewBox"
-                            class="flex-grow flex items-center justify-center bg-tech-bg border border-dashed border-gray-300 rounded-2xl p-3">
-                            <!-- Rendered dynamically by updateEditorLivePreview() -->
-                        </div>
-                    </div>
-                </div>
-
-                <div class="pt-5 mt-5 border-t border-gray-200 flex flex-wrap items-center justify-between gap-2.5">
-                    <button type="button" onclick="closeCardEditorModal()"
-                        class="px-4 py-2.5 rounded-xl border border-gray-300 hover:bg-gray-100 text-gray-700 font-semibold text-xs cursor-pointer">
-                        ยกเลิก
-                    </button>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="submit" name="saveMode" value="preview"
-                            class="px-4 py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-check text-red-400"></i>
-                            <span>บันทึกการแก้ไข</span>
-                        </button>
-                        <button type="submit" name="saveMode" value="permanent"
-                            class="px-4 py-2.5 rounded-xl bg-crimson-500 hover:bg-crimson-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-md cursor-pointer">
-                            <i class="fa-solid fa-file-arrow-down"></i>
-                            <span>บันทึก &amp; Save As ไฟล์ HTML ถาวร</span>
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL 3: DELETE CONFIRMATION MODAL                                    -->
-    <!-- ===================================================================== -->
-    <div id="deleteConfirmModal" onclick="if (event.target === this) closeDeleteConfirmModal()"
-        class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white border-2 border-gray-200 rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center">
-            <div
-                class="w-12 h-12 rounded-2xl bg-crimson-50 text-crimson-500 border border-crimson-100 flex items-center justify-center text-xl mx-auto mb-3">
-                <i class="fa-solid fa-trash-can"></i>
-            </div>
-            <h3 class="font-bold text-base text-tech-dark">ยืนยันการลบการ์ดเว็บแอป?</h3>
-            <p id="deleteCardNameText" class="text-xs text-tech-muted mt-1 mb-5 font-mono"></p>
-            <div class="flex items-center justify-center gap-2.5">
-                <button type="button" onclick="closeDeleteConfirmModal()"
-                    class="px-4 py-2 rounded-xl border border-gray-300 hover:bg-gray-100 text-gray-700 font-semibold text-xs cursor-pointer">
-                    ยกเลิก
-                </button>
-                <button type="button" onclick="confirmDeleteCard()"
-                    class="px-4 py-2 rounded-xl bg-crimson-500 hover:bg-crimson-600 text-white font-bold text-xs cursor-pointer">
-                    ยืนยันการลบ
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Toast Notification -->
-    <div id="toastNotice" role="status" aria-live="polite"
-        class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-gray-950 text-white border border-red-500/40 px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-xs font-mono">
-        <i class="fa-solid fa-circle-check text-red-500 text-base"></i>
-        <span id="toastText">ดำเนินการสำเร็จ</span>
-    </div>
-
-    <!-- ===================================================================== -->
     <!-- PORTAL DATA & APPLICATION LOGIC                                       -->
     <!-- ===================================================================== -->
     <script id="portalDataScript">
-        const ADMIN_PASSWORD = "Lion1!King";
-
-        /*__WEB_APPS_START__*/
-        let WEB_APPS = [
+        const WEB_APPS = [
             {
-                "id": "webapp-pdf",
-                "title": "PDF Studio Suite",
-                "category": "DOCUMENT",
-                "version": "v1.0",
-                "description": "ระบบจัดการเอกสาร PDF ครบวงจร รวมไฟล์เอกสารหลายหน้า แยกหน้าตัดเฉพาะส่วน และแก้ไขเขียนข้อความลงบนไฟล์ PDF",
-                "url": "./PDF/HomePDF.html",
-                "image": "",
-                "previewType": "pdf",
-                "icon": "fa-solid fa-file-pdf",
-                "tags": [
+                id: "webapp-pdf",
+                title: "PDF Studio Suite",
+                category: "DOCUMENT",
+                version: "v1.0",
+                description: "ระบบจัดการเอกสาร PDF ครบวงจร รวมไฟล์เอกสารหลายหน้า แยกหน้าตัดเฉพาะส่วน และแก้ไขเขียนข้อความลงบนไฟล์ PDF",
+                url: "./PDF/HomePDF.html",
+                image: "",
+                previewType: "pdf",
+                icon: "fa-solid fa-file-pdf",
+                tags: [
                     "Merge PDF",
                     "Split PDF",
                     "Edit PDF"
                 ]
             },
             {
-                "id": "webapp-excel",
-                "title": "Excel Unlock Pro",
-                "category": "SECURITY",
-                "version": "v1.0",
-                "description": "ปลดล็อกรหัสผ่านแผ่นงาน (Worksheet) และสมุดงาน (Workbook) สำหรับไฟล์ Excel (.xlsx, .xlsm) อย่างรวดเร็วโดยข้อมูลไม่สูญหาย",
-                "url": "HomeExcelUnlock.html",
-                "image": "",
-                "previewType": "excel",
-                "icon": "fa-solid fa-file-excel",
-                "tags": [
+                id: "webapp-excel",
+                title: "Excel Unlock Pro",
+                category: "SECURITY",
+                version: "v1.0",
+                description: "ปลดล็อกรหัสผ่านแผ่นงาน (Worksheet) และสมุดงาน (Workbook) สำหรับไฟล์ Excel (.xlsx, .xlsm) อย่างรวดเร็วโดยข้อมูลไม่สูญหาย",
+                url: "HomeExcelUnlock.html",
+                image: "",
+                previewType: "excel",
+                icon: "fa-solid fa-file-excel",
+                tags: [
                     "Unlock Sheet",
                     "Remove Password",
                     ".XLSX / .XLSM"
                 ]
             },
             {
-                "id": "webapp-qr",
-                "title": "QR Code Generator",
-                "category": "UTILITY",
-                "version": "v1.0",
-                "description": "สร้างคิวอาร์โค้ดความคมชัดสูงสำหรับ URL, ข้อความ, Wi-Fi หรือพร้อมเพย์ พร้อมปรับแต่งสีและดาวน์โหลดไฟล์ PNG/SVG ทันที",
-                "url": "HomeQRcode.html",
-                "image": "",
-                "previewType": "qr",
-                "icon": "fa-solid fa-qrcode",
-                "tags": [
+                id: "webapp-qr",
+                title: "QR Code Generator",
+                category: "UTILITY",
+                version: "v1.0",
+                description: "สร้างคิวอาร์โค้ดความคมชัดสูงสำหรับ URL, ข้อความ, Wi-Fi หรือพร้อมเพย์ พร้อมปรับแต่งสีและดาวน์โหลดไฟล์ PNG/SVG ทันที",
+                url: "HomeQRcode.html",
+                image: "",
+                previewType: "qr",
+                icon: "fa-solid fa-qrcode",
+                tags: [
                     "Custom QR",
                     "High-Res PNG",
                     "Instant Vector"
                 ]
             },
             {
-                "id": "webapp-unit",
-                "title": "Unit Converter Suite",
-                "category": "UTILITY",
-                "version": "v1.0",
-                "description": "ระบบแปลงมาตราวัดอเนกประสงค์ 12 หมวดหมู่ ครอบคลุมทั้งหน่วยสากลและมาตราไทย (ซม.-นิ้ว, ไร่-งาน-วา, บาททองคำ, อุณหภูมิ, พื้นที่) พร้อมตารางเทียบค่าแบบเรียลไทม์",
-                "url": "UnitConverter.html",
-                "image": "",
-                "previewType": "unit",
-                "icon": "fa-solid fa-ruler-combined",
-                "tags": [
+                id: "webapp-unit",
+                title: "Unit Converter Suite",
+                category: "UTILITY",
+                version: "v1.0",
+                description: "ระบบแปลงมาตราวัดอเนกประสงค์ 12 หมวดหมู่ ครอบคลุมทั้งหน่วยสากลและมาตราไทย (ซม.-นิ้ว, ไร่-งาน-วา, บาททองคำ, อุณหภูมิ, พื้นที่) พร้อมตารางเทียบค่าแบบเรียลไทม์",
+                url: "UnitConverter.html",
+                image: "",
+                previewType: "unit",
+                icon: "fa-solid fa-ruler-combined",
+                tags: [
                     "12 หมวดมาตราวัด",
                     "หน่วยสากล & ไทย",
                     "Real-Time Matrix"
                 ]
             },
             {
-                "id": "webapp-color",
-                "title": "Color Mixer & Formula Studio",
-                "category": "DESIGN & LAB",
-                "version": "v1.0",
-                "description": "สตูดิโอผสมสีและคำนวณสูตรแม่สีทดแทน รองรับ 12 ระบบสี (CMYK, HEX, RGB, LAB, OKLCH) คลังสี 240 เฉด พร้อมระบบคำนวณสูตรจากสีเป้าหมายและใบพิมพ์สูตร",
-                "url": "HomeMixColor.html",
-                "image": "",
-                "previewType": "color",
-                "icon": "fa-solid fa-droplet",
-                "tags": [
+                id: "webapp-color",
+                title: "Color Mixer & Formula Studio",
+                category: "DESIGN & LAB",
+                version: "v1.0",
+                description: "สตูดิโอผสมสีและคำนวณสูตรแม่สีทดแทน รองรับ 12 ระบบสี (CMYK, HEX, RGB, LAB, OKLCH) คลังสี 240 เฉด พร้อมระบบคำนวณสูตรจากสีเป้าหมายและใบพิมพ์สูตร",
+                url: "HomeMixColor.html",
+                image: "",
+                previewType: "color",
+                icon: "fa-solid fa-droplet",
+                tags: [
                     "12 ระบบสี",
                     "คลังสี 240 เฉด",
                     "Formula Solver"
                 ]
             },
             {
-                "id": "webapp-bgremover",
-                "title": "Background Studio Pro",
-                "category": "DESIGN & LAB",
-                "version": "v1.0",
-                "description": "สตูดิโอลบพื้นหลังและไดคัทโลโก้ความคมชัดสูง ประมวลผลด้วย 2x Supersampled Worker AI ตัดเส้นเวกเตอร์ ทำขอบสติกเกอร์ และส่งออกไฟล์โปร่งใสทันที",
-                "url": "BgRemoverStudio.html",
-                "image": "",
-                "previewType": "image",
-                "icon": "fa-solid fa-wand-magic-sparkles",
-                "tags": [
+                id: "webapp-bgremover",
+                title: "Background Studio Pro",
+                category: "DESIGN & LAB",
+                version: "v1.0",
+                description: "สตูดิโอลบพื้นหลังและไดคัทโลโก้ความคมชัดสูง ประมวลผลด้วย 2x Supersampled Worker AI ตัดเส้นเวกเตอร์ ทำขอบสติกเกอร์ และส่งออกไฟล์โปร่งใสทันที",
+                url: "BgRemoverStudio.html",
+                image: "",
+                previewType: "image",
+                icon: "fa-solid fa-wand-magic-sparkles",
+                tags: [
                     "2x AI Cutout",
                     "Logo Extract",
                     "Sticker & Shadow"
                 ]
             }
         ];
-        /*__WEB_APPS_END__*/
-
-        const DEFAULT_CODE_APPS = JSON.parse(JSON.stringify(WEB_APPS));
-        const STORAGE_KEY = "clevertensai_portal_apps_v2";
 
         let activeCategory = "ALL";
-        let isAdminLoggedIn = false;
-        let pendingDeleteIndex = -1;
-        let toastTimer = null;
 
         function escapeHtml(str) {
             return String(str ?? "")
@@ -652,26 +360,76 @@
                 .replace(/'/g, "&#39;");
         }
 
-        function loadSavedAppsFromStorage() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        WEB_APPS = parsed;
-                    }
-                }
-            } catch (err) {
-                console.warn("Storage load skipped:", err);
-            }
+        // สร้าง Navbar สำรองอัตโนมัติเฉพาะกรณีเปิดใน Sandbox ที่ไม่มีไฟล์ JS/Navbar.js
+        function ensureNavbarFallback() {
+            const navContainer = document.getElementById("navbar-container");
+            if (!navContainer || navContainer.innerHTML.trim() !== "") return;
+
+            navContainer.innerHTML = `
+                <div class="h-16 w-full shrink-0" aria-hidden="true"></div>
+                <nav class="fixed top-0 inset-x-0 z-50 h-16 bg-[#0B0D12]/90 backdrop-blur-xl border-b border-white/[0.08] px-4 sm:px-7 flex items-center justify-between font-sans text-white">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-[#FF1E42] text-base">
+                            <i class="fa-solid fa-cubes"></i>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="text-sm sm:text-[15px] font-bold tracking-[0.12em] leading-none text-white">
+                                CLEVER<span class="text-[#FF1E42]">TENSAI</span>
+                            </span>
+                            <span class="font-mono text-[9px] text-gray-400 tracking-[0.22em] mt-1">
+                                WEBAPP PORTAL
+                            </span>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="toggleFallbackHubModal()"
+                        class="px-4 sm:px-5 py-2 bg-white/[0.05] hover:bg-white/[0.10] border border-white/15 rounded-full font-semibold flex items-center gap-2.5 text-gray-100 text-xs sm:text-sm cursor-pointer transition">
+                        <i class="fa-solid fa-grip text-[#FF1E42]"></i>
+                        <span>All Web Apps</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-gray-400"></i>
+                    </button>
+
+                    <span class="hidden md:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] font-mono text-[11px] text-gray-300 tracking-wider">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        <span>${WEB_APPS.length} APPS READY</span>
+                    </span>
+                </nav>
+
+                <div id="fallbackHubModal" onclick="if (event.target === this) toggleFallbackHubModal()"
+                    class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 sm:p-6">
+                    <div class="bg-[#0E1117]/95 border border-white/10 rounded-3xl max-w-5xl w-full shadow-2xl text-white font-sans max-h-[88dvh] flex flex-col overflow-hidden">
+                        <div class="px-6 sm:px-8 py-5 border-b border-white/[0.07] flex items-center justify-between gap-4 shrink-0">
+                            <div>
+                                <span class="font-mono text-[10px] text-[#FF1E42] uppercase tracking-[0.22em] font-semibold">CLEVERTENSAI WORKSPACE</span>
+                                <h3 class="text-lg sm:text-xl font-bold text-white tracking-wide mt-1">เลือกเว็บแอปพลิเคชัน</h3>
+                            </div>
+                            <button type="button" onclick="toggleFallbackHubModal()"
+                                class="w-10 h-10 rounded-full bg-white/[0.04] hover:bg-white/10 border border-white/10 text-gray-400 hover:text-white flex items-center justify-center cursor-pointer">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <div class="overflow-y-auto p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${WEB_APPS.map(app => `
+                                <a href="${escapeHtml(app.url)}"
+                                    class="p-5 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.08] hover:border-[#FF1E42]/50 transition-all flex items-start gap-4 group">
+                                    <div class="w-11 h-11 rounded-xl bg-white/[0.05] border border-white/10 text-gray-300 group-hover:text-[#FF1E42] flex items-center justify-center text-base shrink-0">
+                                        <i class="${escapeHtml(app.icon)}"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="font-semibold text-sm text-white truncate">${escapeHtml(app.title)}</div>
+                                        <p class="text-xs text-gray-400 mt-1 line-clamp-2 leading-relaxed">${escapeHtml(app.description)}</p>
+                                    </div>
+                                </a>
+                            `).join("")}
+                        </div>
+                    </div>
+                </div>
+            `;
         }
 
-        function syncAppsToStorage() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(WEB_APPS));
-            } catch (err) {
-                console.warn("Storage write skipped:", err);
-            }
+        function toggleFallbackHubModal() {
+            const modal = document.getElementById("fallbackHubModal");
+            if (modal) modal.classList.toggle("hidden");
         }
 
         function renderPreviewGraphic(app) {
@@ -874,55 +632,16 @@
             `;
         }
 
-        function buildCardArticleHtml(app, realIndex, isPreviewOnly = false) {
+        function buildCardArticleHtml(app) {
             const tagsHtml = (app.tags || []).map(tag => `
                 <span class="px-2.5 py-1 rounded-md bg-tech-panel border border-tech-border font-mono text-[11px] text-tech-dark">
                     ${escapeHtml(tag)}
                 </span>
             `).join("");
 
-            const isFirst = realIndex === 0;
-            const isLast = realIndex === WEB_APPS.length - 1;
-
-            const adminCardToolbar = (!isPreviewOnly && isAdminLoggedIn) ? `
-                <div class="bg-gray-950 border-b border-gray-800 px-3.5 py-2 flex items-center justify-between text-xs font-mono text-white">
-                    <div class="flex items-center gap-1">
-                        <span class="text-[10px] text-gray-400 mr-1">#${realIndex + 1}</span>
-                        <button type="button" onclick="moveCard(${realIndex}, -1)" ${isFirst ? "disabled" : ""}
-                            class="w-7 h-7 rounded-lg border border-gray-700 flex items-center justify-center transition ${isFirst
-                    ? "opacity-30 cursor-not-allowed text-gray-500"
-                    : "hover:bg-crimson-500 hover:border-crimson-500 cursor-pointer text-gray-200"
-                }" title="ขยับไปทางซ้าย / ขึ้น">
-                            <i class="fa-solid fa-chevron-left text-[10px]"></i>
-                        </button>
-                        <button type="button" onclick="moveCard(${realIndex}, 1)" ${isLast ? "disabled" : ""}
-                            class="w-7 h-7 rounded-lg border border-gray-700 flex items-center justify-center transition ${isLast
-                    ? "opacity-30 cursor-not-allowed text-gray-500"
-                    : "hover:bg-crimson-500 hover:border-crimson-500 cursor-pointer text-gray-200"
-                }" title="ขยับไปทางขวา / ลง">
-                            <i class="fa-solid fa-chevron-right text-[10px]"></i>
-                        </button>
-                    </div>
-
-                    <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="openCardEditorModal(${realIndex})"
-                            class="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-crimson-500 border border-gray-700 hover:border-crimson-500 text-gray-100 text-[11px] flex items-center gap-1 transition cursor-pointer">
-                            <i class="fa-solid fa-pen-to-square text-[10px]"></i>
-                            <span>แก้ไข</span>
-                        </button>
-                        <button type="button" onclick="openDeleteConfirmModal(${realIndex})"
-                            class="w-7 h-7 rounded-lg bg-gray-800 hover:bg-red-700 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center transition cursor-pointer"
-                            title="ลบการ์ดนี้">
-                            <i class="fa-solid fa-trash-can text-[10px]"></i>
-                        </button>
-                    </div>
-                </div>
-            ` : "";
-
             return `
-                <article class="tech-card rounded-2xl overflow-hidden flex flex-col justify-between group w-full ${!isPreviewOnly && isAdminLoggedIn ? "ring-1 ring-crimson-500/30" : ""}">
+                <article class="tech-card rounded-2xl overflow-hidden flex flex-col justify-between group w-full">
                     <div>
-                        ${adminCardToolbar}
                         ${renderPreviewGraphic(app)}
 
                         <div class="p-6">
@@ -947,7 +666,7 @@
 
                     <div class="px-6 pb-6 pt-3 border-t border-tech-border/70 flex items-center justify-between gap-3">
                         <span class="font-mono text-[11px] text-tech-muted truncate" title="Target: ${escapeHtml(app.url || "#")}">
-                            <i class="fa-solid fa-terminal text-crimson-500 mr-1"></i>${!isPreviewOnly && isAdminLoggedIn ? escapeHtml(app.url || "#") : "READY"}
+                            <i class="fa-solid fa-terminal text-crimson-500 mr-1"></i>READY
                         </span>
                         <a href="${escapeHtml(app.url || "#")}"
                            class="px-5 py-2.5 rounded-xl bg-gray-950 hover:bg-crimson-500 text-white font-bold text-xs tracking-wider uppercase flex items-center gap-2 transition-all shadow-sm shrink-0">
@@ -987,30 +706,28 @@
                 }).join("");
             }
 
-            const filteredWithIndex = WEB_APPS
-                .map((app, realIndex) => ({app, realIndex}))
-                .filter(({app}) => {
-                    const catUpper = (app.category || "UTILITY").toUpperCase();
-                    const matchCat = activeCategory === "ALL" || catUpper === activeCategory;
-                    const matchText =
-                        (app.title || "").toLowerCase().includes(searchVal) ||
-                        (app.description || "").toLowerCase().includes(searchVal) ||
-                        catUpper.toLowerCase().includes(searchVal) ||
-                        (app.tags && app.tags.some(t => t.toLowerCase().includes(searchVal)));
-                    return matchCat && matchText;
-                });
+            const filteredApps = WEB_APPS.filter(app => {
+                const catUpper = (app.category || "UTILITY").toUpperCase();
+                const matchCat = activeCategory === "ALL" || catUpper === activeCategory;
+                const matchText =
+                    (app.title || "").toLowerCase().includes(searchVal) ||
+                    (app.description || "").toLowerCase().includes(searchVal) ||
+                    catUpper.toLowerCase().includes(searchVal) ||
+                    (app.tags && app.tags.some(t => t.toLowerCase().includes(searchVal)));
+                return matchCat && matchText;
+            });
 
             const counterEl = document.getElementById("appCounter");
-            if (counterEl) counterEl.textContent = String(filteredWithIndex.length);
+            if (counterEl) counterEl.textContent = String(filteredApps.length);
 
-            if (filteredWithIndex.length === 0) {
+            if (filteredApps.length === 0) {
                 if (grid) grid.innerHTML = "";
                 if (emptyState) emptyState.classList.remove("hidden");
             } else {
                 if (emptyState) emptyState.classList.add("hidden");
                 if (grid) {
-                    grid.innerHTML = filteredWithIndex
-                        .map(({app, realIndex}) => buildCardArticleHtml(app, realIndex, false))
+                    grid.innerHTML = filteredApps
+                        .map(app => buildCardArticleHtml(app))
                         .join("");
                 }
             }
@@ -1019,226 +736,6 @@
             if (typeof window.renderGlobalHubCards === "function") {
                 window.renderGlobalHubCards(WEB_APPS);
             }
-        }
-
-        // =====================================================================
-        // ADMIN AUTHENTICATION
-        // =====================================================================
-        function openAdminLoginModal() {
-            const input = document.getElementById("adminPasswordInput");
-            const errEl = document.getElementById("adminLoginError");
-            const modal = document.getElementById("adminLoginModal");
-            if (input) input.value = "";
-            if (errEl) errEl.classList.add("hidden");
-            if (modal) modal.classList.remove("hidden");
-            setTimeout(() => {
-                if (input) input.focus();
-            }, 60);
-        }
-
-        function closeAdminLoginModal() {
-            const modal = document.getElementById("adminLoginModal");
-            if (modal) modal.classList.add("hidden");
-        }
-
-        function togglePasswordVisibility() {
-            const input = document.getElementById("adminPasswordInput");
-            const icon = document.getElementById("passwordEyeIcon");
-            if (!input || !icon) return;
-            if (input.type === "password") {
-                input.type = "text";
-                icon.className = "fa-regular fa-eye-slash";
-            } else {
-                input.type = "password";
-                icon.className = "fa-regular fa-eye";
-            }
-        }
-
-        function handleAdminLogin(event) {
-            event.preventDefault();
-            const entered = document.getElementById("adminPasswordInput").value;
-            if (entered === ADMIN_PASSWORD) {
-                isAdminLoggedIn = true;
-                closeAdminLoginModal();
-                updateAdminUIState();
-                renderPortal();
-                showToast("เข้าสู่ระบบ Admin สำเร็จ! พร้อมแก้ไขหรือจัดเรียงการ์ด");
-            } else {
-                const errEl = document.getElementById("adminLoginError");
-                if (errEl) errEl.classList.remove("hidden");
-            }
-        }
-
-        function logoutAdmin() {
-            isAdminLoggedIn = false;
-            updateAdminUIState();
-            renderPortal();
-            showToast("ออกจากโหมด Admin เรียบร้อยแล้ว");
-        }
-
-        function updateAdminUIState() {
-            const loginBtn = document.getElementById("navAdminLoginBtn");
-            const controls = document.getElementById("navAdminControls");
-            const banner = document.getElementById("adminBannerBar");
-
-            if (isAdminLoggedIn) {
-                if (loginBtn) loginBtn.classList.add("hidden");
-                if (controls) {
-                    controls.classList.remove("hidden");
-                    controls.classList.add("flex");
-                }
-                if (banner) banner.classList.remove("hidden");
-            } else {
-                if (loginBtn) loginBtn.classList.remove("hidden");
-                if (controls) {
-                    controls.classList.add("hidden");
-                    controls.classList.remove("flex");
-                }
-                if (banner) banner.classList.add("hidden");
-            }
-        }
-
-        // =====================================================================
-        // ADMIN CARD MANAGEMENT & LIVE PREVIEW
-        // =====================================================================
-        function moveCard(index, direction) {
-            if (!isAdminLoggedIn) return;
-            const targetIndex = index + direction;
-            if (targetIndex < 0 || targetIndex >= WEB_APPS.length) return;
-
-            const temp = WEB_APPS[index];
-            WEB_APPS[index] = WEB_APPS[targetIndex];
-            WEB_APPS[targetIndex] = temp;
-
-            syncAppsToStorage();
-            renderPortal();
-            showToast(`ขยับตำแหน่งการ์ด "${temp.title}" เรียบร้อยแล้ว`);
-        }
-
-        function getEditorFormCardData() {
-            const editIndex = parseInt(document.getElementById("editCardIndex").value, 10);
-            const tagsArray = document.getElementById("cardTagsInput").value
-                .split(",")
-                .map(t => t.trim())
-                .filter(Boolean);
-
-            return {
-                id: editIndex >= 0 && WEB_APPS[editIndex] ? WEB_APPS[editIndex].id : "webapp-" + Date.now(),
-                title: document.getElementById("cardTitleInput").value.trim() || "New Web App",
-                category: (document.getElementById("cardCategoryInput").value.trim() || "UTILITY").toUpperCase(),
-                version: document.getElementById("cardVersionInput").value.trim() || "v1.0",
-                description: document.getElementById("cardDescInput").value.trim() || "คำอธิบายระบบเว็บแอปพลิเคชัน",
-                url: document.getElementById("cardUrlInput").value.trim() || "#",
-                image: document.getElementById("cardImageInput").value.trim(),
-                previewType: document.getElementById("cardPreviewTypeInput").value || "default",
-                icon: document.getElementById("cardIconInput").value.trim() || "fa-solid fa-cube",
-                tags: tagsArray.length > 0 ? tagsArray : ["Web App"]
-            };
-        }
-
-        function updateEditorLivePreview() {
-            const box = document.getElementById("editorLivePreviewBox");
-            if (!box) return;
-            const draftApp = getEditorFormCardData();
-            box.innerHTML = buildCardArticleHtml(draftApp, 0, true);
-        }
-
-        function openCardEditorModal(index = -1) {
-            if (!isAdminLoggedIn) return;
-            const modalTitle = document.getElementById("editorModalTitle");
-            document.getElementById("editCardIndex").value = index;
-
-            if (index >= 0 && WEB_APPS[index]) {
-                const app = WEB_APPS[index];
-                modalTitle.textContent = `แก้ไขการ์ดใบที่ #${index + 1}: ${app.title}`;
-                document.getElementById("cardTitleInput").value = app.title || "";
-                document.getElementById("cardVersionInput").value = app.version || "v1.0";
-                document.getElementById("cardCategoryInput").value = app.category || "UTILITY";
-                document.getElementById("cardPreviewTypeInput").value = app.previewType || "default";
-                document.getElementById("cardDescInput").value = app.description || "";
-                document.getElementById("cardUrlInput").value = app.url || "";
-                document.getElementById("cardIconInput").value = app.icon || "fa-solid fa-cube";
-                document.getElementById("cardImageInput").value = app.image || "";
-                document.getElementById("cardTagsInput").value = (app.tags || []).join(", ");
-            } else {
-                modalTitle.textContent = "เพิ่มการ์ดเว็บแอปพลิเคชันใหม่";
-                document.getElementById("cardTitleInput").value = "";
-                document.getElementById("cardVersionInput").value = "v1.0";
-                document.getElementById("cardCategoryInput").value = "UTILITY";
-                document.getElementById("cardPreviewTypeInput").value = "unit";
-                document.getElementById("cardDescInput").value = "";
-                document.getElementById("cardUrlInput").value = "UnitConverter.html";
-                document.getElementById("cardIconInput").value = "fa-solid fa-ruler-combined";
-                document.getElementById("cardImageInput").value = "";
-                document.getElementById("cardTagsInput").value = "12 หมวดมาตราวัด, Real-Time Matrix";
-            }
-
-            updateEditorLivePreview();
-            document.getElementById("cardEditorModal").classList.remove("hidden");
-        }
-
-        function closeCardEditorModal() {
-            const modal = document.getElementById("cardEditorModal");
-            if (modal) modal.classList.add("hidden");
-        }
-
-        async function handleCardFormSubmit(event) {
-            event.preventDefault();
-            if (!isAdminLoggedIn) return;
-
-            const submitter = event.submitter;
-            const saveMode = submitter && submitter.value ? submitter.value : "preview";
-            const editIndex = parseInt(document.getElementById("editCardIndex").value, 10);
-            const cardData = getEditorFormCardData();
-
-            if (editIndex >= 0 && editIndex < WEB_APPS.length) {
-                WEB_APPS[editIndex] = cardData;
-            } else {
-                WEB_APPS.push(cardData);
-            }
-
-            syncAppsToStorage();
-            renderPortal();
-            closeCardEditorModal();
-
-            if (saveMode === "permanent") {
-                await savePermanentHtmlFile();
-            } else {
-                showToast(`อัปเดตการ์ด "${cardData.title}" เรียบร้อยแล้ว`);
-            }
-        }
-
-        function openDeleteConfirmModal(index) {
-            if (!isAdminLoggedIn || !WEB_APPS[index]) return;
-            pendingDeleteIndex = index;
-            document.getElementById("deleteCardNameText").textContent = `[#${index + 1}] ${WEB_APPS[index].title}`;
-            document.getElementById("deleteConfirmModal").classList.remove("hidden");
-        }
-
-        function closeDeleteConfirmModal() {
-            pendingDeleteIndex = -1;
-            document.getElementById("deleteConfirmModal").classList.add("hidden");
-        }
-
-        function confirmDeleteCard() {
-            if (pendingDeleteIndex >= 0 && pendingDeleteIndex < WEB_APPS.length) {
-                const removed = WEB_APPS.splice(pendingDeleteIndex, 1)[0];
-                syncAppsToStorage();
-                renderPortal();
-                showToast(`ลบการ์ด "${removed.title}" แล้ว`);
-            }
-            closeDeleteConfirmModal();
-        }
-
-        function resetToDefaultCode() {
-            WEB_APPS = JSON.parse(JSON.stringify(DEFAULT_CODE_APPS));
-            try {
-                localStorage.removeItem(STORAGE_KEY);
-            } catch (err) {
-                console.warn("Storage clear skipped:", err);
-            }
-            renderPortal();
-            showToast("รีเซ็ตข้อมูลการ์ดกลับตามโค้ดตั้งต้นเรียบร้อย");
         }
 
         function setCategory(cat) {
@@ -1253,155 +750,17 @@
             renderPortal();
         }
 
-        // =====================================================================
-        // CLEAN HTML EXPORT & CLIPBOARD
-        // =====================================================================
-        function generateWebAppsCodeBlock() {
-            const jsonString = JSON.stringify(WEB_APPS, null, 12).replace(/\]$/, "        ]");
-            return `/*__WEB_APPS_START__*/\n        let WEB_APPS = ${jsonString};\n        /*__WEB_APPS_END__*/`;
-        }
-
-        function buildCleanSourceHtml() {
-            const clonedDoc = document.documentElement.cloneNode(true);
-
-            const headEl = clonedDoc.querySelector("head");
-            if (headEl) {
-                headEl.querySelectorAll("style").forEach(styleTag => {
-                    if (!styleTag.textContent.includes(".tech-card")) {
-                        styleTag.remove();
-                    }
-                });
-            }
-
-            // ล้างเนื้อหาใน #navbar-container ให้สะอาดเพื่อให้ JS/Navbar.js สร้างใหม่ตอนเปิดไฟล์
-            const navContainer = clonedDoc.querySelector("#navbar-container");
-            if (navContainer) navContainer.innerHTML = "";
-
-            const adminBanner = clonedDoc.querySelector("#adminBannerBar");
-            if (adminBanner) adminBanner.classList.add("hidden");
-
-            [
-                "adminLoginModal",
-                "cardEditorModal",
-                "deleteConfirmModal",
-                "emptyState"
-            ].forEach(id => {
-                const el = clonedDoc.querySelector("#" + id);
-                if (el && !el.classList.contains("hidden")) {
-                    el.classList.add("hidden");
-                }
-            });
-
-            const dynamicContainers = [
-                {selector: "#categoryFilterBar", comment: "<" + "!-- Rendered dynamically from WEB_APPS --" + ">"},
-                {selector: "#portalGrid", comment: "<" + "!-- Rendered dynamically from WEB_APPS --" + ">"}
-            ];
-
-            dynamicContainers.forEach(({selector, comment}) => {
-                const container = clonedDoc.querySelector(selector);
-                if (container) {
-                    container.innerHTML = `\n                ${comment}\n            `;
-                }
-            });
-
-            const searchInput = clonedDoc.querySelector("#searchInput");
-            if (searchInput) searchInput.removeAttribute("value");
-
-            const appCounter = clonedDoc.querySelector("#appCounter");
-            if (appCounter) appCounter.textContent = String(WEB_APPS.length);
-
-            const toastNotice = clonedDoc.querySelector("#toastNotice");
-            if (toastNotice) {
-                toastNotice.classList.add("translate-y-20", "opacity-0");
-            }
-
-            let cleanHtml = "<!DOCTYPE html>\n" + clonedDoc.outerHTML;
-            cleanHtml = cleanHtml.replace(
-                /\/\*__WEB_APPS_START__\*\/[\s\S]*?\/\*__WEB_APPS_END__\*\//,
-                generateWebAppsCodeBlock()
-            );
-
-            return cleanHtml;
-        }
-
-        async function savePermanentHtmlFile() {
-            const cleanFullHtml = buildCleanSourceHtml();
-
-            if ("showSaveFilePicker" in window) {
-                try {
-                    const fileHandle = await window.showSaveFilePicker({
-                        suggestedName: "index.html",
-                        types: [{
-                            description: "HTML Source File (*.html)",
-                            accept: {"text/html": [".html"]}
-                        }]
-                    });
-                    const writable = await fileHandle.createWritable();
-                    await writable.write(cleanFullHtml);
-                    await writable.close();
-                    showToast("Save As ไฟล์โค้ด HTML สะอาดถาวรเรียบร้อยแล้ว!");
-                    return;
-                } catch (err) {
-                    if (err && err.name === "AbortError") return;
-                }
-            }
-
-            const blob = new Blob([cleanFullHtml], {type: "text/html;charset=utf-8"});
-            const link = document.createElement("a");
-            link.href = URL.createObjectURL(blob);
-            link.download = "index.html";
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(link.href);
-            showToast("ดาวน์โหลดไฟล์ index.html สะอาดเรียบร้อยแล้ว!");
-        }
-
-        function copyToClipboardSafe(text) {
-            try {
-                const textarea = document.createElement("textarea");
-                textarea.value = text;
-                textarea.style.position = "fixed";
-                textarea.style.left = "-9999px";
-                document.body.appendChild(textarea);
-                textarea.select();
-                document.execCommand("copy");
-                document.body.removeChild(textarea);
-            } catch (err) {
-                console.error("Copy failed:", err);
-            }
-        }
-
-        function copyCurrentArrayCode() {
-            const codeText = `let WEB_APPS = ${JSON.stringify(WEB_APPS, null, 4)};`;
-            copyToClipboardSafe(codeText);
-            showToast("คัดลอกโค้ด WEB_APPS ลงคลิปบอร์ดแล้ว!");
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById("toastNotice");
-            const textEl = document.getElementById("toastText");
-            if (!toast || !textEl) return;
-
-            textEl.textContent = msg;
-            toast.classList.remove("translate-y-20", "opacity-0");
-
-            if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add("translate-y-20", "opacity-0");
-            }, 3200);
-        }
-
         window.addEventListener("keydown", e => {
             if (e.key === "Escape") {
-                closeAdminLoginModal();
-                closeCardEditorModal();
-                closeDeleteConfirmModal();
+                const fallbackModal = document.getElementById("fallbackHubModal");
+                if (fallbackModal && !fallbackModal.classList.contains("hidden")) {
+                    fallbackModal.classList.add("hidden");
+                }
             }
         });
 
         window.onload = function () {
-            loadSavedAppsFromStorage();
+            ensureNavbarFallback();
             renderPortal();
         };
     </script>
