@@ -239,8 +239,11 @@
         #qr-canvas {
             max-width: 100%;
             max-height: 100%;
+            width: 240px;
+            height: 240px;
             border-radius: 0.75rem;
             box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+            transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1), height 0.22s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .scanline {
@@ -305,32 +308,24 @@
     <script src="JS/Navbar.js" defer onerror="this.remove()"></script>
 
     <!-- ===================================================================== -->
-    <!-- COMPACT STUDIO TOOLBAR (No redundant intro hero banner)               -->
+    <!-- MAIN WORKSPACE CONTENT                                                -->
     <!-- ===================================================================== -->
-    <header class="sticky top-0 z-30 studio-panel border-b px-4 sm:px-6 lg:px-8 py-3 backdrop-blur-md bg-opacity-95">
-        <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#E11D48] to-[#FB7185] text-white flex items-center justify-center text-sm shadow-sm shrink-0">
+    <main class="flex-grow max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
+        <!-- Top-Right Utility Bar for Reset & Theme Mode (Pairs with Navbar) -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl studio-panel border font-mono type-mono-badge text-[#E11D48] num-tabular shrink-0">
                     <i class="fa-solid fa-qrcode"></i>
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <span class="text-sm sm:text-base font-bold tracking-tight truncate">QR Code Studio</span>
-                        <span id="topEccBadge"
-                            class="px-2.5 py-0.5 rounded-lg bg-[#E11D48]/12 text-[#E11D48] font-mono type-mono-badge num-tabular shrink-0">
-                            ECC M
-                        </span>
-                        <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-lg studio-subtle border font-mono type-mono-badge studio-muted shrink-0">
-                            ISO/IEC 18004
-                        </span>
-                    </div>
-                    <p class="hidden md:block type-meta studio-muted truncate">
-                        สร้าง QR Code ข้อความ UTF-8 ลิงก์ URL และ Wi-Fi พร้อมโลโก้ตรงกลาง 6 รูปทรง
-                    </p>
-                </div>
+                    <span>ISO/IEC 18004</span>
+                </span>
+                <span id="topEccBadge"
+                    class="px-2.5 py-1.5 rounded-xl bg-[#E11D48]/12 text-[#E11D48] font-mono type-mono-badge num-tabular shrink-0">
+                    ECC M
+                </span>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-wrap items-center justify-end gap-2 ml-auto">
                 <button type="button" onclick="scrollToQrPreview()"
                     class="lg:hidden min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white type-meta font-bold flex items-center gap-1.5 transition cursor-pointer">
                     <i class="fa-solid fa-eye text-xs"></i>
@@ -338,21 +333,21 @@
                 </button>
 
                 <button type="button" onclick="resetAllQrSettings()"
-                    class="min-h-[38px] px-3.5 py-1.5 rounded-xl studio-subtle border hover:border-[#E11D48] hover:text-[#E11D48] type-meta font-bold flex items-center gap-1.5 transition cursor-pointer"
+                    class="min-h-[38px] px-3.5 py-1.5 rounded-xl studio-panel border hover:border-[#E11D48] hover:text-[#E11D48] type-meta font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
                     title="รีเซ็ตค่าเริ่มต้นทั้งหมด">
                     <i class="fa-solid fa-rotate-left text-[#E11D48]"></i>
-                    <span class="hidden sm:inline">รีเซ็ต</span>
+                    <span>รีเซ็ต</span>
                 </button>
 
                 <button id="themeToggleBtn" type="button" onclick="toggleTheme()"
-                    class="min-h-[38px] px-3.5 py-1.5 rounded-xl studio-subtle border hover:border-[#E11D48] type-meta font-bold flex items-center gap-2 transition cursor-pointer"
+                    class="min-h-[38px] px-3.5 py-1.5 rounded-xl studio-panel border hover:border-[#E11D48] type-meta font-bold flex items-center gap-2 transition cursor-pointer shadow-2xs"
                     title="สลับโหมด Alabaster Light / Velvet Midnight Dark">
                     <i id="themeToggleIcon" class="fa-solid fa-moon text-slate-600 shrink-0"></i>
-                    <span id="themeToggleLabel" class="hidden sm:inline">โหมดสว่าง</span>
+                    <span id="themeToggleLabel">โหมดสว่าง</span>
                 </button>
 
                 <!-- Dark Tone Switcher (Graphite vs Warm Espresso Slate) -->
-                <div id="darkToneSwitcherBox" class="hidden dark:inline-flex items-center gap-1 studio-subtle border rounded-xl p-0.5">
+                <div id="darkToneSwitcherBox" class="hidden dark:inline-flex items-center gap-1 studio-panel border rounded-xl p-0.5 shadow-2xs">
                     <button type="button" id="darkToneBtn-graphite" onclick="setDarkToneVariant('graphite')"
                         class="px-2.5 py-1 rounded-lg font-mono type-mono-badge transition cursor-pointer"
                         title="โทน 1: เทาควันบุหรี่">
@@ -366,12 +361,6 @@
                 </div>
             </div>
         </div>
-    </header>
-
-    <!-- ===================================================================== -->
-    <!-- MAIN WORKSPACE CONTENT                                                -->
-    <!-- ===================================================================== -->
-    <main class="flex-grow max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
@@ -417,6 +406,24 @@
 
                     <!-- Standard Text / URL Input -->
                     <div id="standard-input-box">
+                        <!-- Default protocol selector for URL mode when no explicit scheme is typed -->
+                        <div id="url-protocol-bar"
+                            class="hidden mb-2.5 p-2.5 rounded-xl studio-subtle border flex flex-wrap items-center justify-between gap-2">
+                            <span class="type-meta studio-muted font-medium">
+                                <i class="fa-solid fa-link text-[#E11D48] mr-1.5"></i>โปรโตคอลเริ่มต้น (เมื่อไม่พิมพ์นำหน้า):
+                            </span>
+                            <div class="inline-flex items-center gap-1 studio-panel border rounded-lg p-0.5 font-mono type-mono-badge">
+                                <button type="button" id="url-proto-https" onclick="setUrlDefaultProtocol('https://')"
+                                    class="px-2.5 py-1 rounded-md transition cursor-pointer bg-[#E11D48] text-white">
+                                    https://
+                                </button>
+                                <button type="button" id="url-proto-http" onclick="setUrlDefaultProtocol('http://')"
+                                    class="px-2.5 py-1 rounded-md transition cursor-pointer studio-muted hover:text-[var(--text-primary)]">
+                                    http://
+                                </button>
+                            </div>
+                        </div>
+
                         <textarea id="qr-text" rows="3"
                             placeholder="พิมพ์ข้อความภาษาไทย อังกฤษ ตัวเลข หรือวางลิงก์ที่นี่..."
                             class="w-full px-4 py-3 studio-input border rounded-2xl type-body placeholder-[var(--text-secondary)] focus:outline-none transition resize-y"></textarea>
@@ -827,7 +834,7 @@
                     <p class="type-meta studio-muted mb-4">สแกนทดสอบจากหน้าจอได้ทันที</p>
 
                     <div onclick="openExpandQrModal()"
-                        class="relative w-full max-w-[280px] sm:max-w-[300px] aspect-square bg-slate-950 border-2 border-slate-800 hover:border-[#E11D48] rounded-2xl p-4 flex items-center justify-center overflow-hidden shadow-inner cursor-pointer transition">
+                        class="relative w-full min-h-[220px] sm:min-h-[260px] max-h-[390px] bg-slate-950 border-2 border-slate-800 hover:border-[#E11D48] rounded-2xl p-4 flex items-center justify-center overflow-hidden shadow-inner cursor-pointer transition">
                         <div class="absolute inset-0 opacity-20 pointer-events-none"
                             style="background-image: radial-gradient(#E11D48 1px, transparent 1px); background-size: 16px 16px;">
                         </div>
@@ -853,7 +860,10 @@
 
                     <div class="w-full grid grid-cols-2 gap-3 mt-4 text-left">
                         <div class="p-3 rounded-2xl studio-subtle border">
-                            <div class="type-meta studio-muted">ความละเอียด</div>
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="type-meta studio-muted">ความละเอียด</span>
+                                <span id="preview-scale-percent" class="font-mono text-[10px] font-bold text-[#E11D48] num-tabular">67%</span>
+                            </div>
                             <div id="preview-resolution" class="type-body font-bold font-mono mt-0.5 num-tabular">300 × 300 px</div>
                         </div>
                         <div class="p-3 rounded-2xl studio-subtle border">
@@ -1675,7 +1685,7 @@
 
         const standardInputBox = document.getElementById('standard-input-box');
         const wifiInputBox = document.getElementById('wifi-input-box');
-
+        const urlProtocolBar = document.getElementById('url-protocol-bar');
         const logoFileInput = document.getElementById('logo-file-input');
         const removeLogoBtn = document.getElementById('remove-logo-btn');
         const logoThumbCanvas = document.getElementById('logo-thumb-canvas');
@@ -1703,6 +1713,7 @@
         const contrastWarning = document.getElementById('contrast-warning');
         const sizeLabel = document.getElementById('size-label');
         const previewResolution = document.getElementById('preview-resolution');
+        const previewScalePercent = document.getElementById('preview-scale-percent');
         const encodedBadge = document.getElementById('encoded-badge');
         const previewModeBadge = document.getElementById('preview-mode-badge');
         const payloadPreview = document.getElementById('payload-preview');
@@ -1721,6 +1732,7 @@
         const expandQrMeta = document.getElementById('expandQrMeta');
 
         let currentMode = 'text';
+        let currentUrlDefaultProtocol = 'https://';
         let currentLogoShape = 'circle';
         let toastTimer = null;
 
@@ -1819,6 +1831,7 @@
 
         function resetAllQrSettings() {
             currentMode = 'text';
+            currentUrlDefaultProtocol = 'https://';
             qrTextInput.value = '';
             wifiSsidInput.value = '';
             wifiPassInput.value = '';
@@ -1843,10 +1856,50 @@
             qrLevelInput.value = 'M';
 
             updateModeTabStyles('text');
+            updateUrlProtocolUI();
             standardInputBox.classList.remove('hidden');
             wifiInputBox.classList.add('hidden');
             setLogoShape('circle');
             showToast('รีเซ็ตค่าเริ่มต้นเรียบร้อยแล้ว');
+        }
+
+        function updateUrlProtocolUI() {
+            if (urlProtocolBar) {
+                urlProtocolBar.classList.toggle('hidden', currentMode !== 'url');
+            }
+            const httpsBtn = document.getElementById('url-proto-https');
+            const httpBtn = document.getElementById('url-proto-http');
+            if (httpsBtn) {
+                httpsBtn.className = `px-2.5 py-1 rounded-md transition cursor-pointer ${currentUrlDefaultProtocol === 'https://'
+                    ? 'bg-[#E11D48] text-white'
+                    : 'studio-muted hover:text-[var(--text-primary)]'}`;
+            }
+            if (httpBtn) {
+                httpBtn.className = `px-2.5 py-1 rounded-md transition cursor-pointer ${currentUrlDefaultProtocol === 'http://'
+                    ? 'bg-[#E11D48] text-white'
+                    : 'studio-muted hover:text-[var(--text-primary)]'}`;
+            }
+        }
+
+        function setUrlDefaultProtocol(proto) {
+            if (proto !== 'https://' && proto !== 'http://') return;
+            currentUrlDefaultProtocol = proto;
+            updateUrlProtocolUI();
+            generateQRCode();
+        }
+
+        function normalizeUrlPayload(rawInput, defaultProto = 'https://') {
+            const trimmed = String(rawInput || '').trim();
+            if (!trimmed) return '';
+            // Keep explicit schemes intact (http://, https://, mailto:, tel:, etc.)
+            if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(trimmed) || /^(mailto:|tel:|sms:)/i.test(trimmed)) {
+                return trimmed;
+            }
+            // Only auto-prefix single-line domain/www-like strings without whitespace
+            if (!/\s/.test(trimmed) && (trimmed.toLowerCase().startsWith('www.') || /^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+([/?#].*)?$/.test(trimmed))) {
+                return (defaultProto === 'http://' ? 'http://' : 'https://') + trimmed;
+            }
+            return trimmed;
         }
 
         function updateModeTabStyles(mode) {
@@ -1864,6 +1917,7 @@
         function setMode(mode) {
             currentMode = mode;
             updateModeTabStyles(mode);
+            updateUrlProtocolUI();
 
             if (mode === 'wifi') {
                 standardInputBox.classList.add('hidden');
@@ -1873,7 +1927,7 @@
                 wifiInputBox.classList.add('hidden');
 
                 if (mode === 'url') {
-                    qrTextInput.placeholder = 'วางลิงก์เว็บไซต์ที่นี่ เช่น https://www.google.com';
+                    qrTextInput.placeholder = 'พิมพ์ www.google.com หรือวางลิงก์เว็บไซต์ที่นี่...';
                     if (!qrTextInput.value.trim() || qrTextInput.value.includes('สวัสดีครับ')) {
                         qrTextInput.value = '';
                     }
@@ -1892,6 +1946,7 @@
             if (targetMode && targetMode !== currentMode) {
                 currentMode = targetMode;
                 updateModeTabStyles(targetMode);
+                updateUrlProtocolUI();
                 standardInputBox.classList.remove('hidden');
                 wifiInputBox.classList.add('hidden');
             }
@@ -1908,6 +1963,9 @@
                 const escSsid = ssid.replace(/([\\;,:"])/g, '\\$1');
                 const escPass = pass.replace(/([\\;,:"])/g, '\\$1');
                 return 'WIFI:T:' + type + ';S:' + escSsid + ';P:' + (type === 'nopass' ? '' : escPass) + ';;';
+            }
+            if (currentMode === 'url') {
+                return normalizeUrlPayload(qrTextInput.value, currentUrlDefaultProtocol);
             }
             return qrTextInput.value;
         }
@@ -2255,6 +2313,23 @@
             ctx.restore();
         }
 
+        function updateLivePreviewDisplayScale(sizePx) {
+            const clampedSize = Math.min(600, Math.max(200, Number(sizePx) || 300));
+            const ratio = (clampedSize - 200) / (600 - 200);
+            const displayPx = Math.round(170 + ratio * (340 - 170));
+            const scalePct = Math.round((clampedSize / 600) * 100);
+
+            if (qrCanvas) {
+                qrCanvas.style.width = displayPx + 'px';
+                qrCanvas.style.height = displayPx + 'px';
+                qrCanvas.style.maxWidth = '100%';
+                qrCanvas.style.maxHeight = '340px';
+            }
+            if (previewScalePercent) {
+                previewScalePercent.textContent = scalePct + '%';
+            }
+        }
+
         function generateQRCode() {
             const rawText = getPayloadData();
             const hasContent = rawText.trim().length > 0;
@@ -2272,6 +2347,7 @@
             logoSizeLabel.textContent = logoPct + '%';
             logoBorderHexLabel.textContent = borderColor.toUpperCase();
             previewResolution.textContent = size + ' × ' + size + ' px';
+            updateLivePreviewDisplayScale(size);
 
             logoBorderColorRow.style.opacity = withBorder ? '1' : '0.45';
             logoBorderColorRow.style.pointerEvents = withBorder ? 'auto' : 'none';
@@ -2468,6 +2544,7 @@
             if (!qrTextInput.value.trim()) {
                 qrTextInput.value = '';
             }
+            updateUrlProtocolUI();
             setLogoShape('circle');
         };
     </script>
