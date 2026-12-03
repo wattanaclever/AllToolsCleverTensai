@@ -155,6 +155,7 @@
         }
     </script>
 
+    <!-- Embedded ThemeEditPDF.css Styles -->
     <link rel="stylesheet" href="./CSS/ThemeEditPDF.css">
 </head>
 
@@ -162,19 +163,27 @@
     class="h-[100dvh] flex flex-col overflow-hidden font-sans antialiased selection:bg-[#E11D48] selection:text-white">
 
     <!-- ===================================================================== -->
-    <!-- 1. SHARED PDF NAVBAR & ALL TOOLS HUB MODAL (ORIGINAL DIRECT TAGS)     -->
+    <!-- 1. SHARED PDF NAVBAR & ALL TOOLS HUB MODAL (SAFE OPTIONAL LOADER)     -->
     <!-- ===================================================================== -->
     <div id="navbar-container" class="shrink-0"></div>
     <script>
-        // Silently suppress resource load error only if JS/NavbarPDF.js is missing in sandboxed preview
-        window.addEventListener('error', function (e) {
-            if (e && e.target && e.target.tagName === 'SCRIPT' && String(e.target.src || '').includes('NavbarPDF.js')) {
-                e.stopImmediatePropagation();
-                e.preventDefault();
-            }
-        }, true);
+        (function () {
+            window.addEventListener('error', function (e) {
+                if (e && e.target && e.target.tagName === 'SCRIPT' && String(e.target.src || '').includes('NavbarPDF.js')) {
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                }
+            }, true);
+
+            const navScript = document.createElement('script');
+            navScript.src = 'JS/NavbarPDF.js';
+            navScript.async = true;
+            navScript.onerror = function () {
+                navScript.remove();
+            };
+            document.head.appendChild(navScript);
+        })();
     </script>
-    <script src="JS/NavbarPDF.js"></script>
 
     <!-- Root-Level Hidden File Inputs -->
     <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" onchange="handleMainPdfUpload(event)"
@@ -465,6 +474,13 @@
                     <div id="panel_select" class="space-y-3">
                         <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E11D48]">
                             Selection Mode</div>
+
+                        <button type="button" onclick="pasteClipboardObject()"
+                            class="w-full py-2 px-3 rounded-xl panel-subtle border hover:border-[#E11D48] font-medium text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+                            <i class="fa-regular fa-paste text-[#E11D48]"></i>
+                            <span>วางวัตถุที่คัดลอก (Ctrl+V)</span>
+                        </button>
+
                         <div
                             class="p-3 rounded-xl panel-subtle border space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
                             <p><i class="fa-solid fa-hand-pointer text-[#E11D48] mr-1.5"></i>คลิกวัตถุเพื่อเลือก ลากย้าย
@@ -472,6 +488,9 @@
                             <p><i class="fa-solid fa-i-cursor text-[#E11D48] mr-1.5"></i><strong>ดับเบิลคลิก</strong>
                                 หรือกดปุ่ม <strong>แก้ไขข้อความ</strong> (หรือกด <strong>Enter / F2</strong>)
                                 เพื่อพิมพ์แก้คำ</p>
+                            <p><i class="fa-regular fa-copy text-[#E11D48] mr-1.5"></i>กด <strong>Ctrl+C /
+                                    Ctrl+V</strong>
+                                เพื่อคัดลอกและวางวัตถุข้ามหน้าได้ทันที</p>
                             <p><i
                                     class="fa-solid fa-up-down-left-right text-slate-500 mr-1.5"></i><strong>คลิกซ้ายลากบนพื้นที่ว่าง</strong>
                                 เพื่อเลื่อนดูอิสระทุกทิศทาง หรือใช้ <strong>Ctrl + ลูกกลิ้งเมาส์</strong> เพื่อซูม</p>
@@ -534,7 +553,7 @@
                             <!-- Hidden Sync Input -->
                             <input type="hidden" id="textFont" value="Prompt">
 
-                            <!-- Live Font Trigger Button (Minimal Luxury Typography: font-medium + tracking-[0.015em]) -->
+                            <!-- Live Font Trigger Button -->
                             <button type="button" id="fontPickerTriggerBtn" onclick="toggleFontPickerDrawer()"
                                 class="w-full panel-subtle border hover:border-[#E11D48] rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 transition cursor-pointer text-left">
                                 <div class="min-w-0 flex-1">
@@ -556,7 +575,6 @@
                             <!-- Expandable Searchable & Categorized Font List -->
                             <div id="fontPickerDrawer"
                                 class="hidden panel-surface border border-slate-300 dark:border-slate-700 rounded-2xl p-2 space-y-2 shadow-lg">
-                                <!-- Search Bar -->
                                 <div class="relative">
                                     <i
                                         class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[10px]"></i>
@@ -570,7 +588,6 @@
                                     </button>
                                 </div>
 
-                                <!-- Category Filter Tabs -->
                                 <div class="grid grid-cols-4 gap-1 font-mono text-[9px]">
                                     <button type="button" id="fontCatBtn_all" onclick="setFontCategoryFilter('all')"
                                         class="py-1 rounded-lg bg-[#E11D48] text-white font-semibold text-center cursor-pointer transition">
@@ -591,7 +608,6 @@
                                     </button>
                                 </div>
 
-                                <!-- Scrollable Font Items Container -->
                                 <div id="fontListContainer" class="max-h-52 overflow-y-auto space-y-1 pr-0.5">
                                     <!-- Populated dynamically by renderFontPickerList() -->
                                 </div>
@@ -606,7 +622,6 @@
                                     SIZE (PX)
                                 </label>
 
-                                <!-- Stepper [-] [20] [+] with Press-and-Hold Support -->
                                 <div
                                     class="flex items-center panel-surface border rounded-xl overflow-hidden shadow-xs">
                                     <button type="button" id="btnFontDec" onpointerdown="startFontStepHold(event, -2)"
@@ -630,7 +645,6 @@
                                 </div>
                             </div>
 
-                            <!-- Live Range Slider (8px - 120px) -->
                             <div class="flex items-center gap-2">
                                 <span class="font-mono text-[9px] text-slate-400">8</span>
                                 <input type="range" id="textSizeSlider" min="8" max="120" value="20"
@@ -640,7 +654,6 @@
                                 <span class="font-mono text-[9px] text-slate-400">120</span>
                             </div>
 
-                            <!-- 6 Quick Size Presets -->
                             <div class="grid grid-cols-6 gap-1 font-mono text-[10px]">
                                 <button type="button" data-size="12" onclick="setFontSizeValue(12, true)"
                                     class="size-preset-btn py-1 rounded-lg panel-surface border hover:border-[#E11D48] font-medium text-center transition cursor-pointer">12</button>
@@ -657,7 +670,7 @@
                             </div>
                         </div>
 
-                        <!-- Minimal Luxury Typography: Font Weight (Light 300 / Regular 400 / Bold 700) -->
+                        <!-- Font Weight (Light 300 / Regular 400 / Bold 700) -->
                         <div class="space-y-1.5">
                             <label
                                 class="font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400 tracking-wide block">
@@ -676,7 +689,7 @@
                             </div>
                         </div>
 
-                        <!-- Minimal Luxury Typography: Letter Spacing Slider (0.0px - 10.0px) -->
+                        <!-- Letter Spacing Slider (0.0px - 10.0px) -->
                         <div class="p-2.5 rounded-2xl panel-subtle border space-y-1.5">
                             <div class="flex items-center justify-between gap-2">
                                 <label for="textLetterSpacingSlider"
@@ -699,7 +712,7 @@
                                 class="w-full accent-[#E11D48] cursor-pointer">
                         </div>
 
-                        <!-- Text Color & Luxury Swatches -->
+                        <!-- Text Color & Swatches -->
                         <div class="space-y-2">
                             <div class="flex items-center justify-between gap-2">
                                 <label for="textColor"
@@ -861,7 +874,7 @@
                         </p>
                     </div>
 
-                    <!-- WATERMARK PANEL (UPGRADED) -->
+                    <!-- WATERMARK PANEL -->
                     <div id="panel_watermark" class="hidden space-y-3">
                         <div class="flex items-center justify-between">
                             <span
@@ -872,7 +885,6 @@
                                 Preview</span>
                         </div>
 
-                        <!-- ข้อความหลายบรรทัด -->
                         <div>
                             <label
                                 class="font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">TEXT
@@ -881,7 +893,6 @@
                                 class="w-full panel-subtle border rounded-xl p-2 text-xs font-medium outline-none focus:border-[#E11D48] resize-none leading-relaxed">สำเนาถูกต้อง</textarea>
                         </div>
 
-                        <!-- เลือกฟอนต์จาก 34 ฟอนต์ในระบบ -->
                         <div>
                             <label
                                 class="font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">FONT</label>
@@ -904,7 +915,6 @@
                             </select>
                         </div>
 
-                        <!-- โหมดตำแหน่ง 3 รูปแบบ -->
                         <div class="space-y-1.5">
                             <label
                                 class="font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400 block">POSITION
@@ -924,7 +934,6 @@
                                 </button>
                             </div>
 
-                            <!-- ตัวเลือกย่อยเมื่อกด "ล็อกตามมุม" -->
                             <div id="wmCornerControls"
                                 class="hidden p-2 rounded-xl panel-subtle border space-y-2 mt-1.5">
                                 <div class="grid grid-cols-2 gap-1.5">
@@ -948,7 +957,6 @@
                             </div>
                         </div>
 
-                        <!-- ขนาด (SIZE) แบบ Slider + ปุ่ม -/+ -->
                         <div class="p-2.5 rounded-2xl panel-subtle border space-y-2">
                             <div class="flex items-center justify-between gap-2">
                                 <label for="wmSize"
@@ -976,7 +984,6 @@
                                 class="w-full accent-[#E11D48] cursor-pointer">
                         </div>
 
-                        <!-- องศา (ANGLE) แบบ Slider + ปุ่มลัด 4 มุมยอดฮิต -->
                         <div class="p-2.5 rounded-2xl panel-subtle border space-y-2">
                             <div class="flex items-center justify-between gap-2">
                                 <label for="wmAngle"
@@ -1005,7 +1012,6 @@
                             </div>
                         </div>
 
-                        <!-- สี & ความโปร่งแสง -->
                         <div class="grid grid-cols-2 gap-2 items-end">
                             <div>
                                 <label
@@ -1025,7 +1031,6 @@
                             </div>
                         </div>
 
-                        <!-- ขอบเขตหน้า -->
                         <div>
                             <label
                                 class="font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">SCOPE</label>
@@ -1036,7 +1041,6 @@
                             </select>
                         </div>
 
-                        <!-- ปุ่มประทับ & ลบลายน้ำ -->
                         <div class="grid grid-cols-3 gap-1.5 pt-1">
                             <button type="button" onclick="applyWatermarkAction(true)"
                                 class="col-span-2 py-2.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-medium flex items-center justify-center gap-1.5 shadow-md cursor-pointer">
@@ -1067,7 +1071,6 @@
                             </span>
                         </div>
 
-                        <!-- รูปแบบเส้น & รูปทรงเรขาคณิต -->
                         <div class="space-y-1.5">
                             <div class="grid grid-cols-3 gap-1.5">
                                 <button type="button" id="drawStyle_solid" onclick="setDrawStyle('solid')"
@@ -1143,7 +1146,7 @@
                         </div>
                     </div>
 
-                    <!-- ERASER PANEL (WITH ORIGINAL PDF WHITEOUT TOGGLE) -->
+                    <!-- ERASER PANEL -->
                     <div id="panel_eraser" class="hidden space-y-3">
                         <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E11D48]">
                             Precision Eraser</div>
@@ -1168,7 +1171,6 @@
                                 oninput="onEraserSizeChange(this.value)" class="w-full accent-[#E11D48] cursor-pointer">
                         </div>
 
-                        <!-- สวิตช์อนุญาตให้ลบเนื้อหาบนเอกสารต้นฉบับ -->
                         <div class="p-2.5 rounded-2xl panel-subtle border space-y-2">
                             <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
                                 <div class="min-w-0">
@@ -1182,7 +1184,6 @@
                                     class="w-4 h-4 accent-[#E11D48] rounded cursor-pointer shrink-0">
                             </label>
 
-                            <!-- เลือกสีกระดาษ (แสดงเมื่อเปิดสวิตช์) -->
                             <div id="eraserPaperColorRow"
                                 class="hidden pt-1.5 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
                                 <span
@@ -1238,6 +1239,17 @@
                         </div>
 
                         <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" onclick="copySelectedObject()"
+                                class="py-2 rounded-xl panel-subtle border hover:border-[#E11D48] font-medium text-[11px] flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i class="fa-regular fa-copy text-[#E11D48]"></i> คัดลอก
+                            </button>
+                            <button type="button" onclick="pasteClipboardObject()"
+                                class="py-2 rounded-xl panel-subtle border hover:border-[#E11D48] font-medium text-[11px] flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i class="fa-regular fa-paste text-[#E11D48]"></i> วาง
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-1.5">
                             <button type="button" onclick="duplicateSelectedObject()"
                                 class="py-2 rounded-xl panel-subtle border hover:border-[#E11D48] font-medium text-[11px] flex items-center justify-center gap-1.5 cursor-pointer">
                                 <i class="fa-regular fa-clone text-[#E11D48]"></i> ทำซ้ำ
@@ -1249,7 +1261,7 @@
                         </div>
                     </div>
 
-                    <!-- QUICK STATUS STAMPS (ตรายางสำเร็จรูป - Minimal Luxury Design) -->
+                    <!-- QUICK STATUS STAMPS -->
                     <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
                         <div class="flex items-center justify-between">
                             <span
@@ -1259,7 +1271,6 @@
                         </div>
 
                         <div class="grid grid-cols-2 gap-2">
-                            <!-- ต้นฉบับ -->
                             <button type="button" onclick="placeQuickStatusStamp('ORIGINAL')"
                                 class="group p-2.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 hover:bg-blue-50 dark:hover:bg-blue-950/50 border border-dashed border-blue-400/70 hover:border-blue-600 flex flex-col items-center justify-center gap-0.5 transition active:scale-95 cursor-pointer">
                                 <div
@@ -1271,7 +1282,6 @@
                                     class="font-mono text-[9px] font-semibold tracking-widest text-blue-600/80 dark:text-blue-400/80">ORIGINAL</span>
                             </button>
 
-                            <!-- ด่วนที่สุด -->
                             <button type="button" onclick="placeQuickStatusStamp('URGENT')"
                                 class="group p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-dashed border-rose-400/70 hover:border-rose-600 flex flex-col items-center justify-center gap-0.5 transition active:scale-95 cursor-pointer">
                                 <div
@@ -1283,7 +1293,6 @@
                                     class="font-mono text-[9px] font-semibold tracking-widest text-rose-600/80 dark:text-rose-400/80">URGENT</span>
                             </button>
 
-                            <!-- อนุมัติแล้ว -->
                             <button type="button" onclick="placeQuickStatusStamp('APPROVED')"
                                 class="group p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 border border-dashed border-emerald-400/70 hover:border-emerald-600 flex flex-col items-center justify-center gap-0.5 transition active:scale-95 cursor-pointer">
                                 <div
@@ -1295,7 +1304,6 @@
                                     class="font-mono text-[9px] font-semibold tracking-widest text-emerald-600/80 dark:text-emerald-400/80">APPROVED</span>
                             </button>
 
-                            <!-- ยกเลิก -->
                             <button type="button" onclick="placeQuickStatusStamp('VOID')"
                                 class="group p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 border border-dashed border-slate-400/70 hover:border-slate-600 flex flex-col items-center justify-center gap-0.5 transition active:scale-95 cursor-pointer">
                                 <div
@@ -1316,7 +1324,6 @@
                 <div id="eraserCursor"></div>
                 <div id="drawCursor"></div>
 
-                <!-- Scroll-Safe & Balanced Initial Position Container -->
                 <div id="canvasPagesContainer"
                     class="min-w-full w-max mx-auto px-6 md:px-14 pt-5 pb-[64dvh] md:pb-36 flex flex-col items-center gap-8">
                     <!-- Rendered PDF Pages -->
@@ -1330,7 +1337,6 @@
             <aside id="overviewSidebar"
                 class="hidden fixed inset-y-0 right-0 z-50 w-72 shadow-2xl md:static md:z-20 md:w-64 md:shadow-none shrink-0 panel-surface border-l flex flex-col min-h-0">
 
-                <!-- Overview Header -->
                 <div class="p-3 panel-subtle border-b space-y-2.5 shrink-0">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-mono text-[11px] font-bold uppercase tracking-wider">Pages Overview</span>
@@ -1345,7 +1351,6 @@
                         </div>
                     </div>
 
-                    <!-- Filter Tabs -->
                     <div class="grid grid-cols-2 gap-1 panel-surface border p-0.5 rounded-xl font-mono text-[10px]">
                         <button type="button" id="tabFilterAll" onclick="setOverviewFilter('all')"
                             class="py-1 rounded-lg bg-[#E11D48] text-white font-semibold cursor-pointer">ทั้งหมด</button>
@@ -1353,7 +1358,6 @@
                             class="py-1 rounded-lg text-slate-600 dark:text-slate-400 font-medium cursor-pointer">แก้ไขแล้ว</button>
                     </div>
 
-                    <!-- Top "+ เพิ่มหน้า ⌄" Trigger -->
                     <button type="button" onclick="openInsertPopover(event, null, this)"
                         class="insert-trigger w-full py-2 px-3 rounded-xl panel-surface border hover:border-[#E11D48] font-medium text-xs flex items-center justify-center gap-2 transition cursor-pointer">
                         <i class="fa-solid fa-plus text-[#E11D48]"></i>
@@ -1362,7 +1366,6 @@
                     </button>
                 </div>
 
-                <!-- Scrollable Thumbnails -->
                 <div id="thumbnailList" class="flex-1 overflow-y-auto p-3"></div>
                 <div id="overviewEmptyMsg" class="hidden p-6 text-center font-mono text-[11px] text-slate-500">
                     ยังไม่มีหน้าที่ถูกแก้ไข
@@ -1375,14 +1378,12 @@
     <!-- 4. HIGH-CONTRAST FLOATING UI CONTROLS (OPACITY-100)                   -->
     <!-- ===================================================================== -->
 
-    <!-- Mobile Floating Unhide Drawer Pill -->
     <button type="button" id="mobileUnhideDrawerPill" onclick="unhideMobileSubToolPanel()"
         class="hidden md:hidden fixed right-3 bottom-[126px] z-30 opacity-100 bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border-2 border-[#E11D48] shadow-lg rounded-full px-3.5 py-2 text-xs font-medium flex items-center gap-2 cursor-pointer">
         <i class="fa-solid fa-sliders text-[#E11D48]"></i>
         <span>แสดงตัวเลือก</span>
     </button>
 
-    <!-- Floating Insert Page Popover -->
     <div id="insertPagePopover" onclick="event.stopPropagation()"
         class="hidden fixed z-[80] w-48 opacity-100 bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-2xl shadow-lg p-1.5 text-xs">
         <div
@@ -1402,11 +1403,9 @@
         </button>
     </div>
 
-    <!-- Floating Bottom Page Nav & Zoom Pill -->
     <div id="floatingNavPill"
         class="hidden fixed bottom-[72px] left-1/2 -translate-x-1/2 md:bottom-5 z-30 opacity-100 bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 shadow-lg rounded-full px-3 sm:px-4 py-1.5 flex items-center gap-2 sm:gap-3 font-mono text-xs select-none max-w-[calc(100vw-1rem)]">
 
-        <!-- Page Stepper -->
         <div class="flex items-center gap-1">
             <button type="button" id="btnPrevPage" onclick="stepActivePage(-1)"
                 class="w-7 h-7 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center cursor-pointer"
@@ -1429,7 +1428,6 @@
 
         <span class="w-px h-4 bg-slate-300 dark:bg-slate-700"></span>
 
-        <!-- Zoom Controls -->
         <div class="flex items-center gap-1">
             <button type="button" onclick="adjustZoom(-0.15)"
                 class="w-7 h-7 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center cursor-pointer"
@@ -1689,7 +1687,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 5. MAIN STUDIO APPLICATION SCRIPT (CLEAN MULTI-LINE, ZERO ERRORS)     -->
+    <!-- 5. MAIN STUDIO APPLICATION SCRIPT (COMPLETE WITH COPY & PASTE)        -->
     <!-- ===================================================================== -->
     <script>
         (function () {
@@ -1706,7 +1704,6 @@
             // 1B. STUDIO FONT CATALOG (34 VERIFIED GOOGLE FONTS: 20 THAI + 14 EN)
             // =================================================================
             const STUDIO_FONTS = [
-                // 20 Thai Studio Fonts
                 {family: 'Prompt', label: 'Prompt (พร้อม - โมเดิร์น)', category: 'thai', tags: ['thai', 'modern', 'sans'], sample: 'สวัสดีประเทศไทย ABC 123', hasItalic: true},
                 {family: 'Sarabun', label: 'Sarabun (สารบรรณ - ราชการ)', category: 'thai', tags: ['thai', 'official', 'formal'], sample: 'หนังสือราชการไทย ABC 123', hasItalic: true},
                 {family: 'Kanit', label: 'Kanit (คนิต - พาดหัวคมชัด)', category: 'thai', tags: ['thai', 'headline', 'modern'], sample: 'พาดหัวตัวอักษร ABC 123', hasItalic: true},
@@ -1728,7 +1725,6 @@
                 {family: 'Kodchasan', label: 'Kodchasan (คชสาร - น่ารักสบายตา)', category: 'thai', tags: ['thai', 'rounded', 'friendly'], sample: 'ตัวกลมอ่านสนุก ABC 123', hasItalic: true},
                 {family: 'Krub', label: 'Krub (ครับ - สุภาพทันสมัย)', category: 'thai', tags: ['thai', 'clean', 'friendly'], sample: 'สุภาพทันสมัย ABC 123', hasItalic: true},
 
-                // 14 English Studio Fonts
                 {family: 'Space Grotesk', label: 'Space Grotesk (Studio Sans)', category: 'en', tags: ['en', 'modern', 'sans'], sample: 'Modern Studio Typography 123', hasItalic: false},
                 {family: 'Inter', label: 'Inter (Clean UI Sans)', category: 'en', tags: ['en', 'clean', 'sans'], sample: 'Clean Interface Font 123', hasItalic: true},
                 {family: 'Roboto', label: 'Roboto (Neutral Geometric)', category: 'en', tags: ['en', 'clean', 'sans'], sample: 'Universal Clarity 123', hasItalic: true},
@@ -1917,7 +1913,11 @@
 
                 history: [],
                 historyIndex: -1,
-                hasUnsavedChanges: false
+                hasUnsavedChanges: false,
+
+                // Copy / Paste studio clipboard state
+                clipboardItem: null,
+                pasteRepeatCount: 0
             };
 
             const imageCache = new Map();
@@ -2496,6 +2496,7 @@
                 const menu = $('exportDropdownMenu');
                 if (menu) menu.classList.add('hidden');
             }
+
             function checkIncomingTransferFromConvert() {
                 try {
                     const params = new URLSearchParams(window.location.search);
@@ -2656,6 +2657,7 @@
                     window.visualViewport.addEventListener('resize', onVisualViewportChange);
                     window.visualViewport.addEventListener('scroll', onVisualViewportChange);
                 }
+
                 checkIncomingTransferFromConvert();
             }
 
@@ -2999,7 +3001,21 @@
                     }
                     if (isTyping) return;
 
-                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+                        const sel = getSelectedItem();
+                        if (sel) {
+                            e.preventDefault();
+                            copySelectedObject();
+                        }
+                        return;
+                    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
+                        const studio = $('studioWorkspace');
+                        if (studio && !studio.classList.contains('hidden') && state.pages.length > 0) {
+                            e.preventDefault();
+                            pasteClipboardObject();
+                        }
+                        return;
+                    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
                         e.preventDefault();
                         if (e.shiftKey) performRedo();
                         else performUndo();
@@ -3471,6 +3487,7 @@
                     ring.style.height = `${val}px`;
                 }
             }
+
             function onEraserOriginalToggle(checked) {
                 const colorRow = $('eraserPaperColorRow');
                 const hint = $('eraserHintText');
@@ -3557,8 +3574,8 @@
             // 9. WATERMARK STUDIO (3 POSITION MODES + REAL-TIME + MOBILE SAFE)
             // =================================================================
             const wmSettings = {
-                posMode: 'center', // 'center' | 'corner' | 'free'
-                corner: 'tr'       // 'tl' | 'tr' | 'bl' | 'br'
+                posMode: 'center',
+                corner: 'tr'
             };
 
             function measureWatermarkBox(item) {
@@ -3685,6 +3702,7 @@
                 if (angleEl) angleEl.value = 0;
                 onWatermarkLiveUpdate(true);
             }
+
             function syncWatermarkSizeUI(val) {
                 const v = clamp(parseInt(val, 10) || 52, 10, 200);
                 const numEl = $('wmSize');
@@ -3828,6 +3846,7 @@
                     showToast('ไม่พบลายน้ำในหน้าที่เลือก', 'info');
                 }
             }
+
             async function placeQuickStatusStamp(presetKey) {
                 const pg = getActivePage();
                 if (!pg) return;
@@ -4215,7 +4234,7 @@
                 showToast(
                     initialText === 'พิมพ์ข้อความ...'
                         ? 'วางกล่องข้อความแล้ว (ดับเบิลคลิกหรือกด Enter เพื่อพิมพ์)'
-                        : `วางวันที่ "${initialText}" เรียบร้อย`,
+                        : `วางข้อความ "${initialText.slice(0, 24)}" เรียบร้อย`,
                     'info'
                 );
 
@@ -4395,7 +4414,6 @@
                 await ensureFontLoadedAndVerified(fontFamily, 400, false, false);
 
                 state.pages.forEach((pg, idx) => {
-                    // ลบเลขหน้าอัตโนมัติชุดเก่าออกก่อนเพื่อไม่ให้ซ้อนทับ
                     pg.items = pg.items.filter(it => !it.isAutoPageNum);
 
                     const num = idx + 1;
@@ -4649,7 +4667,7 @@
             }
 
             // =================================================================
-            // 11. SELECTION ACTIONS
+            // 11. SELECTION ACTIONS (INCLUDING COPY & PASTE)
             // =================================================================
             function clearSelection(shouldRedraw = true) {
                 closeInlineEditor();
@@ -4722,6 +4740,75 @@
                 pushHistorySnapshot();
                 redrawPageOverlay(pg.id);
                 showToast(delta > 0 ? 'นำวัตถุขึ้นมาด้านหน้าแล้ว' : 'ส่งวัตถุไปด้านหลังแล้ว', 'info');
+            }
+
+            function copySelectedObject() {
+                const item = getSelectedItem();
+                if (!item) {
+                    showToast('กรุณาเลือกวัตถุก่อนคัดลอก', 'info');
+                    return;
+                }
+                state.clipboardItem = JSON.parse(JSON.stringify(item));
+                state.pasteRepeatCount = 0;
+                showToast('คัดลอกวัตถุแล้ว (กด Ctrl+V เพื่อวาง)', 'info');
+            }
+
+            async function pasteClipboardObject(targetPageId = null) {
+                const pg = targetPageId ? getPageById(targetPageId) : getActivePage();
+                if (!pg) return;
+
+                if (state.clipboardItem) {
+                    state.pasteRepeatCount = (state.pasteRepeatCount || 0) + 1;
+                    const offset = 18 * state.pasteRepeatCount;
+                    const {w, h} = getPageEffectiveDims(pg);
+
+                    const copy = JSON.parse(JSON.stringify(state.clipboardItem));
+                    copy.id = uid(copy.type || 'obj');
+                    if (copy.type === 'watermark') {
+                        copy.posMode = 'free';
+                    }
+
+                    const objW = copy.width || 120;
+                    const objH = copy.height || 40;
+                    const nextX = (copy.x || 40) + offset;
+                    const nextY = (copy.y || 40) + offset;
+
+                    copy.x = nextX + objW > w - 16 ? Math.max(16, (w - objW) / 2) : nextX;
+                    copy.y = nextY + objH > h - 16 ? Math.max(16, (h - objH) / 2) : nextY;
+
+                    pg.items.push(copy);
+                    state.selectedRef = {pageId: pg.id, itemId: copy.id};
+
+                    if (copy.type === 'text' && copy.fontFamily) {
+                        await ensureFontLoadedAndVerified(copy.fontFamily, getEffectiveFontWeight(copy), !!copy.italic, false);
+                    }
+
+                    pushHistorySnapshot();
+                    syncSelectionPanel();
+                    redrawPageOverlay(pg.id);
+                    updateFloatingTextEditPill();
+                    updateOverviewBadges();
+                    if (copy.type === 'text') {
+                        ensureTextVisibleAboveDrawer(pg.id, copy);
+                    }
+                    showToast(`วางวัตถุบนหน้า ${getPageIndexById(pg.id) + 1} แล้ว`, 'success');
+                    return;
+                }
+
+                if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+                    try {
+                        const sysText = (await navigator.clipboard.readText() || '').trim();
+                        if (sysText) {
+                            const {w, h} = getPageEffectiveDims(pg);
+                            await createAndOpenTextAt(pg.id, Math.max(36, w / 2 - 70), Math.max(36, h / 2 - 16), sysText);
+                            return;
+                        }
+                    } catch (_) {
+                        // Ignore clipboard read permission block
+                    }
+                }
+
+                showToast('ยังไม่มีวัตถุในคลิปบอร์ด', 'info');
             }
 
             function duplicateSelectedObject() {
@@ -4851,7 +4938,6 @@
             }
 
             function renderPageItemsAndInk(targetCtx, page, renderScale, skipItemId = null, liveStroke = null) {
-                // 1. วาดชั้น Whiteout (ป้ายทับเอกสารต้นฉบับ) ให้อยู่ล่างสุด เพื่อพิมพ์ข้อความใหม่ทับได้
                 const whiteouts = page.inkStrokes.filter(st => st.kind === 'whiteout');
                 if (liveStroke && liveStroke.kind === 'whiteout') {
                     whiteouts.push(liveStroke);
@@ -4860,7 +4946,6 @@
                     drawStrokeOnCtx(targetCtx, wo, renderScale);
                 }
 
-                // 2. วาดลายน้ำ รูปภาพ และข้อความ
                 for (const item of page.items) {
                     if (item.id === skipItemId) continue;
 
@@ -4947,7 +5032,6 @@
                     }
                 }
 
-                // 3. วาดเส้นปากกา ไฮไลต์ และยางลบปกติ (ไม่รวม whiteout ที่วาดไปแล้วด้านบน)
                 const normalInk = page.inkStrokes.filter(st => st.kind !== 'whiteout');
                 const hasLiveNormalInk = !!liveStroke && liveStroke.kind !== 'whiteout';
                 if (normalInk.length === 0 && !hasLiveNormalInk) return;
@@ -4977,7 +5061,7 @@
             }
 
             function drawSelectionBox(ctx, page, item, renderScale, dpr = 1) {
-                if (item.type === 'watermark') return; // ซ่อนกรอบเส้นประรอบลายน้ำ
+                if (item.type === 'watermark') return;
 
                 let x, y, w, h;
                 if (item.type === 'text') {
@@ -4997,7 +5081,6 @@
 
                 ctx.save();
 
-                // วาดเส้นประสีแดงเฉพาะวัตถุที่ไม่มีกรอบในตัว (ซ่อนเส้นประสำหรับตรายาง)
                 if (!item.borderColor) {
                     ctx.strokeStyle = '#E11D48';
                     ctx.lineWidth = 1.25 * dpr;
@@ -5444,7 +5527,7 @@
                         return;
                     }
 
-                    if (state.activeDraw.tool === 'draw' || state.activeDraw.tool === 'eraser') {
+                    if (state.activeDraw && state.activeDraw.pageId === pageId && state.activeDraw.pointerId === e.pointerId && (state.activeDraw.tool === 'draw' || state.activeDraw.tool === 'eraser')) {
                         const st = state.activeDraw.strokeObj;
                         const isShape = ['line', 'rect', 'rectFill', 'circle'].includes(st.style);
                         if (isShape) {
@@ -6370,7 +6453,7 @@
                 }
                 await rebuildAllDOMAndRender();
                 updateHistoryButtons();
-                if (state.tool === 'watermark') syncWatermarkPanelFromPage(); // <-- เพิ่มแค่บรรทัดนี้ครับ
+                if (state.tool === 'watermark') syncWatermarkPanelFromPage();
                 showToast('ทำซ้ำ (Redo)', 'info');
             }
 
@@ -6678,9 +6761,6 @@
                 }
             }
 
-            // =================================================================
-            // SMART MULTI-FORMAT IMAGE EXPORT (PNG, JPG, WEBP, BMP)
-            // =================================================================
             function canvasToBmpBlob(canvas) {
                 const w = canvas.width;
                 const h = canvas.height;
@@ -7223,6 +7303,8 @@
                 onEraserSizeChange,
                 onSelectedOpacityInput,
                 reorderSelectedObject,
+                copySelectedObject,
+                pasteClipboardObject,
                 duplicateSelectedObject,
                 deleteSelectedObject,
                 rotatePageById,
