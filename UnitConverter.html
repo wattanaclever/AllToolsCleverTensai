@@ -69,7 +69,94 @@
         }
     </script>
 
-    
+    <style>
+        /* ===================================================================== */
+        /* PAGE-SPECIFIC EXTENSIONS ON TOP OF CSS/THEME.CSS                    */
+        /* ===================================================================== */
+        .unit-panel-smooth {
+            transition: transform 0.34s cubic-bezier(0.25, 0.8, 0.25, 1),
+                        border-color 0.24s ease,
+                        background-color 0.24s ease;
+        }
+
+        .unit-panel-swapping-from {
+            transform: translateX(8px);
+        }
+
+        .unit-panel-swapping-to {
+            transform: translateX(-8px);
+        }
+
+        @media (max-width: 1023px) {
+            .unit-panel-swapping-from {
+                transform: translateY(6px);
+            }
+
+            .unit-panel-swapping-to {
+                transform: translateY(-6px);
+            }
+        }
+
+        .swap-btn-smooth {
+            transition: transform 0.34s cubic-bezier(0.25, 0.8, 0.25, 1),
+                        background-color 0.22s ease,
+                        border-color 0.22s ease;
+        }
+
+        .swap-btn-smooth i {
+            transition: transform 0.36s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .swap-btn-spinning i {
+            transform: rotate(180deg);
+        }
+
+        .result-smooth-in {
+            animation: gentleReveal 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        @keyframes gentleReveal {
+            0% {
+                opacity: 0.55;
+                transform: translateY(3px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .luxury-num-field {
+            background-color: var(--bg-input);
+            border: 1.5px solid var(--border-strong);
+            transition: border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .luxury-num-field:focus-within {
+            border-color: #E11D48;
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+        }
+
+        .luxury-num-input::placeholder {
+            font-size: 1.15rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+            opacity: 0.65;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .unit-panel-smooth,
+            .swap-btn-smooth,
+            .swap-btn-smooth i,
+            .result-smooth-in,
+            .luxury-num-field {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+    </style>
 </head>
 
 <body
