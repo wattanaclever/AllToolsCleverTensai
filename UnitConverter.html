@@ -69,7 +69,7 @@
         }
     </script>
 
-    <link rel="stylesheet" href="CSS/Theme.css">
+    
 </head>
 
 <body
@@ -82,13 +82,13 @@
     <script src="JS/Navbar.js" defer onerror="this.remove()"></script>
 
     <!-- ===================================================================== -->
-    <!-- 2. ATELIER SHELL: LEFT STUDIO RAIL + MAIN STUDIO CANVAS              -->
+    <!-- 2. ATELIER SHELL: LEFT STUDIO RAIL (300px) + MAIN STUDIO CANVAS      -->
     <!-- ===================================================================== -->
     <div
         class="flex-grow max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6 items-start">
 
         <!-- ================================================================= -->
-        <!-- LEFT STUDIO RAIL (SIDEBAR CONTROLS, THEME & CATEGORY JUMPERS)     -->
+        <!-- LEFT STUDIO RAIL (300px ON DESKTOP)                               -->
         <!-- ================================================================= -->
         <aside class="no-print w-full lg:w-[300px] shrink-0 lg:sticky lg:top-6 z-20 space-y-4">
             <div class="studio-surface rounded-3xl border p-5 space-y-5">
@@ -109,7 +109,7 @@
                     </div>
                     <span id="totalUnitsBadge"
                         class="px-2.5 py-1 rounded-lg bg-[#E11D48]/12 text-[#E11D48] font-mono text-[11px] font-extrabold num-tabular shrink-0">
-                        130+ UNITS
+                        140+ UNITS
                     </span>
                 </div>
 
@@ -154,14 +154,14 @@
                     </button>
                 </div>
 
-                <!-- Quick Category Presets -->
+                <!-- Quick Category Presets (12 Categories) -->
                 <div class="space-y-2 pt-3.5 border-t border-[var(--border-color)]">
                     <div class="px-1 flex items-center justify-between">
                         <span class="font-mono text-[11px] font-bold studio-muted uppercase tracking-widest">
                             QUICK CATEGORIES
                         </span>
                         <span id="sidebarCategoryCountLabel" class="font-mono text-[10px] text-[#E11D48] font-bold">
-                            11 หมวด
+                            12 หมวด
                         </span>
                     </div>
                     <div id="sidebarCategoryQuickList"
@@ -252,44 +252,62 @@
             </section>
 
             <!-- Unified Conversion & Result Frame -->
-            <section class="studio-surface rounded-3xl border p-5 sm:p-7 space-y-7">
+            <section class="studio-surface rounded-3xl border p-5 sm:p-7 space-y-6">
+
+                <!-- Silent Mismatch Alert Bar (Shown only when a conflict is cleared) -->
+                <div id="silentMismatchAlert"
+                    class="hidden rounded-xl bg-rose-500/8 border border-[#E11D48]/35 px-3.5 py-2 text-xs text-[#E11D48] font-bold flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <i class="fa-solid fa-circle-info shrink-0"></i>
+                        <span id="silentMismatchAlertText" class="truncate">ล้างค่าฝั่งที่คนละหมวดออกแล้ว</span>
+                    </div>
+                    <button type="button" onclick="dismissSilentMismatchAlert()"
+                        class="font-mono text-[11px] underline shrink-0 cursor-pointer">
+                        ปิด
+                    </button>
+                </div>
 
                 <!-- ============================================================= -->
-                <!-- TOP ROW: SOURCE (FROM) + SMOOTH SWAP + SINGLE TARGET (TO)     -->
+                <!-- TOP ROW: SOURCE (FROM) + SMOOTH SWAP + TARGET & RESULT (TO)   -->
                 <!-- ============================================================= -->
                 <div class="grid grid-cols-1 lg:grid-cols-11 gap-4 sm:gap-5 items-stretch">
 
-                    <!-- 1. SOURCE CARD (FROM): Search-on-type Unit + Live Comma Input -->
+                    <!-- 1. SOURCE CARD (FROM): Search-on-type Unit + Distinct Numeric Input -->
                     <div id="sourceCardSmooth"
-                        class="atelier-card lg:col-span-5 unit-panel-smooth studio-subtle border rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+                        class="atelier-card lg:col-span-5 unit-panel-smooth studio-subtle border rounded-3xl p-5 flex flex-col justify-between gap-4">
                         <div class="space-y-4">
                             <div class="flex items-center justify-between gap-2">
                                 <span
-                                    class="px-3 py-1 rounded-lg bg-[#E11D48] text-white font-mono text-[10px] font-extrabold uppercase tracking-wider shadow-2xs">
+                                    class="px-3 py-1 rounded-xl bg-[#E11D48] text-white font-mono text-xs font-extrabold uppercase tracking-wider shadow-2xs">
                                     ต้นทาง (FROM)
                                 </span>
                                 <button type="button" onclick="openUnitLibraryModal('from')"
                                     class="min-h-[34px] px-3 py-1 rounded-xl studio-panel hover:border-[#E11D48] hover:text-[#E11D48] border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
-                                    <i class="fa-solid fa-book-open text-[#E11D48]"></i>
+                                    <i class="fa-solid fa-book-open text-[#E11D48] text-xs"></i>
                                     <span>คลังหน่วย</span>
                                 </button>
                             </div>
 
                             <!-- Search-on-type Unit Input (Suggestions appear ONLY when typing) -->
                             <div class="relative">
-                                <label for="fromUnitSearchInput" class="block text-xs font-bold studio-muted mb-1.5">
-                                    หน่วยต้นทาง
-                                </label>
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <label for="fromUnitSearchInput" class="text-xs font-bold studio-muted">
+                                        หน่วยต้นทาง
+                                    </label>
+                                    <span id="fromLockCategoryBadge"
+                                        class="hidden font-mono text-[11px] font-bold text-[#E11D48]"></span>
+                                </div>
                                 <div class="relative">
                                     <input id="fromUnitSearchInput" type="text" autocomplete="off" value=""
                                         placeholder="พิมพ์คำใกล้เคียง เช่น cm, เมตร, วา, ไร่, บาททอง..."
                                         oninput="handleUnitSearch('from', this.value)"
-                                        class="w-full min-h-[44px] pl-3.5 pr-14 py-2.5 rounded-xl studio-input border focus:border-[#E11D48] outline-none text-sm font-bold transition" />
+                                        class="w-full min-h-[46px] pl-3.5 pr-16 py-2 rounded-2xl studio-input border-2 focus:border-[#E11D48] outline-none text-sm font-bold transition" />
                                     <button type="button" onclick="clearUnit('from')"
-                                        class="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg studio-subtle hover:text-[#E11D48] font-mono text-[10px] font-bold cursor-pointer">
+                                        class="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg studio-subtle hover:text-[#E11D48] font-mono text-[11px] font-bold cursor-pointer">
                                         ล้าง
                                     </button>
                                 </div>
+                                <p id="fromMismatchNote" class="hidden mt-1 text-xs font-bold text-[#E11D48]"></p>
 
                                 <!-- Near-Match Suggestions Dropdown (Shown only when user types) -->
                                 <div id="fromUnitDropdown"
@@ -297,159 +315,141 @@
                                 </div>
                             </div>
 
-                            <!-- Refined Studio Numeric Input -->
+                            <!-- Clear Boxed Numeric Input -->
                             <div class="space-y-1.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <label for="sourceValueInput" class="text-xs font-bold studio-muted">
-                                        ตัวเลขที่ต้องการแปลง
-                                    </label>
-                                    <button type="button" onclick="clearNumericValue()"
-                                        class="px-2 py-0.5 rounded-md font-mono text-[10px] font-bold studio-muted hover:text-[var(--text-primary)] hover:bg-[var(--bg-panel)] transition cursor-pointer">
-                                        ล้างค่า
-                                    </button>
-                                </div>
+                                <label for="sourceValueInput" class="block text-xs font-bold studio-muted">
+                                    ตัวเลขที่ต้องการแปลง
+                                </label>
                                 <div
-                                    class="luxury-num-field rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+                                    class="luxury-num-field min-h-[54px] rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2">
                                     <input id="sourceValueInput" type="text" inputmode="decimal" autocomplete="off"
                                         value="" placeholder="0.00" oninput="handleLiveCommaInput(this)"
-                                        class="luxury-num-input w-full min-w-0 bg-transparent font-mono text-2xl sm:text-[28px] font-extrabold num-tabular outline-none" />
-                                    <span id="fromSymbolBadge"
-                                        class="px-2.5 py-1 rounded-lg studio-subtle border font-mono text-[11px] font-extrabold studio-muted shrink-0">
-                                        UNIT
-                                    </span>
+                                        class="luxury-num-input w-full min-w-0 bg-transparent font-mono text-2xl font-extrabold num-tabular outline-none" />
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <span id="fromSymbolBadge"
+                                            class="px-2.5 py-1 rounded-lg studio-subtle border font-mono text-[11px] font-extrabold studio-muted">
+                                            UNIT
+                                        </span>
+                                        <button type="button" onclick="clearNumericValue()"
+                                            class="px-2 py-1 rounded-lg studio-subtle hover:text-[#E11D48] font-mono text-[11px] font-bold transition cursor-pointer">
+                                            ล้าง
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
                         <div
-                            class="pt-3 border-t border-[var(--border-color)] flex items-center justify-between text-[11px] studio-muted">
+                            class="pt-3 border-t border-[var(--border-color)] flex items-center justify-between text-xs studio-muted">
                             <span id="fromSelectedHint" class="truncate font-medium">รอพิมพ์หรือเลือกหน่วยต้นทาง</span>
-                            <span class="font-mono text-[10px] num-tabular shrink-0 ml-2 opacity-75">1,000.00</span>
                         </div>
                     </div>
 
                     <!-- 2. SMOOTH ANIMATED SWAP CONTROL -->
                     <div class="lg:col-span-1 flex flex-row lg:flex-col items-center justify-center py-1">
                         <button id="smoothSwapBtn" type="button" onclick="triggerSmoothSwap()"
-                            class="swap-btn-smooth min-h-[48px] min-w-[48px] px-4 py-3 rounded-2xl studio-subtle border hover:border-[#E11D48] hover:bg-[#E11D48] hover:text-white flex flex-row lg:flex-col items-center justify-center gap-1.5 lg:gap-1 cursor-pointer shadow-2xs"
+                            class="swap-btn-smooth min-h-[48px] min-w-[52px] px-4 py-3 rounded-2xl studio-subtle border hover:border-[#E11D48] hover:bg-[#E11D48] hover:text-white flex flex-row lg:flex-col items-center justify-center gap-1.5 lg:gap-1 cursor-pointer shadow-2xs"
                             title="สลับหน่วยต้นทาง ↔ ปลายทางแบบลื่นไหล">
                             <i class="fa-solid fa-right-left text-sm lg:rotate-0 rotate-90"></i>
-                            <span class="font-mono text-[10px] font-extrabold tracking-wider">SWAP</span>
+                            <span class="font-mono text-[11px] font-extrabold tracking-wider">SWAP</span>
                         </button>
                     </div>
 
-                    <!-- 3. SINGLE TARGET INPUT BOX (TO): Single input showing chosen target unit -->
+                    <!-- 3. TARGET & RESULT CARD (TO): Compatible Unit Search + Balanced Output -->
                     <div id="targetCardSmooth"
-                        class="atelier-card lg:col-span-5 unit-panel-smooth studio-subtle border rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+                        class="atelier-card lg:col-span-5 unit-panel-smooth studio-subtle border rounded-3xl p-5 flex flex-col justify-between gap-4">
                         <div class="space-y-4">
                             <div class="flex items-center justify-between gap-2">
                                 <span
-                                    class="px-3 py-1 rounded-lg bg-slate-950 dark:bg-[#21242B] text-white font-mono text-[10px] font-extrabold uppercase tracking-wider">
+                                    class="px-3 py-1 rounded-xl bg-slate-950 dark:bg-[#21242B] text-white font-mono text-xs font-extrabold uppercase tracking-wider">
                                     ปลายทาง (TO)
                                 </span>
                                 <button type="button" onclick="openUnitLibraryModal('to')"
                                     class="min-h-[34px] px-3 py-1 rounded-xl studio-panel hover:border-[#E11D48] hover:text-[#E11D48] border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
-                                    <i class="fa-solid fa-book-open text-[#E11D48]"></i>
+                                    <i class="fa-solid fa-book-open text-[#E11D48] text-xs"></i>
                                     <span>คลังหน่วย</span>
                                 </button>
                             </div>
 
-                            <!-- Single Target Input Box -->
+                            <!-- Compatible Target Unit Search Input -->
                             <div class="relative">
-                                <label for="toUnitSearchInput" class="block text-xs font-bold studio-muted mb-1.5">
-                                    หน่วยปลายทาง
-                                </label>
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <label for="toUnitSearchInput" class="text-xs font-bold studio-muted">
+                                        หน่วยปลายทาง
+                                    </label>
+                                    <span id="toLockCategoryBadge"
+                                        class="hidden font-mono text-[11px] font-bold text-[#E11D48]"></span>
+                                </div>
                                 <div class="relative">
                                     <input id="toUnitSearchInput" type="text" autocomplete="off" value=""
-                                        placeholder="พิมพ์หน่วยปลายทาง เช่น m, นิ้ว, ตร.ม., °F, GiB..."
+                                        placeholder="พิมพ์หน่วยปลายทางที่เทียบกันได้..."
                                         oninput="handleUnitSearch('to', this.value)"
-                                        class="w-full min-h-[50px] pl-3.5 pr-24 py-2.5 rounded-xl studio-input border focus:border-[#E11D48] outline-none text-sm sm:text-base font-bold transition" />
-                                    <div class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                                        class="w-full min-h-[46px] pl-3.5 pr-24 py-2 rounded-2xl studio-input border-2 focus:border-[#E11D48] outline-none text-sm font-bold transition" />
+                                    <div class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
                                         <span id="toSymbolBadge"
-                                            class="px-2 py-0.5 rounded-md bg-[#E11D48]/12 text-[#E11D48] font-mono text-[11px] font-extrabold">
+                                            class="px-2 py-0.5 rounded-md bg-[#E11D48]/12 text-[#E11D48] font-mono text-xs font-extrabold">
                                             TO
                                         </span>
                                         <button type="button" onclick="clearUnit('to')"
-                                            class="px-2 py-1 rounded-lg studio-subtle hover:text-[#E11D48] font-mono text-[10px] font-bold cursor-pointer">
+                                            class="px-2 py-1 rounded-lg studio-subtle hover:text-[#E11D48] font-mono text-[11px] font-bold cursor-pointer">
                                             ล้าง
                                         </button>
                                     </div>
                                 </div>
+                                <p id="toMismatchNote" class="hidden mt-1 text-xs font-bold text-[#E11D48]"></p>
 
-                                <!-- Near-Match Suggestions Dropdown (Shown only when user types) -->
+                                <!-- Near-Match Suggestions Dropdown (Filtered strictly to compatible category once counterpart is chosen) -->
                                 <div id="toUnitDropdown"
                                     class="hidden mt-1.5 rounded-2xl studio-panel border border-[#E11D48]/50 shadow-xl max-h-60 overflow-y-auto divide-y divide-[var(--border-color)]">
+                                </div>
+                            </div>
+
+                            <!-- Integrated Converted Output Box Inside TO Card -->
+                            <div id="resultHighlightCard"
+                                class="result-smooth-in rounded-2xl studio-panel border border-[var(--border-strong)] p-4 flex flex-col justify-between gap-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-mono text-xs font-extrabold text-[#E11D48] uppercase tracking-wider">
+                                        ผลลัพธ์การแปลงค่า
+                                    </span>
+                                    <button id="copyResultActionBtn" type="button" onclick="copyMainResult()"
+                                        class="min-h-[30px] px-3 py-1 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0 shadow-2xs">
+                                        <i class="fa-regular fa-copy"></i>
+                                        <span>คัดลอก</span>
+                                    </button>
+                                </div>
+
+                                <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                                    <span id="mainConvertedValue"
+                                        class="font-mono text-2xl sm:text-3xl font-extrabold num-tabular break-all text-[var(--text-secondary)]/60">
+                                        0.00
+                                    </span>
+                                    <span id="mainConvertedUnit"
+                                        class="text-xs sm:text-sm font-bold text-[var(--text-primary)]"></span>
+                                </div>
+
+                                <div id="resultSummaryCaption"
+                                    class="pt-2 border-t border-[var(--border-color)] text-xs studio-muted font-medium leading-snug">
+                                    เลือกหน่วยต้นทาง หน่วยปลายทาง และใส่ตัวเลขเพื่อดูผลลัพธ์
                                 </div>
                             </div>
                         </div>
 
                         <div
-                            class="pt-3 border-t border-[var(--border-color)] flex items-center justify-between text-[11px] studio-muted">
+                            class="pt-3 border-t border-[var(--border-color)] flex items-center justify-between text-xs studio-muted">
                             <span id="toSelectedHint" class="truncate font-medium">รอพิมพ์หรือเลือกหน่วยปลายทาง</span>
                             <button type="button" onclick="scrollToResultZone()"
                                 class="font-bold text-[#E11D48] hover:underline cursor-pointer shrink-0 ml-2">
-                                ดูผลลัพธ์ด้านล่าง ↓
+                                ดูสูตรด้านล่าง ↓
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Cross-Category Notice -->
-                <div id="crossCategoryWarning"
-                    class="hidden rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800/70 px-4 py-3 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 font-bold">
-                        <i class="fa-solid fa-circle-info text-amber-600 dark:text-amber-400 shrink-0"></i>
-                        <span id="crossCategoryWarningText">หน่วยต้นทางและปลายทางอยู่คนละหมวดหมู่</span>
-                    </div>
-                    <button type="button" onclick="matchTargetToSourceCategory()"
-                        class="px-3 py-1.5 rounded-xl bg-slate-950 dark:bg-[#21242B] text-white font-bold text-[11px] cursor-pointer">
-                        ปรับปลายทางให้อยู่หมวดเดียวกับต้นทาง
-                    </button>
-                </div>
-
                 <!-- ============================================================= -->
-                <!-- RESULT SECTION BELOW (DETAILED RESULT + FORMULA + COMPARISON) -->
+                <!-- FORMULA & SAME-CATEGORY COMPARISON SECTION BELOW                -->
                 <!-- ============================================================= -->
                 <div id="resultComparisonSection"
                     class="pt-6 border-t border-[var(--border-color)] space-y-5 scroll-mt-20">
-
-                    <!-- Result Header -->
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#E11D48]"></span>
-                            <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">
-                                ผลลัพธ์การแปลงค่า (Converted Output)
-                            </h2>
-                        </div>
-
-                        <span class="font-mono text-xs studio-muted">
-                            คลิกปุ่มคัดลอกเพื่อส่งออกค่าผลลัพธ์ทันที
-                        </span>
-                    </div>
-
-                    <!-- Main Result Box -->
-                    <div id="resultHighlightCard"
-                        class="result-smooth-in rounded-3xl studio-subtle border p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="space-y-1.5 min-w-0">
-                            <div id="resultSummaryCaption"
-                                class="text-xs sm:text-sm studio-muted font-medium leading-relaxed">
-                                เลือกหน่วยต้นทาง หน่วยปลายทาง และใส่ตัวเลขเพื่อดูผลลัพธ์
-                            </div>
-                            <div class="flex flex-wrap items-baseline gap-2.5">
-                                <span id="mainConvertedValue"
-                                    class="font-mono text-3xl sm:text-5xl font-extrabold text-[#E11D48] num-tabular break-all">
-                                    —
-                                </span>
-                                <span id="mainConvertedUnit" class="text-base sm:text-xl font-extrabold"></span>
-                            </div>
-                        </div>
-
-                        <button type="button" onclick="copyMainResult()"
-                            class="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0 self-start sm:self-center shadow-sm">
-                            <i class="fa-regular fa-copy"></i>
-                            <span>คัดลอกผลลัพธ์</span>
-                        </button>
-                    </div>
 
                     <!-- Formula Bar with Comma Formatting -->
                     <div
@@ -629,7 +629,7 @@
                 </button>
             </div>
 
-            <!-- Modal Mode Switcher (Same Category vs All Categories) + Search -->
+            <!-- Modal Mode Switcher (Same Category vs All 12 Categories) + Search -->
             <div
                 class="px-5 sm:px-7 py-3 studio-subtle border-b flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0">
                 <div class="flex flex-wrap items-center gap-2">
@@ -691,7 +691,7 @@
     </footer>
 
     <!-- ===================================================================== -->
-    <!-- UNIT CONVERSION ENGINE & DATABASE (11 CATEGORIES / 140+ UNITS)        -->
+    <!-- UNIT CONVERSION ENGINE & DATABASE (12 CATEGORIES / 140+ UNITS)        -->
     <!-- ===================================================================== -->
     <script>
         const CONVERTER_CATEGORIES = [
@@ -704,30 +704,30 @@
                 defaultFrom: 'cm',
                 defaultTo: 'm',
                 units: [
-                    {id: 'pm', name: 'พิโกเมตร', symbol: 'pm', factor: 1e-12, group: 'เมตริก', aliases: ['picometer']},
-                    {id: 'nm', name: 'นาโนเมตร', symbol: 'nm', factor: 1e-9, group: 'เมตริก', aliases: ['nanometer']},
-                    {id: 'um', name: 'ไมโครเมตร (ไมครอน)', symbol: 'µm', factor: 1e-6, group: 'เมตริก', aliases: ['micrometer', 'micron', 'ไมครอน']},
-                    {id: 'mm', name: 'มิลลิเมตร', symbol: 'mm', factor: 0.001, group: 'เมตริก', aliases: ['millimeter', 'มิล']},
-                    {id: 'cm', name: 'เซนติเมตร', symbol: 'cm', factor: 0.01, group: 'เมตริก', aliases: ['centimeter', 'ซม']},
-                    {id: 'dm', name: 'เดซิเมตร', symbol: 'dm', factor: 0.1, group: 'เมตริก', aliases: ['decimeter']},
-                    {id: 'm', name: 'เมตร', symbol: 'm', factor: 1, group: 'เมตริก', aliases: ['meter', 'metre']},
-                    {id: 'km', name: 'กิโลเมตร', symbol: 'km', factor: 1000, group: 'เมตริก', aliases: ['kilometer', 'กม']},
-                    {id: 'mil', name: 'มิล (1/1000 นิ้ว)', symbol: 'mil', factor: 0.0000254, group: 'วิศวกรรม / งานพิมพ์', aliases: ['thou']},
-                    {id: 'in', name: 'นิ้ว', symbol: 'in', factor: 0.0254, group: 'อิมพีเรียล / US', aliases: ['inch', 'inches', 'นิ้วสากล']},
-                    {id: 'ft', name: 'ฟุต', symbol: 'ft', factor: 0.3048, group: 'อิมพีเรียล / US', aliases: ['foot', 'feet']},
-                    {id: 'yd', name: 'หลา', symbol: 'yd', factor: 0.9144, group: 'อิมพีเรียล / US', aliases: ['yard', 'yards']},
-                    {id: 'fathom', name: 'ฟาทอม (6 ฟุต / วาเดินเรือ)', symbol: 'ftm', factor: 1.8288, group: 'เดินเรือ / การบิน', aliases: ['fathom']},
-                    {id: 'mi', name: 'ไมล์', symbol: 'mi', factor: 1609.344, group: 'อิมพีเรียล / US', aliases: ['mile', 'miles']},
-                    {id: 'nmi', name: 'ไมล์ทะเล (Nautical Mile)', symbol: 'nmi', factor: 1852, group: 'เดินเรือ / การบิน', aliases: ['nautical mile']},
-                    {id: 'krabiat', name: 'กระเบียด (ไทย)', symbol: 'กระเบียด', factor: 0.005208333333333333, group: 'มาตราวัดไทย', aliases: ['ไทย']},
-                    {id: 'nio_thai', name: 'นิ้วไทย (4 กระเบียด)', symbol: 'นิ้วไทย', factor: 0.020833333333333332, group: 'มาตราวัดไทย', aliases: ['นิ้วช่างไทย']},
-                    {id: 'khuep', name: 'คืบ (12 นิ้วไทย)', symbol: 'คืบ', factor: 0.25, group: 'มาตราวัดไทย', aliases: ['span']},
-                    {id: 'sok', name: 'ศอก (2 คืบ)', symbol: 'ศอก', factor: 0.5, group: 'มาตราวัดไทย', aliases: ['cubit']},
-                    {id: 'wa', name: 'วา (4 ศอก)', symbol: 'วา', factor: 2, group: 'มาตราวัดไทย', aliases: ['wah']},
-                    {id: 'sen', name: 'เส้น (20 วา)', symbol: 'เส้น', factor: 40, group: 'มาตราวัดไทย', aliases: ['sen']},
-                    {id: 'yot', name: 'โยชน์ (400 เส้น)', symbol: 'โยชน์', factor: 16000, group: 'มาตราวัดไทย', aliases: ['yojana']},
-                    {id: 'au', name: 'หน่วยดาราศาสตร์ (AU)', symbol: 'AU', factor: 149597870700, group: 'ดาราศาสตร์', aliases: ['astronomical unit']},
-                    {id: 'ly', name: 'ปีแสง (Light Year)', symbol: 'ly', factor: 9460730472580800, group: 'ดาราศาสตร์', aliases: ['light year']}
+                    { id: 'pm', name: 'พิโกเมตร', symbol: 'pm', factor: 1e-12, group: 'เมตริก', aliases: ['picometer'] },
+                    { id: 'nm', name: 'นาโนเมตร', symbol: 'nm', factor: 1e-9, group: 'เมตริก', aliases: ['nanometer'] },
+                    { id: 'um', name: 'ไมโครเมตร (ไมครอน)', symbol: 'µm', factor: 1e-6, group: 'เมตริก', aliases: ['micrometer', 'micron', 'ไมครอน'] },
+                    { id: 'mm', name: 'มิลลิเมตร', symbol: 'mm', factor: 0.001, group: 'เมตริก', aliases: ['millimeter', 'มิล'] },
+                    { id: 'cm', name: 'เซนติเมตร', symbol: 'cm', factor: 0.01, group: 'เมตริก', aliases: ['centimeter', 'ซม'] },
+                    { id: 'dm', name: 'เดซิเมตร', symbol: 'dm', factor: 0.1, group: 'เมตริก', aliases: ['decimeter'] },
+                    { id: 'm', name: 'เมตร', symbol: 'm', factor: 1, group: 'เมตริก', aliases: ['meter', 'metre'] },
+                    { id: 'km', name: 'กิโลเมตร', symbol: 'km', factor: 1000, group: 'เมตริก', aliases: ['kilometer', 'กม'] },
+                    { id: 'mil', name: 'มิล (1/1000 นิ้ว)', symbol: 'mil', factor: 0.0000254, group: 'วิศวกรรม / งานพิมพ์', aliases: ['thou'] },
+                    { id: 'in', name: 'นิ้ว', symbol: 'in', factor: 0.0254, group: 'อิมพีเรียล / US', aliases: ['inch', 'inches', 'นิ้วสากล'] },
+                    { id: 'ft', name: 'ฟุต', symbol: 'ft', factor: 0.3048, group: 'อิมพีเรียล / US', aliases: ['foot', 'feet'] },
+                    { id: 'yd', name: 'หลา', symbol: 'yd', factor: 0.9144, group: 'อิมพีเรียล / US', aliases: ['yard', 'yards'] },
+                    { id: 'fathom', name: 'ฟาทอม (6 ฟุต / วาเดินเรือ)', symbol: 'ftm', factor: 1.8288, group: 'เดินเรือ / การบิน', aliases: ['fathom'] },
+                    { id: 'mi', name: 'ไมล์', symbol: 'mi', factor: 1609.344, group: 'อิมพีเรียล / US', aliases: ['mile', 'miles'] },
+                    { id: 'nmi', name: 'ไมล์ทะเล (Nautical Mile)', symbol: 'nmi', factor: 1852, group: 'เดินเรือ / การบิน', aliases: ['nautical mile'] },
+                    { id: 'krabiat', name: 'กระเบียด (ไทย)', symbol: 'กระเบียด', factor: 0.005208333333333333, group: 'มาตราวัดไทย', aliases: ['ไทย'] },
+                    { id: 'nio_thai', name: 'นิ้วไทย (4 กระเบียด)', symbol: 'นิ้วไทย', factor: 0.020833333333333332, group: 'มาตราวัดไทย', aliases: ['นิ้วช่างไทย'] },
+                    { id: 'khuep', name: 'คืบ (12 นิ้วไทย)', symbol: 'คืบ', factor: 0.25, group: 'มาตราวัดไทย', aliases: ['span'] },
+                    { id: 'sok', name: 'ศอก (2 คืบ)', symbol: 'ศอก', factor: 0.5, group: 'มาตราวัดไทย', aliases: ['cubit'] },
+                    { id: 'wa', name: 'วา (4 ศอก)', symbol: 'วา', factor: 2, group: 'มาตราวัดไทย', aliases: ['wah'] },
+                    { id: 'sen', name: 'เส้น (20 วา)', symbol: 'เส้น', factor: 40, group: 'มาตราวัดไทย', aliases: ['sen'] },
+                    { id: 'yot', name: 'โยชน์ (400 เส้น)', symbol: 'โยชน์', factor: 16000, group: 'มาตราวัดไทย', aliases: ['yojana'] },
+                    { id: 'au', name: 'หน่วยดาราศาสตร์ (AU)', symbol: 'AU', factor: 149597870700, group: 'ดาราศาสตร์', aliases: ['astronomical unit'] },
+                    { id: 'ly', name: 'ปีแสง (Light Year)', symbol: 'ly', factor: 9460730472580800, group: 'ดาราศาสตร์', aliases: ['light year'] }
                 ]
             },
             {
@@ -739,26 +739,26 @@
                 defaultFrom: 'kg',
                 defaultTo: 'g',
                 units: [
-                    {id: 'ug', name: 'ไมโครกรัม', symbol: 'µg', factor: 1e-6, group: 'เมตริก', aliases: ['microgram', 'mcg']},
-                    {id: 'mg', name: 'มิลลิกรัม', symbol: 'mg', factor: 0.001, group: 'เมตริก', aliases: ['milligram']},
-                    {id: 'g', name: 'กรัม', symbol: 'g', factor: 1, group: 'เมตริก', aliases: ['gram', 'grams']},
-                    {id: 'khit', name: 'ขีด (100 กรัม)', symbol: 'ขีด', factor: 100, group: 'ไทย / ตลาดสด', aliases: ['100g']},
-                    {id: 'kg', name: 'กิโลกรัม', symbol: 'kg', factor: 1000, group: 'เมตริก', aliases: ['kilogram', 'กิโล', 'โล']},
-                    {id: 'ton', name: 'ตันเมตริก (Metric Ton)', symbol: 't', factor: 1000000, group: 'เมตริก', aliases: ['tonne', 'ตัน']},
-                    {id: 'sh_ton', name: 'ชอร์ตตัน (US Short Ton)', symbol: 'short ton', factor: 907184.74, group: 'อิมพีเรียล / US', aliases: ['us ton']},
-                    {id: 'lt_ton', name: 'ลองตัน (UK Long Ton)', symbol: 'long ton', factor: 1016046.9088, group: 'อิมพีเรียล / US', aliases: ['imperial ton']},
-                    {id: 'gr', name: 'เกรน (Grain)', symbol: 'gr', factor: 0.06479891, group: 'อิมพีเรียล / US', aliases: ['grain']},
-                    {id: 'oz', name: 'ออนซ์ (Avoirdupois oz)', symbol: 'oz', factor: 28.349523125, group: 'อิมพีเรียล / US', aliases: ['ounce', 'ounces']},
-                    {id: 'ozt', name: 'ทรอยออนซ์ (ทองคำสากล)', symbol: 'oz t', factor: 31.1034768, group: 'อัญมณี / ทองคำ', aliases: ['troy ounce']},
-                    {id: 'lb', name: 'ปอนด์ (Pound)', symbol: 'lb', factor: 453.59237, group: 'อิมพีเรียล / US', aliases: ['pound', 'lbs']},
-                    {id: 'st', name: 'สโตน (Stone UK)', symbol: 'st', factor: 6350.29318, group: 'อิมพีเรียล / US', aliases: ['stone']},
-                    {id: 'ct', name: 'กะรัต (Carat เพชร/พลอย)', symbol: 'ct', factor: 0.2, group: 'อัญมณี / ทองคำ', aliases: ['carat', 'เพชร']},
-                    {id: 'baht_gold', name: 'บาททองรูปพรรณ (~15.244 g)', symbol: 'บาททอง (รูปพรรณ)', factor: 15.244, group: 'มาตราชั่งตวงไทย', aliases: ['ทองรูปพรรณ', 'บาททอง', 'สร้อยทอง']},
-                    {id: 'baht_bar', name: 'บาททองคำแท่ง (15.16 g)', symbol: 'บาททอง (แท่ง)', factor: 15.16, group: 'มาตราชั่งตวงไทย', aliases: ['ทองคำแท่ง', 'ทองแท่ง', 'สมาคมค้าทองคำ']},
-                    {id: 'salueng', name: 'สลึง (1/4 บาททองรูปพรรณ)', symbol: 'สลึง', factor: 3.811, group: 'มาตราชั่งตวงไทย', aliases: ['salueng']},
-                    {id: 'fueang', name: 'เฟื้อง (1/8 บาททองรูปพรรณ)', symbol: 'เฟื้อง', factor: 1.9055, group: 'มาตราชั่งตวงไทย', aliases: ['fueang']},
-                    {id: 'chang', name: 'ชั่งไทย (80 บาท)', symbol: 'ชั่ง', factor: 1200, group: 'มาตราชั่งตวงไทย', aliases: ['chang']},
-                    {id: 'hap', name: 'หาบไทย (50 ชั่ง)', symbol: 'หาบ', factor: 60000, group: 'มาตราชั่งตวงไทย', aliases: ['hap']}
+                    { id: 'ug', name: 'ไมโครกรัม', symbol: 'µg', factor: 1e-6, group: 'เมตริก', aliases: ['microgram', 'mcg'] },
+                    { id: 'mg', name: 'มิลลิกรัม', symbol: 'mg', factor: 0.001, group: 'เมตริก', aliases: ['milligram'] },
+                    { id: 'g', name: 'กรัม', symbol: 'g', factor: 1, group: 'เมตริก', aliases: ['gram', 'grams'] },
+                    { id: 'khit', name: 'ขีด (100 กรัม)', symbol: 'ขีด', factor: 100, group: 'ไทย / ตลาดสด', aliases: ['100g'] },
+                    { id: 'kg', name: 'กิโลกรัม', symbol: 'kg', factor: 1000, group: 'เมตริก', aliases: ['kilogram', 'กิโล', 'โล'] },
+                    { id: 'ton', name: 'ตันเมตริก (Metric Ton)', symbol: 't', factor: 1000000, group: 'เมตริก', aliases: ['tonne', 'ตัน'] },
+                    { id: 'sh_ton', name: 'ชอร์ตตัน (US Short Ton)', symbol: 'short ton', factor: 907184.74, group: 'อิมพีเรียล / US', aliases: ['us ton'] },
+                    { id: 'lt_ton', name: 'ลองตัน (UK Long Ton)', symbol: 'long ton', factor: 1016046.9088, group: 'อิมพีเรียล / US', aliases: ['imperial ton'] },
+                    { id: 'gr', name: 'เกรน (Grain)', symbol: 'gr', factor: 0.06479891, group: 'อิมพีเรียล / US', aliases: ['grain'] },
+                    { id: 'oz', name: 'ออนซ์ (Avoirdupois oz)', symbol: 'oz', factor: 28.349523125, group: 'อิมพีเรียล / US', aliases: ['ounce', 'ounces'] },
+                    { id: 'ozt', name: 'ทรอยออนซ์ (ทองคำสากล)', symbol: 'oz t', factor: 31.1034768, group: 'อัญมณี / ทองคำ', aliases: ['troy ounce'] },
+                    { id: 'lb', name: 'ปอนด์ (Pound)', symbol: 'lb', factor: 453.59237, group: 'อิมพีเรียล / US', aliases: ['pound', 'lbs'] },
+                    { id: 'st', name: 'สโตน (Stone UK)', symbol: 'st', factor: 6350.29318, group: 'อิมพีเรียล / US', aliases: ['stone'] },
+                    { id: 'ct', name: 'กะรัต (Carat เพชร/พลอย)', symbol: 'ct', factor: 0.2, group: 'อัญมณี / ทองคำ', aliases: ['carat', 'เพชร'] },
+                    { id: 'baht_gold', name: 'บาททองรูปพรรณ (~15.244 g)', symbol: 'บาททอง (รูปพรรณ)', factor: 15.244, group: 'มาตราชั่งตวงไทย', aliases: ['ทองรูปพรรณ', 'บาททอง', 'สร้อยทอง'] },
+                    { id: 'baht_bar', name: 'บาททองคำแท่ง (15.16 g)', symbol: 'บาททอง (แท่ง)', factor: 15.16, group: 'มาตราชั่งตวงไทย', aliases: ['ทองคำแท่ง', 'ทองแท่ง', 'สมาคมค้าทองคำ'] },
+                    { id: 'salueng', name: 'สลึง (1/4 บาททองรูปพรรณ)', symbol: 'สลึง', factor: 3.811, group: 'มาตราชั่งตวงไทย', aliases: ['salueng'] },
+                    { id: 'fueang', name: 'เฟื้อง (1/8 บาททองรูปพรรณ)', symbol: 'เฟื้อง', factor: 1.9055, group: 'มาตราชั่งตวงไทย', aliases: ['fueang'] },
+                    { id: 'chang', name: 'ชั่งไทย (80 บาท)', symbol: 'ชั่ง', factor: 1200, group: 'มาตราชั่งตวงไทย', aliases: ['chang'] },
+                    { id: 'hap', name: 'หาบไทย (50 ชั่ง)', symbol: 'หาบ', factor: 60000, group: 'มาตราชั่งตวงไทย', aliases: ['hap'] }
                 ]
             },
             {
@@ -770,22 +770,22 @@
                 defaultFrom: 'rai',
                 defaultTo: 'sqm',
                 units: [
-                    {id: 'sqmm', name: 'ตารางมิลลิเมตร', symbol: 'mm²', factor: 1e-6, group: 'เมตริก', aliases: ['square millimeter']},
-                    {id: 'sqcm', name: 'ตารางเซนติเมตร', symbol: 'cm²', factor: 1e-4, group: 'เมตริก', aliases: ['square centimeter', 'ตร.ซม.']},
-                    {id: 'sqm', name: 'ตารางเมตร', symbol: 'm²', factor: 1, group: 'เมตริก', aliases: ['square meter', 'ตร.ม.', 'ตรม']},
-                    {id: 'are', name: 'อาร์ (Are = 100 ตร.ม.)', symbol: 'a', factor: 100, group: 'เมตริก', aliases: ['are']},
-                    {id: 'ha', name: 'เฮกตาร์ (Hectare)', symbol: 'ha', factor: 10000, group: 'เมตริก', aliases: ['hectare']},
-                    {id: 'sqkm', name: 'ตารางกิโลเมตร', symbol: 'km²', factor: 1e6, group: 'เมตริก', aliases: ['square kilometer', 'ตร.กม.']},
-                    {id: 'sqwa', name: 'ตารางวา', symbol: 'ตร.วา', factor: 4, group: 'มาตราวัดที่ดินไทย', aliases: ['square wah', 'วา', 'ตรวา']},
-                    {id: 'ngan', name: 'งาน (100 ตารางวา)', symbol: 'งาน', factor: 400, group: 'มาตราวัดที่ดินไทย', aliases: ['ngan']},
-                    {id: 'rai', name: 'ไร่ (4 งาน / 400 ตร.วา)', symbol: 'ไร่', factor: 1600, group: 'มาตราวัดที่ดินไทย', aliases: ['rai', 'ที่ดิน']},
-                    {id: 'sqsen', name: 'ตารางเส้น (1,600 ตร.ม.)', symbol: 'ตร.เส้น', factor: 1600, group: 'มาตราวัดที่ดินไทย', aliases: ['square sen']},
-                    {id: 'tsubo', name: 'สึโบะ (ญี่ปุ่น ~3.3058 ตร.ม.)', symbol: 'tsubo', factor: 3.305785124, group: 'ต่างประเทศ', aliases: ['japan area']},
-                    {id: 'sqin', name: 'ตารางนิ้ว', symbol: 'in²', factor: 0.00064516, group: 'อิมพีเรียล / US', aliases: ['square inch', 'ตร.นิ้ว']},
-                    {id: 'sqft', name: 'ตารางฟุต', symbol: 'ft²', factor: 0.09290304, group: 'อิมพีเรียล / US', aliases: ['square foot', 'ตร.ฟุต']},
-                    {id: 'sqyd', name: 'ตารางหลา', symbol: 'yd²', factor: 0.83612736, group: 'อิมพีเรียล / US', aliases: ['square yard', 'ตร.หลา']},
-                    {id: 'acre', name: 'เอเคอร์ (Acre)', symbol: 'ac', factor: 4046.8564224, group: 'อิมพีเรียล / US', aliases: ['acre', 'acres']},
-                    {id: 'sqmi', name: 'ตารางไมล์', symbol: 'mi²', factor: 2589988.110336, group: 'อิมพีเรียล / US', aliases: ['square mile', 'ตร.ไมล์']}
+                    { id: 'sqmm', name: 'ตารางมิลลิเมตร', symbol: 'mm²', factor: 1e-6, group: 'เมตริก', aliases: ['square millimeter'] },
+                    { id: 'sqcm', name: 'ตารางเซนติเมตร', symbol: 'cm²', factor: 1e-4, group: 'เมตริก', aliases: ['square centimeter', 'ตร.ซม.'] },
+                    { id: 'sqm', name: 'ตารางเมตร', symbol: 'm²', factor: 1, group: 'เมตริก', aliases: ['square meter', 'ตร.ม.', 'ตรม'] },
+                    { id: 'are', name: 'อาร์ (Are = 100 ตร.ม.)', symbol: 'a', factor: 100, group: 'เมตริก', aliases: ['are'] },
+                    { id: 'ha', name: 'เฮกตาร์ (Hectare)', symbol: 'ha', factor: 10000, group: 'เมตริก', aliases: ['hectare'] },
+                    { id: 'sqkm', name: 'ตารางกิโลเมตร', symbol: 'km²', factor: 1e6, group: 'เมตริก', aliases: ['square kilometer', 'ตร.กม.'] },
+                    { id: 'sqwa', name: 'ตารางวา', symbol: 'ตร.วา', factor: 4, group: 'มาตราวัดที่ดินไทย', aliases: ['square wah', 'วา', 'ตรวา'] },
+                    { id: 'ngan', name: 'งาน (100 ตารางวา)', symbol: 'งาน', factor: 400, group: 'มาตราวัดที่ดินไทย', aliases: ['ngan'] },
+                    { id: 'rai', name: 'ไร่ (4 งาน / 400 ตร.วา)', symbol: 'ไร่', factor: 1600, group: 'มาตราวัดที่ดินไทย', aliases: ['rai', 'ที่ดิน'] },
+                    { id: 'sqsen', name: 'ตารางเส้น (1,600 ตร.ม.)', symbol: 'ตร.เส้น', factor: 1600, group: 'มาตราวัดที่ดินไทย', aliases: ['square sen'] },
+                    { id: 'tsubo', name: 'สึโบะ (ญี่ปุ่น ~3.3058 ตร.ม.)', symbol: 'tsubo', factor: 3.305785124, group: 'ต่างประเทศ', aliases: ['japan area'] },
+                    { id: 'sqin', name: 'ตารางนิ้ว', symbol: 'in²', factor: 0.00064516, group: 'อิมพีเรียล / US', aliases: ['square inch', 'ตร.นิ้ว'] },
+                    { id: 'sqft', name: 'ตารางฟุต', symbol: 'ft²', factor: 0.09290304, group: 'อิมพีเรียล / US', aliases: ['square foot', 'ตร.ฟุต'] },
+                    { id: 'sqyd', name: 'ตารางหลา', symbol: 'yd²', factor: 0.83612736, group: 'อิมพีเรียล / US', aliases: ['square yard', 'ตร.หลา'] },
+                    { id: 'acre', name: 'เอเคอร์ (Acre)', symbol: 'ac', factor: 4046.8564224, group: 'อิมพีเรียล / US', aliases: ['acre', 'acres'] },
+                    { id: 'sqmi', name: 'ตารางไมล์', symbol: 'mi²', factor: 2589988.110336, group: 'อิมพีเรียล / US', aliases: ['square mile', 'ตร.ไมล์'] }
                 ]
             },
             {
@@ -797,25 +797,25 @@
                 defaultFrom: 'l',
                 defaultTo: 'ml',
                 units: [
-                    {id: 'ul', name: 'ไมโครลิตร', symbol: 'µL', factor: 1e-6, group: 'เมตริก', aliases: ['microliter']},
-                    {id: 'ml', name: 'มิลลิลิตร / ซีซี (cc)', symbol: 'ml', factor: 0.001, group: 'เมตริก', aliases: ['milliliter', 'cc', 'ซีซี']},
-                    {id: 'cl', name: 'เซนติลิตร', symbol: 'cL', factor: 0.01, group: 'เมตริก', aliases: ['centiliter']},
-                    {id: 'dl', name: 'เดซิลิตร', symbol: 'dL', factor: 0.1, group: 'เมตริก', aliases: ['deciliter']},
-                    {id: 'l', name: 'ลิตร', symbol: 'L', factor: 1, group: 'เมตริก', aliases: ['liter', 'litre']},
-                    {id: 'm3', name: 'ลูกบาศก์เมตร (คิว)', symbol: 'm³', factor: 1000, group: 'เมตริก / ก่อสร้าง', aliases: ['cubic meter', 'คิว', 'ลบ.ม.']},
-                    {id: 'tsp', name: 'ช้อนชา (Teaspoon)', symbol: 'tsp', factor: 0.00492892159375, group: 'ตวงอาหาร / เบเกอรี่', aliases: ['teaspoon', 'ช้อนชา']},
-                    {id: 'tbsp', name: 'ช้อนโต๊ะ (Tablespoon)', symbol: 'tbsp', factor: 0.01478676478125, group: 'ตวงอาหาร / เบเกอรี่', aliases: ['tablespoon', 'ช้อนโต๊ะ']},
-                    {id: 'floz_us', name: 'ออนซ์ของเหลว (US fl oz)', symbol: 'fl oz', factor: 0.0295735295625, group: 'ตวงอาหาร / เบเกอรี่', aliases: ['fluid ounce', 'fl oz']},
-                    {id: 'floz_uk', name: 'ออนซ์ของเหลวอังกฤษ (UK fl oz)', symbol: 'UK fl oz', factor: 0.0284130625, group: 'อิมพีเรียล / UK', aliases: ['uk fluid ounce']},
-                    {id: 'cup', name: 'ถ้วยตวง (US Cup)', symbol: 'cup', factor: 0.2365882365, group: 'ตวงอาหาร / เบเกอรี่', aliases: ['cup', 'ถ้วย']},
-                    {id: 'pt_us', name: 'ไพนต์ (US Pint)', symbol: 'pt', factor: 0.473176473, group: 'อิมพีเรียล / US', aliases: ['pint']},
-                    {id: 'pt_uk', name: 'ไพนต์อังกฤษ (UK Pint)', symbol: 'UK pt', factor: 0.56826125, group: 'อิมพีเรียล / UK', aliases: ['uk pint']},
-                    {id: 'qt_us', name: 'ควอร์ต (US Quart)', symbol: 'qt', factor: 0.946352946, group: 'อิมพีเรียล / US', aliases: ['quart']},
-                    {id: 'gal_us', name: 'แกลลอน (US Gallon)', symbol: 'gal US', factor: 3.785411784, group: 'อิมพีเรียล / US', aliases: ['gallon', 'แกลลอน']},
-                    {id: 'gal_uk', name: 'แกลลอนอังกฤษ (UK Imperial)', symbol: 'gal UK', factor: 4.54609, group: 'อิมพีเรียล / UK', aliases: ['uk gallon']},
-                    {id: 'bbl', name: 'บาร์เรลน้ำมัน (Oil Barrel)', symbol: 'bbl', factor: 158.987294928, group: 'อุตสาหกรรม', aliases: ['barrel', 'บาร์เรล']},
-                    {id: 'thang', name: 'ถัง (ตวงข้าวไทย 20 ลิตร)', symbol: 'ถัง', factor: 20, group: 'มาตราตวงไทย', aliases: ['thang']},
-                    {id: 'kwian', name: 'เกวียน (100 ถัง / 2,000 ลิตร)', symbol: 'เกวียน', factor: 2000, group: 'มาตราตวงไทย', aliases: ['kwian']}
+                    { id: 'ul', name: 'ไมโครลิตร', symbol: 'µL', factor: 1e-6, group: 'เมตริก', aliases: ['microliter'] },
+                    { id: 'ml', name: 'มิลลิลิตร / ซีซี (cc)', symbol: 'ml', factor: 0.001, group: 'เมตริก', aliases: ['milliliter', 'cc', 'ซีซี'] },
+                    { id: 'cl', name: 'เซนติลิตร', symbol: 'cL', factor: 0.01, group: 'เมตริก', aliases: ['centiliter'] },
+                    { id: 'dl', name: 'เดซิลิตร', symbol: 'dL', factor: 0.1, group: 'เมตริก', aliases: ['deciliter'] },
+                    { id: 'l', name: 'ลิตร', symbol: 'L', factor: 1, group: 'เมตริก', aliases: ['liter', 'litre'] },
+                    { id: 'm3', name: 'ลูกบาศก์เมตร (คิว)', symbol: 'm³', factor: 1000, group: 'เมตริก / ก่อสร้าง', aliases: ['cubic meter', 'คิว', 'ลบ.ม.'] },
+                    { id: 'tsp', name: 'ช้อนชา (Teaspoon)', symbol: 'tsp', factor: 0.00492892159375, group: 'ตวงอาหาร / เบเกอรี่', aliases: ['teaspoon', 'ช้อนชา'] },
+                    { id: 'tbsp', name: 'ช้อนโต๊ะ (Tablespoon)', symbol: 'tbsp', factor: 0.01478676478125, group: 'ตวงอาหาร / เบเกอรี่', aliases: ['tablespoon', 'ช้อนโต๊ะ'] },
+                    { id: 'floz_us', name: 'ออนซ์ของเหลว (US fl oz)', symbol: 'fl oz', factor: 0.0295735295625, group: 'ตวงอาหาร / เบเกอรี่', aliases: ['fluid ounce', 'fl oz'] },
+                    { id: 'floz_uk', name: 'ออนซ์ของเหลวอังกฤษ (UK fl oz)', symbol: 'UK fl oz', factor: 0.0284130625, group: 'อิมพีเรียล / UK', aliases: ['uk fluid ounce'] },
+                    { id: 'cup', name: 'ถ้วยตวง (US Cup)', symbol: 'cup', factor: 0.2365882365, group: 'ตวงอาหาร / เบเกอรี่', aliases: ['cup', 'ถ้วย'] },
+                    { id: 'pt_us', name: 'ไพนต์ (US Pint)', symbol: 'pt', factor: 0.473176473, group: 'อิมพีเรียล / US', aliases: ['pint'] },
+                    { id: 'pt_uk', name: 'ไพนต์อังกฤษ (UK Pint)', symbol: 'UK pt', factor: 0.56826125, group: 'อิมพีเรียล / UK', aliases: ['uk pint'] },
+                    { id: 'qt_us', name: 'ควอร์ต (US Quart)', symbol: 'qt', factor: 0.946352946, group: 'อิมพีเรียล / US', aliases: ['quart'] },
+                    { id: 'gal_us', name: 'แกลลอน (US Gallon)', symbol: 'gal US', factor: 3.785411784, group: 'อิมพีเรียล / US', aliases: ['gallon', 'แกลลอน'] },
+                    { id: 'gal_uk', name: 'แกลลอนอังกฤษ (UK Imperial)', symbol: 'gal UK', factor: 4.54609, group: 'อิมพีเรียล / UK', aliases: ['uk gallon'] },
+                    { id: 'bbl', name: 'บาร์เรลน้ำมัน (Oil Barrel)', symbol: 'bbl', factor: 158.987294928, group: 'อุตสาหกรรม', aliases: ['barrel', 'บาร์เรล'] },
+                    { id: 'thang', name: 'ถัง (ตวงข้าวไทย 20 ลิตร)', symbol: 'ถัง', factor: 20, group: 'มาตราตวงไทย', aliases: ['thang'] },
+                    { id: 'kwian', name: 'เกวียน (100 ถัง / 2,000 ลิตร)', symbol: 'เกวียน', factor: 2000, group: 'มาตราตวงไทย', aliases: ['kwian'] }
                 ]
             },
             {
@@ -828,11 +828,11 @@
                 defaultTo: 'f',
                 isCustomFormula: true,
                 units: [
-                    {id: 'c', name: 'องศาเซลเซียส', symbol: '°C', group: 'สากล', aliases: ['celsius', 'centigrade', 'องศา']},
-                    {id: 'f', name: 'องศาฟาเรนไฮต์', symbol: '°F', group: 'US / อิมพีเรียล', aliases: ['fahrenheit']},
-                    {id: 'k', name: 'เคลวิน (Kelvin)', symbol: 'K', group: 'วิทยาศาสตร์ SI', aliases: ['kelvin']},
-                    {id: 'r', name: 'แรงคิน (Rankine)', symbol: '°R', group: 'วิศวกรรม', aliases: ['rankine']},
-                    {id: 're', name: 'โรเมอร์ (Réaumur)', symbol: '°Ré', group: 'ประวัติศาสตร์ / อาหาร', aliases: ['reaumur']}
+                    { id: 'c', name: 'องศาเซลเซียส', symbol: '°C', group: 'สากล', aliases: ['celsius', 'centigrade', 'องศา'] },
+                    { id: 'f', name: 'องศาฟาเรนไฮต์', symbol: '°F', group: 'US / อิมพีเรียล', aliases: ['fahrenheit'] },
+                    { id: 'k', name: 'เคลวิน (Kelvin)', symbol: 'K', group: 'วิทยาศาสตร์ SI', aliases: ['kelvin'] },
+                    { id: 'r', name: 'แรงคิน (Rankine)', symbol: '°R', group: 'วิศวกรรม', aliases: ['rankine'] },
+                    { id: 're', name: 'โรเมอร์ (Réaumur)', symbol: '°Ré', group: 'ประวัติศาสตร์ / อาหาร', aliases: ['reaumur'] }
                 ]
             },
             {
@@ -844,15 +844,15 @@
                 defaultFrom: 'kmh',
                 defaultTo: 'mph',
                 units: [
-                    {id: 'mms', name: 'มิลลิเมตรต่อวินาที', symbol: 'mm/s', factor: 0.001, group: 'เมตริก', aliases: ['millimeter per second']},
-                    {id: 'cms', name: 'เซนติเมตรต่อวินาที', symbol: 'cm/s', factor: 0.01, group: 'เมตริก', aliases: ['centimeter per second']},
-                    {id: 'ms', name: 'เมตรต่อวินาที', symbol: 'm/s', factor: 1, group: 'SI / วิทยาศาสตร์', aliases: ['meter per second']},
-                    {id: 'kmh', name: 'กิโลเมตรต่อชั่วโมง', symbol: 'km/h', factor: 1000 / 3600, group: 'การเดินทาง', aliases: ['kph', 'กม./ชม.']},
-                    {id: 'mph', name: 'ไมล์ต่อชั่วโมง', symbol: 'mph', factor: 1609.344 / 3600, group: 'US / UK', aliases: ['miles per hour']},
-                    {id: 'fps', name: 'ฟุตต่อวินาที', symbol: 'ft/s', factor: 0.3048, group: 'วิศวกรรม', aliases: ['feet per second']},
-                    {id: 'knot', name: 'นอต (Knot เดินเรือ/การบิน)', symbol: 'kn', factor: 1852 / 3600, group: 'เดินเรือ / การบิน', aliases: ['knots', 'นอต']},
-                    {id: 'mach', name: 'มัค (Mach ความเร็วเสียง ~20°C)', symbol: 'Mach', factor: 343, group: 'การบิน / อวกาศ', aliases: ['mach', 'ความเร็วเสียง']},
-                    {id: 'c_light', name: 'สัดส่วนความเร็วแสง (c)', symbol: 'c', factor: 299792458, group: 'ฟิสิกส์ / อวกาศ', aliases: ['speed of light']}
+                    { id: 'mms', name: 'มิลลิเมตรต่อวินาที', symbol: 'mm/s', factor: 0.001, group: 'เมตริก', aliases: ['millimeter per second'] },
+                    { id: 'cms', name: 'เซนติเมตรต่อวินาที', symbol: 'cm/s', factor: 0.01, group: 'เมตริก', aliases: ['centimeter per second'] },
+                    { id: 'ms', name: 'เมตรต่อวินาที', symbol: 'm/s', factor: 1, group: 'SI / วิทยาศาสตร์', aliases: ['meter per second'] },
+                    { id: 'kmh', name: 'กิโลเมตรต่อชั่วโมง', symbol: 'km/h', factor: 1000 / 3600, group: 'การเดินทาง', aliases: ['kph', 'กม./ชม.'] },
+                    { id: 'mph', name: 'ไมล์ต่อชั่วโมง', symbol: 'mph', factor: 1609.344 / 3600, group: 'US / UK', aliases: ['miles per hour'] },
+                    { id: 'fps', name: 'ฟุตต่อวินาที', symbol: 'ft/s', factor: 0.3048, group: 'วิศวกรรม', aliases: ['feet per second'] },
+                    { id: 'knot', name: 'นอต (Knot เดินเรือ/การบิน)', symbol: 'kn', factor: 1852 / 3600, group: 'เดินเรือ / การบิน', aliases: ['knots', 'นอต'] },
+                    { id: 'mach', name: 'มัค (Mach ความเร็วเสียง ~20°C)', symbol: 'Mach', factor: 343, group: 'การบิน / อวกาศ', aliases: ['mach', 'ความเร็วเสียง'] },
+                    { id: 'c_light', name: 'สัดส่วนความเร็วแสง (c)', symbol: 'c', factor: 299792458, group: 'ฟิสิกส์ / อวกาศ', aliases: ['speed of light'] }
                 ]
             },
             {
@@ -864,22 +864,22 @@
                 defaultFrom: 'gb',
                 defaultTo: 'mb',
                 units: [
-                    {id: 'bit', name: 'บิต (Bit)', symbol: 'bit', factor: 0.125, group: 'พื้นฐาน', aliases: ['bits']},
-                    {id: 'byte', name: 'ไบต์ (Byte)', symbol: 'B', factor: 1, group: 'พื้นฐาน', aliases: ['bytes']},
-                    {id: 'kb', name: 'กิโลไบต์ (Decimal KB)', symbol: 'KB', factor: 1e3, group: 'ฐาน 10 (SI)', aliases: ['kilobyte']},
-                    {id: 'mb', name: 'เมกะไบต์ (Decimal MB)', symbol: 'MB', factor: 1e6, group: 'ฐาน 10 (SI)', aliases: ['megabyte']},
-                    {id: 'gb', name: 'กิกะไบต์ (Decimal GB)', symbol: 'GB', factor: 1e9, group: 'ฐาน 10 (SI)', aliases: ['gigabyte']},
-                    {id: 'tb', name: 'เทระไบต์ (Decimal TB)', symbol: 'TB', factor: 1e12, group: 'ฐาน 10 (SI)', aliases: ['terabyte']},
-                    {id: 'pb', name: 'เพตะไบต์ (Decimal PB)', symbol: 'PB', factor: 1e15, group: 'ฐาน 10 (SI)', aliases: ['petabyte']},
-                    {id: 'eb', name: 'เอกซะไบต์ (Decimal EB)', symbol: 'EB', factor: 1e18, group: 'ฐาน 10 (SI)', aliases: ['exabyte']},
-                    {id: 'kib', name: 'กิบิไบต์ (Binary 1,024 B)', symbol: 'KiB', factor: 1024, group: 'ฐาน 2 (Binary)', aliases: ['kibibyte']},
-                    {id: 'mib', name: 'เมบิไบต์ (Binary 1,024 KiB)', symbol: 'MiB', factor: 1048576, group: 'ฐาน 2 (Binary)', aliases: ['mebibyte']},
-                    {id: 'gib', name: 'จิบิไบต์ (Binary 1,024 MiB)', symbol: 'GiB', factor: 1073741824, group: 'ฐาน 2 (Binary)', aliases: ['gibibyte']},
-                    {id: 'tib', name: 'เทบิไบต์ (Binary 1,024 GiB)', symbol: 'TiB', factor: 1099511627776, group: 'ฐาน 2 (Binary)', aliases: ['tebibyte']},
-                    {id: 'pib', name: 'เพบิไบต์ (Binary 1,024 TiB)', symbol: 'PiB', factor: 1125899906842624, group: 'ฐาน 2 (Binary)', aliases: ['pebibyte']},
-                    {id: 'kbps', name: 'กิโลบิต (Kilobit)', symbol: 'kbit', factor: 125, group: 'ความเร็วเน็ต / อัตราบิต', aliases: ['kilobit']},
-                    {id: 'mbps', name: 'เมกะบิต (Megabit)', symbol: 'Mbit', factor: 125000, group: 'ความเร็วเน็ต / อัตราบิต', aliases: ['megabit', 'mbps']},
-                    {id: 'gbps', name: 'กิกะบิต (Gigabit)', symbol: 'Gbit', factor: 125000000, group: 'ความเร็วเน็ต / อัตราบิต', aliases: ['gigabit', 'gbps']}
+                    { id: 'bit', name: 'บิต (Bit)', symbol: 'bit', factor: 0.125, group: 'พื้นฐาน', aliases: ['bits'] },
+                    { id: 'byte', name: 'ไบต์ (Byte)', symbol: 'B', factor: 1, group: 'พื้นฐาน', aliases: ['bytes'] },
+                    { id: 'kb', name: 'กิโลไบต์ (Decimal KB)', symbol: 'KB', factor: 1e3, group: 'ฐาน 10 (SI)', aliases: ['kilobyte'] },
+                    { id: 'mb', name: 'เมกะไบต์ (Decimal MB)', symbol: 'MB', factor: 1e6, group: 'ฐาน 10 (SI)', aliases: ['megabyte'] },
+                    { id: 'gb', name: 'กิกะไบต์ (Decimal GB)', symbol: 'GB', factor: 1e9, group: 'ฐาน 10 (SI)', aliases: ['gigabyte'] },
+                    { id: 'tb', name: 'เทระไบต์ (Decimal TB)', symbol: 'TB', factor: 1e12, group: 'ฐาน 10 (SI)', aliases: ['terabyte'] },
+                    { id: 'pb', name: 'เพตะไบต์ (Decimal PB)', symbol: 'PB', factor: 1e15, group: 'ฐาน 10 (SI)', aliases: ['petabyte'] },
+                    { id: 'eb', name: 'เอกซะไบต์ (Decimal EB)', symbol: 'EB', factor: 1e18, group: 'ฐาน 10 (SI)', aliases: ['exabyte'] },
+                    { id: 'kib', name: 'กิบิไบต์ (Binary 1,024 B)', symbol: 'KiB', factor: 1024, group: 'ฐาน 2 (Binary)', aliases: ['kibibyte'] },
+                    { id: 'mib', name: 'เมบิไบต์ (Binary 1,024 KiB)', symbol: 'MiB', factor: 1048576, group: 'ฐาน 2 (Binary)', aliases: ['mebibyte'] },
+                    { id: 'gib', name: 'จิบิไบต์ (Binary 1,024 MiB)', symbol: 'GiB', factor: 1073741824, group: 'ฐาน 2 (Binary)', aliases: ['gibibyte'] },
+                    { id: 'tib', name: 'เทบิไบต์ (Binary 1,024 GiB)', symbol: 'TiB', factor: 1099511627776, group: 'ฐาน 2 (Binary)', aliases: ['tebibyte'] },
+                    { id: 'pib', name: 'เพบิไบต์ (Binary 1,024 TiB)', symbol: 'PiB', factor: 1125899906842624, group: 'ฐาน 2 (Binary)', aliases: ['pebibyte'] },
+                    { id: 'kbps', name: 'กิโลบิต (Kilobit)', symbol: 'kbit', factor: 125, group: 'ความเร็วเน็ต / อัตราบิต', aliases: ['kilobit'] },
+                    { id: 'mbps', name: 'เมกะบิต (Megabit)', symbol: 'Mbit', factor: 125000, group: 'ความเร็วเน็ต / อัตราบิต', aliases: ['megabit', 'mbps'] },
+                    { id: 'gbps', name: 'กิกะบิต (Gigabit)', symbol: 'Gbit', factor: 125000000, group: 'ความเร็วเน็ต / อัตราบิต', aliases: ['gigabit', 'gbps'] }
                 ]
             },
             {
@@ -891,18 +891,18 @@
                 defaultFrom: 'hr',
                 defaultTo: 'min',
                 units: [
-                    {id: 'ns', name: 'นาโนวินาที', symbol: 'ns', factor: 1e-9, group: 'ความเร็วสูง', aliases: ['nanosecond']},
-                    {id: 'us', name: 'ไมโครวินาที', symbol: 'µs', factor: 1e-6, group: 'ความเร็วสูง', aliases: ['microsecond']},
-                    {id: 'ms', name: 'มิลลิวินาที', symbol: 'ms', factor: 0.001, group: 'ละเอียด', aliases: ['millisecond']},
-                    {id: 's', name: 'วินาที', symbol: 's', factor: 1, group: 'พื้นฐาน', aliases: ['second', 'sec']},
-                    {id: 'min', name: 'นาที', symbol: 'min', factor: 60, group: 'พื้นฐาน', aliases: ['minute']},
-                    {id: 'hr', name: 'ชั่วโมง', symbol: 'hr', factor: 3600, group: 'พื้นฐาน', aliases: ['hour', 'ชม.']},
-                    {id: 'day', name: 'วัน (24 ชั่วโมง)', symbol: 'day', factor: 86400, group: 'ปฏิทิน', aliases: ['days']},
-                    {id: 'wk', name: 'สัปดาห์ (7 วัน)', symbol: 'wk', factor: 604800, group: 'ปฏิทิน', aliases: ['week']},
-                    {id: 'mo', name: 'เดือนเฉลี่ย (30.4375 วัน)', symbol: 'mo', factor: 2629800, group: 'ปฏิทิน', aliases: ['month']},
-                    {id: 'yr', name: 'ปี (365.25 วัน)', symbol: 'yr', factor: 31557600, group: 'ปฏิทิน', aliases: ['year']},
-                    {id: 'decade', name: 'ทศวรรษ (10 ปี)', symbol: 'decade', factor: 315576000, group: 'ระยะยาว', aliases: ['10 years']},
-                    {id: 'century', name: 'ศตวรรษ (100 ปี)', symbol: 'century', factor: 3155760000, group: 'ระยะยาว', aliases: ['100 years']}
+                    { id: 'ns', name: 'นาโนวินาที', symbol: 'ns', factor: 1e-9, group: 'ความเร็วสูง', aliases: ['nanosecond'] },
+                    { id: 'us', name: 'ไมโครวินาที', symbol: 'µs', factor: 1e-6, group: 'ความเร็วสูง', aliases: ['microsecond'] },
+                    { id: 'ms', name: 'มิลลิวินาที', symbol: 'ms', factor: 0.001, group: 'ละเอียด', aliases: ['millisecond'] },
+                    { id: 's', name: 'วินาที', symbol: 's', factor: 1, group: 'พื้นฐาน', aliases: ['second', 'sec'] },
+                    { id: 'min', name: 'นาที', symbol: 'min', factor: 60, group: 'พื้นฐาน', aliases: ['minute'] },
+                    { id: 'hr', name: 'ชั่วโมง', symbol: 'hr', factor: 3600, group: 'พื้นฐาน', aliases: ['hour', 'ชม.'] },
+                    { id: 'day', name: 'วัน (24 ชั่วโมง)', symbol: 'day', factor: 86400, group: 'ปฏิทิน', aliases: ['days'] },
+                    { id: 'wk', name: 'สัปดาห์ (7 วัน)', symbol: 'wk', factor: 604800, group: 'ปฏิทิน', aliases: ['week'] },
+                    { id: 'mo', name: 'เดือนเฉลี่ย (30.4375 วัน)', symbol: 'mo', factor: 2629800, group: 'ปฏิทิน', aliases: ['month'] },
+                    { id: 'yr', name: 'ปี (365.25 วัน)', symbol: 'yr', factor: 31557600, group: 'ปฏิทิน', aliases: ['year'] },
+                    { id: 'decade', name: 'ทศวรรษ (10 ปี)', symbol: 'decade', factor: 315576000, group: 'ระยะยาว', aliases: ['10 years'] },
+                    { id: 'century', name: 'ศตวรรษ (100 ปี)', symbol: 'century', factor: 3155760000, group: 'ระยะยาว', aliases: ['100 years'] }
                 ]
             },
             {
@@ -914,17 +914,17 @@
                 defaultFrom: 'psi',
                 defaultTo: 'bar',
                 units: [
-                    {id: 'pa', name: 'ปาสคาล (Pascal)', symbol: 'Pa', factor: 1, group: 'SI', aliases: ['pascal']},
-                    {id: 'hpa', name: 'เฮกโตปาสคาล', symbol: 'hPa', factor: 100, group: 'อุตุนิยมวิทยา', aliases: ['hectopascal']},
-                    {id: 'kpa', name: 'กิโลปาสคาล', symbol: 'kPa', factor: 1000, group: 'SI / ลมยาง', aliases: ['kilopascal']},
-                    {id: 'mpa', name: 'เมกะปาสคาล', symbol: 'MPa', factor: 1e6, group: 'วิศวกรรม', aliases: ['megapascal']},
-                    {id: 'bar', name: 'บาร์ (Bar)', symbol: 'bar', factor: 100000, group: 'อุตสาหกรรม / ลมยาง', aliases: ['บาร์']},
-                    {id: 'mbar', name: 'มิลลิบาร์', symbol: 'mbar', factor: 100, group: 'อุตุนิยมวิทยา', aliases: ['millibar']},
-                    {id: 'psi', name: 'ปอนด์ต่อตารางนิ้ว (PSI)', symbol: 'PSI', factor: 6894.757293168, group: 'ลมยาง / US', aliases: ['ลมยาง', 'ยางรถยนต์']},
-                    {id: 'kgf_cm2', name: 'กิโลกรัมแรงต่อตร.ซม.', symbol: 'kgf/cm²', factor: 98066.5, group: 'วิศวกรรม / ลมยาง', aliases: ['กก./ตร.ซม.', 'kg/cm2']},
-                    {id: 'atm', name: 'บรรยากาศมาตรฐาน (atm)', symbol: 'atm', factor: 101325, group: 'วิทยาศาสตร์', aliases: ['atmosphere']},
-                    {id: 'mmhg', name: 'มิลลิเมตรปรอท (mmHg / Torr)', symbol: 'mmHg', factor: 133.322387415, group: 'การแพทย์ / ความดันเลือด', aliases: ['torr', 'ความดันโลหิต']},
-                    {id: 'inhg', name: 'นิ้วปรอท (inHg)', symbol: 'inHg', factor: 3386.389, group: 'อุตุนิยมวิทยา / การบิน', aliases: ['inch of mercury']}
+                    { id: 'pa', name: 'ปาสคาล (Pascal)', symbol: 'Pa', factor: 1, group: 'SI', aliases: ['pascal'] },
+                    { id: 'hpa', name: 'เฮกโตปาสคาล', symbol: 'hPa', factor: 100, group: 'อุตุนิยมวิทยา', aliases: ['hectopascal'] },
+                    { id: 'kpa', name: 'กิโลปาสคาล', symbol: 'kPa', factor: 1000, group: 'SI / ลมยาง', aliases: ['kilopascal'] },
+                    { id: 'mpa', name: 'เมกะปาสคาล', symbol: 'MPa', factor: 1e6, group: 'วิศวกรรม', aliases: ['megapascal'] },
+                    { id: 'bar', name: 'บาร์ (Bar)', symbol: 'bar', factor: 100000, group: 'อุตสาหกรรม / ลมยาง', aliases: ['บาร์'] },
+                    { id: 'mbar', name: 'มิลลิบาร์', symbol: 'mbar', factor: 100, group: 'อุตุนิยมวิทยา', aliases: ['millibar'] },
+                    { id: 'psi', name: 'ปอนด์ต่อตารางนิ้ว (PSI)', symbol: 'PSI', factor: 6894.757293168, group: 'ลมยาง / US', aliases: ['ลมยาง', 'ยางรถยนต์'] },
+                    { id: 'kgf_cm2', name: 'กิโลกรัมแรงต่อตร.ซม.', symbol: 'kgf/cm²', factor: 98066.5, group: 'วิศวกรรม / ลมยาง', aliases: ['กก./ตร.ซม.', 'kg/cm2'] },
+                    { id: 'atm', name: 'บรรยากาศมาตรฐาน (atm)', symbol: 'atm', factor: 101325, group: 'วิทยาศาสตร์', aliases: ['atmosphere'] },
+                    { id: 'mmhg', name: 'มิลลิเมตรปรอท (mmHg / Torr)', symbol: 'mmHg', factor: 133.322387415, group: 'การแพทย์ / ความดันเลือด', aliases: ['torr', 'ความดันโลหิต'] },
+                    { id: 'inhg', name: 'นิ้วปรอท (inHg)', symbol: 'inHg', factor: 3386.389, group: 'อุตุนิยมวิทยา / การบิน', aliases: ['inch of mercury'] }
                 ]
             },
             {
@@ -936,17 +936,17 @@
                 defaultFrom: 'kcal',
                 defaultTo: 'kj',
                 units: [
-                    {id: 'mj_small', name: 'มิลลิจูล', symbol: 'mJ', factor: 0.001, group: 'SI', aliases: ['millijoule']},
-                    {id: 'j', name: 'จูล (Joule)', symbol: 'J', factor: 1, group: 'SI', aliases: ['joule']},
-                    {id: 'kj', name: 'กิโลจูล', symbol: 'kJ', factor: 1000, group: 'SI / โภชนาการ', aliases: ['kilojoule']},
-                    {id: 'mj', name: 'เมกะจูล', symbol: 'MJ', factor: 1e6, group: 'อุตสาหกรรม', aliases: ['megajoule']},
-                    {id: 'cal', name: 'แคลอรีเล็ก (gram calorie)', symbol: 'cal', factor: 4.184, group: 'วิทยาศาสตร์', aliases: ['calorie']},
-                    {id: 'kcal', name: 'กิโลแคลอรี (แคลอรีอาหาร)', symbol: 'kcal', factor: 4184, group: 'โภชนาการ / ออกกำลังกาย', aliases: ['แคล', 'แคลอรี', 'อาหาร']},
-                    {id: 'wh', name: 'วัตต์-ชั่วโมง', symbol: 'Wh', factor: 3600, group: 'ไฟฟ้า / แบตเตอรี่', aliases: ['watt hour']},
-                    {id: 'kwh', name: 'กิโลวัตต์-ชั่วโมง (หน่วยค่าไฟ)', symbol: 'kWh', factor: 3600000, group: 'ไฟฟ้า', aliases: ['หน่วยไฟ', 'ค่าไฟ', 'kilowatt hour']},
-                    {id: 'gwh', name: 'กิกะวัตต์-ชั่วโมง', symbol: 'GWh', factor: 3.6e12, group: 'โรงไฟฟ้า', aliases: ['gigawatt hour']},
-                    {id: 'btu', name: 'บีทียู (BTU)', symbol: 'BTU', factor: 1055.05585262, group: 'ความร้อน / แอร์', aliases: ['british thermal unit']},
-                    {id: 'therm', name: 'เทิร์ม (Therm US)', symbol: 'thm', factor: 105480400, group: 'ก๊าซ / พลังงาน', aliases: ['therm']}
+                    { id: 'mj_small', name: 'มิลลิจูล', symbol: 'mJ', factor: 0.001, group: 'SI', aliases: ['millijoule'] },
+                    { id: 'j', name: 'จูล (Joule)', symbol: 'J', factor: 1, group: 'SI', aliases: ['joule'] },
+                    { id: 'kj', name: 'กิโลจูล', symbol: 'kJ', factor: 1000, group: 'SI / โภชนาการ', aliases: ['kilojoule'] },
+                    { id: 'mj', name: 'เมกะจูล', symbol: 'MJ', factor: 1e6, group: 'อุตสาหกรรม', aliases: ['megajoule'] },
+                    { id: 'cal', name: 'แคลอรีเล็ก (gram calorie)', symbol: 'cal', factor: 4.184, group: 'วิทยาศาสตร์', aliases: ['calorie'] },
+                    { id: 'kcal', name: 'กิโลแคลอรี (แคลอรีอาหาร)', symbol: 'kcal', factor: 4184, group: 'โภชนาการ / ออกกำลังกาย', aliases: ['แคล', 'แคลอรี', 'อาหาร'] },
+                    { id: 'wh', name: 'วัตต์-ชั่วโมง', symbol: 'Wh', factor: 3600, group: 'ไฟฟ้า / แบตเตอรี่', aliases: ['watt hour'] },
+                    { id: 'kwh', name: 'กิโลวัตต์-ชั่วโมง (หน่วยค่าไฟ)', symbol: 'kWh', factor: 3600000, group: 'ไฟฟ้า', aliases: ['หน่วยไฟ', 'ค่าไฟ', 'kilowatt hour'] },
+                    { id: 'gwh', name: 'กิกะวัตต์-ชั่วโมง', symbol: 'GWh', factor: 3.6e12, group: 'โรงไฟฟ้า', aliases: ['gigawatt hour'] },
+                    { id: 'btu', name: 'บีทียู (BTU)', symbol: 'BTU', factor: 1055.05585262, group: 'ความร้อน / แอร์', aliases: ['british thermal unit'] },
+                    { id: 'therm', name: 'เทิร์ม (Therm US)', symbol: 'thm', factor: 105480400, group: 'ก๊าซ / พลังงาน', aliases: ['therm'] }
                 ]
             },
             {
@@ -958,15 +958,15 @@
                 defaultFrom: 'hp',
                 defaultTo: 'kw',
                 units: [
-                    {id: 'mw_small', name: 'มิลลิวัตต์', symbol: 'mW', factor: 0.001, group: 'อิเล็กทรอนิกส์', aliases: ['milliwatt']},
-                    {id: 'w', name: 'วัตต์ (Watt)', symbol: 'W', factor: 1, group: 'SI / ไฟฟ้า', aliases: ['watt']},
-                    {id: 'kw', name: 'กิโลวัตต์', symbol: 'kW', factor: 1000, group: 'SI / รถยนต์ไฟฟ้า EV', aliases: ['kilowatt', 'ev']},
-                    {id: 'mw', name: 'เมกะวัตต์', symbol: 'MW', factor: 1e6, group: 'โรงไฟฟ้า', aliases: ['megawatt']},
-                    {id: 'gw', name: 'กิกะวัตต์', symbol: 'GW', factor: 1e9, group: 'โรงไฟฟ้า', aliases: ['gigawatt']},
-                    {id: 'hp', name: 'แรงม้าเครื่องกล (Mechanical HP)', symbol: 'HP', factor: 745.69987158227, group: 'ยานยนต์', aliases: ['horsepower', 'แรงม้า']},
-                    {id: 'ps', name: 'แรงม้าเมตริก (PS / CV)', symbol: 'PS', factor: 735.49875, group: 'ยานยนต์', aliases: ['metric horsepower', 'cv']},
-                    {id: 'btuh', name: 'บีทียูต่อชั่วโมง (ขนาดแอร์)', symbol: 'BTU/h', factor: 0.29307107017, group: 'เครื่องปรับอากาศ', aliases: ['btu', 'แอร์', 'btu/hr']},
-                    {id: 'ton_ref', name: 'ตันความเย็น (Ton of Refrigeration)', symbol: 'TR', factor: 3516.85284, group: 'เครื่องปรับอากาศ', aliases: ['ton of refrigeration', 'แอร์ใหญ่', 'chiller']}
+                    { id: 'mw_small', name: 'มิลลิวัตต์', symbol: 'mW', factor: 0.001, group: 'อิเล็กทรอนิกส์', aliases: ['milliwatt'] },
+                    { id: 'w', name: 'วัตต์ (Watt)', symbol: 'W', factor: 1, group: 'SI / ไฟฟ้า', aliases: ['watt'] },
+                    { id: 'kw', name: 'กิโลวัตต์', symbol: 'kW', factor: 1000, group: 'SI / รถยนต์ไฟฟ้า EV', aliases: ['kilowatt', 'ev'] },
+                    { id: 'mw', name: 'เมกะวัตต์', symbol: 'MW', factor: 1e6, group: 'โรงไฟฟ้า', aliases: ['megawatt'] },
+                    { id: 'gw', name: 'กิกะวัตต์', symbol: 'GW', factor: 1e9, group: 'โรงไฟฟ้า', aliases: ['gigawatt'] },
+                    { id: 'hp', name: 'แรงม้าเครื่องกล (Mechanical HP)', symbol: 'HP', factor: 745.69987158227, group: 'ยานยนต์', aliases: ['horsepower', 'แรงม้า'] },
+                    { id: 'ps', name: 'แรงม้าเมตริก (PS / CV)', symbol: 'PS', factor: 735.49875, group: 'ยานยนต์', aliases: ['metric horsepower', 'cv'] },
+                    { id: 'btuh', name: 'บีทียูต่อชั่วโมง (ขนาดแอร์)', symbol: 'BTU/h', factor: 0.29307107017, group: 'เครื่องปรับอากาศ', aliases: ['btu', 'แอร์', 'btu/hr'] },
+                    { id: 'ton_ref', name: 'ตันความเย็น (Ton of Refrigeration)', symbol: 'TR', factor: 3516.85284, group: 'เครื่องปรับอากาศ', aliases: ['ton of refrigeration', 'แอร์ใหญ่', 'chiller'] }
                 ]
             },
             {
@@ -978,14 +978,30 @@
                 defaultFrom: 'deg',
                 defaultTo: 'rad',
                 units: [
-                    {id: 'mrad', name: 'มิลลิเรเดียน', symbol: 'mrad', factor: 0.05729577951308232, group: 'วิศวกรรม / เล็งเป้า', aliases: ['milliradian']},
-                    {id: 'deg', name: 'องศา (Degree)', symbol: '°', factor: 1, group: 'ทั่วไป', aliases: ['degree', 'องศา']},
-                    {id: 'rad', name: 'เรเดียน (Radian)', symbol: 'rad', factor: 180 / Math.PI, group: 'คณิตศาสตร์', aliases: ['radian', 'พาย', 'pi']},
-                    {id: 'grad', name: 'แกรเดียน (Gradian / Gon)', symbol: 'grad', factor: 0.9, group: 'สำรวจ / วิศวกรรม', aliases: ['gradian', 'gon']},
-                    {id: 'arcmin', name: 'ลิปดา (Arcminute)', symbol: '′', factor: 1 / 60, group: 'ดาราศาสตร์ / พิกัด', aliases: ['arcminute']},
-                    {id: 'arcsec', name: 'ฟิลิปดา (Arcsecond)', symbol: '″', factor: 1 / 3600, group: 'ดาราศาสตร์ / พิกัด', aliases: ['arcsecond']},
-                    {id: 'quadrant', name: 'ควอดแรนต์ (มุมฉาก 90°)', symbol: 'quad', factor: 90, group: 'เรขาคณิต', aliases: ['quadrant']},
-                    {id: 'turn', name: 'รอบวงกลม (Full Turn / Revolution)', symbol: 'rev', factor: 360, group: 'การหมุน', aliases: ['turn', 'revolution', 'รอบ']}
+                    { id: 'mrad', name: 'มิลลิเรเดียน', symbol: 'mrad', factor: 0.05729577951308232, group: 'วิศวกรรม / เล็งเป้า', aliases: ['milliradian'] },
+                    { id: 'deg', name: 'องศา (Degree)', symbol: '°', factor: 1, group: 'ทั่วไป', aliases: ['degree', 'องศา'] },
+                    { id: 'rad', name: 'เรเดียน (Radian)', symbol: 'rad', factor: 180 / Math.PI, group: 'คณิตศาสตร์', aliases: ['radian', 'พาย', 'pi'] },
+                    { id: 'grad', name: 'แกรเดียน (Gradian / Gon)', symbol: 'grad', factor: 0.9, group: 'สำรวจ / วิศวกรรม', aliases: ['gradian', 'gon'] },
+                    { id: 'arcmin', name: 'ลิปดา (Arcminute)', symbol: '′', factor: 1 / 60, group: 'ดาราศาสตร์ / พิกัด', aliases: ['arcminute'] },
+                    { id: 'arcsec', name: 'ฟิลิปดา (Arcsecond)', symbol: '″', factor: 1 / 3600, group: 'ดาราศาสตร์ / พิกัด', aliases: ['arcsecond'] },
+                    { id: 'quadrant', name: 'ควอดแรนต์ (มุมฉาก 90°)', symbol: 'quad', factor: 90, group: 'เรขาคณิต', aliases: ['quadrant'] },
+                    { id: 'turn', name: 'รอบวงกลม (Full Turn / Revolution)', symbol: 'rev', factor: 360, group: 'การหมุน', aliases: ['turn', 'revolution', 'รอบ'] }
+                ]
+            },
+            {
+                id: 'frequency',
+                code: 'FREQ',
+                name: 'ความถี่ & คลื่นสัญญาณ',
+                icon: 'fa-solid fa-wave-square',
+                keywords: ['ความถี่', 'เฮิรตซ์', 'กิโลเฮิรตซ์', 'เมกะเฮิรตซ์', 'กิกะเฮิรตซ์', 'hz', 'khz', 'mhz', 'ghz', 'rpm', 'รอบต่อนาที', 'cpu'],
+                defaultFrom: 'mhz',
+                defaultTo: 'ghz',
+                units: [
+                    { id: 'hz', name: 'เฮิรตซ์ (Hertz)', symbol: 'Hz', factor: 1, group: 'SI / สัญญาณ', aliases: ['hertz'] },
+                    { id: 'khz', name: 'กิโลเฮิรตซ์', symbol: 'kHz', factor: 1e3, group: 'SI / วิทยุ', aliases: ['kilohertz'] },
+                    { id: 'mhz', name: 'เมกะเฮิรตซ์', symbol: 'MHz', factor: 1e6, group: 'SI / Wi-Fi', aliases: ['megahertz'] },
+                    { id: 'ghz', name: 'กิกะเฮิรตซ์', symbol: 'GHz', factor: 1e9, group: 'SI / โปรเซสเซอร์', aliases: ['gigahertz', 'cpu'] },
+                    { id: 'rpm', name: 'รอบต่อนาที (RPM)', symbol: 'rpm', factor: 1 / 60, group: 'เครื่องกล / มอเตอร์', aliases: ['revolutions per minute', 'รอบต่อนาที'] }
                 ]
             }
         ];
@@ -1055,14 +1071,14 @@
                 // Ignore storage access errors in sandboxed iframes
             }
             syncThemeUI();
-            showToast(isDark ? 'Soft Dark Mode (เลือกสลับโทน 1 / 2 ได้ที่แถบซ้าย)' : 'Alabaster Light Mode');
+            showToast(isDark ? 'โหมดกลางคืน (เลือกสลับโทน 1 / 2 ได้ที่แถบซ้าย)' : 'โหมดสว่าง (Alabaster Light)');
         }
 
         function setDarkToneVariant(variant) {
             const isWarm = variant === 'warm';
             document.documentElement.classList.toggle('dark-warm', isWarm);
             syncThemeUI();
-            showToast(isWarm ? 'โทน 2: Warm Espresso Slate (เทาอมอุ่น)' : 'โทน 1: Soft Dim Graphite (เทาควันบุหรี่)');
+            showToast(isWarm ? 'โทน 2: เทาอมอุ่น' : 'โทน 1: เทาควันบุหรี่');
         }
 
         function escapeHtml(text) {
@@ -1084,12 +1100,12 @@
                 const prefCat = CONVERTER_CATEGORIES.find(c => c.id === preferredCategoryId);
                 if (prefCat) {
                     const u = prefCat.units.find(item => item.id === unitId);
-                    if (u) return {category: prefCat, unit: u};
+                    if (u) return { category: prefCat, unit: u };
                 }
             }
             for (const cat of CONVERTER_CATEGORIES) {
                 const u = cat.units.find(item => item.id === unitId);
-                if (u) return {category: cat, unit: u};
+                if (u) return { category: cat, unit: u };
             }
             return null;
         }
@@ -1114,6 +1130,46 @@
                 });
             });
             return rows;
+        }
+
+        // =====================================================================
+        // COMPATIBLE CATEGORY LOCKING & SILENT MISMATCH HELPERS
+        // =====================================================================
+        function getRequiredCategoryIdForSide(side) {
+            const counterEntry = side === 'to'
+                ? findUnitEntry(state.fromUnit, state.categoryId)
+                : findUnitEntry(state.toUnit, state.categoryId);
+            return counterEntry ? counterEntry.category.id : null;
+        }
+
+        function showSilentMismatch(targetSide, message) {
+            const alertBox = document.getElementById('silentMismatchAlert');
+            const alertText = document.getElementById('silentMismatchAlertText');
+            const noteEl = document.getElementById(targetSide === 'to' ? 'toMismatchNote' : 'fromMismatchNote');
+
+            if (alertBox && alertText) {
+                alertText.textContent = message;
+                alertBox.classList.remove('hidden');
+            }
+            if (noteEl) {
+                noteEl.textContent = 'ล้างค่าออกเนื่องจากคนละหมวดกับอีกฝั่ง';
+                noteEl.classList.remove('hidden');
+            }
+        }
+
+        function clearMismatchNote(side) {
+            const noteEl = document.getElementById(side === 'to' ? 'toMismatchNote' : 'fromMismatchNote');
+            if (noteEl) {
+                noteEl.textContent = '';
+                noteEl.classList.add('hidden');
+            }
+        }
+
+        function dismissSilentMismatchAlert() {
+            const alertBox = document.getElementById('silentMismatchAlert');
+            if (alertBox) alertBox.classList.add('hidden');
+            clearMismatchNote('from');
+            clearMismatchNote('to');
         }
 
         function renderSidebarQuickCategories() {
@@ -1155,6 +1211,7 @@
             if (toEl) toEl.value = '';
             if (numEl) numEl.value = '';
 
+            dismissSilentMismatchAlert();
             closeAllUnitDropdowns();
             renderSidebarQuickCategories();
             renderConversionOutput(false);
@@ -1291,7 +1348,7 @@
         }
 
         // =====================================================================
-        // SEARCH-ON-TYPE ONLY NEAR-MATCH SUGGESTIONS
+        // SEARCH-ON-TYPE ONLY NEAR-MATCH SUGGESTIONS (STRICTLY COMPATIBLE)
         // =====================================================================
         function scoreUnitMatch(item, rawQuery) {
             const q = String(rawQuery || '').trim().toLowerCase();
@@ -1322,17 +1379,11 @@
             const q = String(query || '').trim();
             if (!q) return [];
 
-            const all = getAllFlatUnits();
-            const counterpart = side === 'from'
-                ? findUnitEntry(state.toUnit, state.categoryId)
-                : findUnitEntry(state.fromUnit, state.categoryId);
+            const requiredCatId = getRequiredCategoryIdForSide(side);
+            const all = getAllFlatUnits().filter(item => !requiredCatId || item.categoryId === requiredCatId);
 
             return all
-                .map(item => {
-                    let s = scoreUnitMatch(item, q);
-                    if (counterpart && item.categoryId === counterpart.category.id) s += 20;
-                    return {item, score: s};
-                })
+                .map(item => ({ item, score: scoreUnitMatch(item, q) }))
                 .filter(x => x.score > 0)
                 .sort((a, b) => b.score - a.score || a.item.unitName.localeCompare(b.item.unitName, 'th'))
                 .slice(0, 8)
@@ -1350,11 +1401,15 @@
                 return;
             }
 
+            const lockedCatId = getRequiredCategoryIdForSide(side);
+            const lockedCat = lockedCatId ? CONVERTER_CATEGORIES.find(c => c.id === lockedCatId) : null;
             const matches = getTypedNearMatches(q, side);
+
             if (matches.length === 0) {
+                const scopeNote = lockedCat ? `ในหมวด "${escapeHtml(lockedCat.name)}"` : '';
                 dropdown.innerHTML = `
                     <div class="p-3 text-xs studio-muted">
-                        ไม่พบคำใกล้เคียงกับ "<strong class="text-[var(--text-primary)]">${escapeHtml(q)}</strong>" — ลองพิมพ์คำอื่นหรือเปิดคลังหน่วย
+                        ไม่พบหน่วย${scopeNote}ที่ตรงกับ "<strong class="text-[var(--text-primary)]">${escapeHtml(q)}</strong>" — ลองพิมพ์คำอื่นหรือเปิดคลังหน่วย
                     </div>
                 `;
                 dropdown.classList.remove('hidden');
@@ -1385,6 +1440,7 @@
         }
 
         function handleUnitSearch(side, val) {
+            clearMismatchNote(side);
             if (side === 'from') {
                 state.fromSearchText = val;
                 if (val.trim() === '') state.fromUnit = null;
@@ -1400,16 +1456,32 @@
             const entry = findUnitEntry(unitId, categoryId);
             if (!entry) return;
 
+            clearMismatchNote(side);
+
             if (side === 'from') {
                 state.fromUnit = entry.unit.id;
                 state.fromSearchText = `${entry.unit.name} (${entry.unit.symbol})`;
                 state.categoryId = entry.category.id;
                 const el = document.getElementById('fromUnitSearchInput');
                 if (el) el.value = state.fromSearchText;
+
+                const currentTo = findUnitEntry(state.toUnit, state.categoryId);
+                if (currentTo && currentTo.category.id !== entry.category.id) {
+                    state.toUnit = null;
+                    state.toSearchText = '';
+                    const toEl = document.getElementById('toUnitSearchInput');
+                    if (toEl) toEl.value = '';
+                    showSilentMismatch('to', `ล้างหน่วยปลายทาง "${currentTo.unit.name}" เพราะคนละหมวดกับ "${entry.category.name}"`);
+                }
             } else {
+                const currentFrom = findUnitEntry(state.fromUnit, state.categoryId);
+                if (currentFrom && currentFrom.category.id !== entry.category.id) {
+                    showSilentMismatch('to', `เลือกได้เฉพาะหน่วยในหมวด "${currentFrom.category.name}" เท่านั้น`);
+                    return;
+                }
                 state.toUnit = entry.unit.id;
                 state.toSearchText = `${entry.unit.name} (${entry.unit.symbol})`;
-                if (!state.fromUnit) state.categoryId = entry.category.id;
+                state.categoryId = entry.category.id;
                 const el = document.getElementById('toUnitSearchInput');
                 if (el) el.value = state.toSearchText;
             }
@@ -1421,6 +1493,7 @@
         }
 
         function clearUnit(side) {
+            clearMismatchNote(side);
             if (side === 'from') {
                 state.fromUnit = null;
                 state.fromSearchText = '';
@@ -1450,17 +1523,6 @@
                 el.focus();
             }
             renderConversionOutput(false);
-        }
-
-        function matchTargetToSourceCategory() {
-            const fromEntry = findUnitEntry(state.fromUnit, state.categoryId);
-            if (!fromEntry) return;
-            const alt = fromEntry.category.units.find(u => u.id !== fromEntry.unit.id) || fromEntry.unit;
-            state.toUnit = alt.id;
-            state.toSearchText = `${alt.name} (${alt.symbol})`;
-            const toEl = document.getElementById('toUnitSearchInput');
-            if (toEl) toEl.value = state.toSearchText;
-            renderConversionOutput(true);
         }
 
         // =====================================================================
@@ -1516,7 +1578,7 @@
 
         function scrollToResultZone() {
             const el = document.getElementById('resultComparisonSection');
-            if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         function setPrecision(prec) {
@@ -1576,6 +1638,14 @@
         // =====================================================================
         // RENDER RESULT SECTION & SAME-CATEGORY COMPARISON
         // =====================================================================
+        function setResultValueStyle(hasActiveResult) {
+            const bigValEl = document.getElementById('mainConvertedValue');
+            if (!bigValEl) return;
+            bigValEl.className = hasActiveResult
+                ? 'font-mono text-2xl sm:text-3xl font-extrabold text-[#E11D48] num-tabular break-all'
+                : 'font-mono text-2xl sm:text-3xl font-extrabold num-tabular break-all text-[var(--text-secondary)]/60';
+        }
+
         function renderConversionOutput(animateResult = false) {
             const fromEntry = findUnitEntry(state.fromUnit, state.categoryId);
             const toEntry = findUnitEntry(state.toUnit, state.categoryId);
@@ -1588,8 +1658,13 @@
 
             const fromSymEl = document.getElementById('fromSymbolBadge');
             const fromHintEl = document.getElementById('fromSelectedHint');
+            const fromInputEl = document.getElementById('fromUnitSearchInput');
+            const fromLockBadge = document.getElementById('fromLockCategoryBadge');
+
             const toSymEl = document.getElementById('toSymbolBadge');
             const toHintEl = document.getElementById('toSelectedHint');
+            const toInputEl = document.getElementById('toUnitSearchInput');
+            const toLockBadge = document.getElementById('toLockCategoryBadge');
 
             if (fromSymEl) fromSymEl.textContent = fromEntry ? fromEntry.unit.symbol : 'UNIT';
             if (fromHintEl) {
@@ -1605,12 +1680,43 @@
                     : 'รอพิมพ์หรือเลือกหน่วยปลายทาง';
             }
 
-            const mismatchBox = document.getElementById('crossCategoryWarning');
-            const mismatchText = document.getElementById('crossCategoryWarningText');
+            const lockedForTo = !fromEntry && toEntry ? toEntry.category : null;
+            const lockedForFrom = fromEntry ? fromEntry.category : null;
+
+            if (fromLockBadge) {
+                if (lockedForTo) {
+                    fromLockBadge.textContent = `ล็อกหมวด: ${lockedForTo.name}`;
+                    fromLockBadge.classList.remove('hidden');
+                } else {
+                    fromLockBadge.classList.add('hidden');
+                }
+            }
+            if (fromInputEl) {
+                fromInputEl.placeholder = lockedForTo
+                    ? `พิมพ์ค้นหาเฉพาะในหมวด${lockedForTo.name}...`
+                    : 'พิมพ์คำใกล้เคียง เช่น cm, เมตร, วา, ไร่, บาททอง...';
+            }
+
+            if (toLockBadge) {
+                if (lockedForFrom) {
+                    toLockBadge.textContent = `ล็อกหมวด: ${lockedForFrom.name}`;
+                    toLockBadge.classList.remove('hidden');
+                } else {
+                    toLockBadge.classList.add('hidden');
+                }
+            }
+            if (toInputEl) {
+                toInputEl.placeholder = lockedForFrom
+                    ? `พิมพ์ค้นหาเฉพาะในหมวด${lockedForFrom.name}...`
+                    : 'พิมพ์หน่วยปลายทางที่เทียบกันได้...';
+            }
+
             const isCrossCategory = Boolean(fromEntry && toEntry && fromEntry.category.id !== toEntry.category.id);
-            if (mismatchBox) mismatchBox.classList.toggle('hidden', !isCrossCategory);
-            if (mismatchText && isCrossCategory) {
-                mismatchText.textContent = `หน่วยต้นทาง (${fromEntry.category.name}) และปลายทาง (${toEntry.category.name}) อยู่คนละหมวดหมู่`;
+            if (isCrossCategory) {
+                state.toUnit = null;
+                state.toSearchText = '';
+                if (toInputEl) toInputEl.value = '';
+                showSilentMismatch('to', `ล้างหน่วยปลายทางออกเนื่องจากคนละหมวดกับ "${fromEntry.category.name}"`);
             }
 
             const captionEl = document.getElementById('resultSummaryCaption');
@@ -1630,22 +1736,18 @@
             const numericVal = hasNum ? state.sourceValue : 0;
             const formattedSource = formatNumberWithOptions(numericVal);
 
-            if (!fromEntry || !toEntry) {
+            if (!fromEntry || !toEntry || isCrossCategory) {
+                setResultValueStyle(false);
                 if (captionEl) captionEl.textContent = 'เลือกหน่วยต้นทาง หน่วยปลายทาง และใส่ตัวเลขเพื่อดูผลลัพธ์';
-                if (bigValEl) bigValEl.textContent = '—';
-                if (bigUnitEl) bigUnitEl.textContent = '';
+                if (bigValEl) bigValEl.textContent = '0.00';
+                if (bigUnitEl) bigUnitEl.textContent = toEntry ? `${toEntry.unit.name} (${toEntry.unit.symbol})` : '';
                 if (formulaEl) formulaEl.textContent = 'รอเลือกหน่วยต้นทางและปลายทาง';
-                if (ratioEl) ratioEl.textContent = '';
-            } else if (isCrossCategory) {
-                if (captionEl) captionEl.textContent = 'ไม่สามารถแปลงข้ามหมวดหมู่ได้โดยตรง';
-                if (bigValEl) bigValEl.textContent = '—';
-                if (bigUnitEl) bigUnitEl.textContent = '';
-                if (formulaEl) formulaEl.textContent = `${fromEntry.category.name} ≠ ${toEntry.category.name}`;
                 if (ratioEl) ratioEl.textContent = '';
             } else if (!hasNum) {
                 const ratioOne = formatNumberWithOptions(convertBetweenEntries(1, fromEntry, toEntry));
+                setResultValueStyle(false);
                 if (captionEl) captionEl.textContent = `ใส่ตัวเลขในช่องต้นทาง (${fromEntry.unit.symbol}) เพื่อแปลงเป็น ${toEntry.unit.symbol}`;
-                if (bigValEl) bigValEl.textContent = '—';
+                if (bigValEl) bigValEl.textContent = '0.00';
                 if (bigUnitEl) bigUnitEl.textContent = `${toEntry.unit.name} (${toEntry.unit.symbol})`;
                 if (formulaEl) formulaEl.textContent = `0 ${fromEntry.unit.symbol} = 0 ${toEntry.unit.symbol}`;
                 if (ratioEl) ratioEl.textContent = `อัตราส่วน: 1 ${fromEntry.unit.symbol} = ${ratioOne} ${toEntry.unit.symbol}`;
@@ -1655,6 +1757,7 @@
                 const ratioOne = formatNumberWithOptions(convertBetweenEntries(1, fromEntry, toEntry));
                 const reverseOne = formatNumberWithOptions(convertBetweenEntries(1, toEntry, fromEntry));
 
+                setResultValueStyle(true);
                 if (captionEl) {
                     captionEl.textContent = `${formattedSource} ${fromEntry.unit.name} (${fromEntry.unit.symbol}) แปลงเป็น ${toEntry.unit.name} (${toEntry.unit.symbol}) ได้เท่ากับ`;
                 }
@@ -1701,7 +1804,7 @@
             const activeCat = fromEntry ? fromEntry.category : (toEntry ? toEntry.category : CONVERTER_CATEGORIES[0]);
 
             const baseUnit = fromEntry ? fromEntry.unit : activeCat.units[0];
-            const baseEntry = {category: activeCat, unit: baseUnit};
+            const baseEntry = { category: activeCat, unit: baseUnit };
             const baseVal = state.sourceValue !== null && Number.isFinite(state.sourceValue) ? state.sourceValue : 0;
 
             const q = String(filterEl ? filterEl.value : '').trim().toLowerCase();
@@ -1722,7 +1825,7 @@
             }
 
             grid.innerHTML = units.map(u => {
-                const targetEntry = {category: activeCat, unit: u};
+                const targetEntry = { category: activeCat, unit: u };
                 const conv = fromEntry ? convertBetweenEntries(baseVal, baseEntry, targetEntry) : 0;
                 const disp = formatNumberWithOptions(conv);
                 const isFrom = fromEntry && fromEntry.unit.id === u.id;
@@ -1776,10 +1879,14 @@
         }
 
         // =====================================================================
-        // MODAL 1: UNIT LIBRARY MODAL
+        // MODAL 1: UNIT LIBRARY MODAL (STRICTLY COMPATIBLE WHEN SIDE LOCKED)
         // =====================================================================
         function openUnitLibraryModal(targetSide = 'from') {
             state.libraryTargetSide = targetSide === 'to' ? 'to' : 'from';
+            const lockedCatId = getRequiredCategoryIdForSide(state.libraryTargetSide);
+            if (lockedCatId && state.libraryCategory !== 'ทั้งหมด' && state.libraryCategory !== lockedCatId) {
+                state.libraryCategory = 'ทั้งหมด';
+            }
             renderUnitLibraryModal();
             const modal = document.getElementById('unitLibraryModal');
             if (modal) modal.classList.remove('hidden');
@@ -1792,6 +1899,10 @@
 
         function setLibraryTarget(side) {
             state.libraryTargetSide = side === 'to' ? 'to' : 'from';
+            const lockedCatId = getRequiredCategoryIdForSide(state.libraryTargetSide);
+            if (lockedCatId && state.libraryCategory !== 'ทั้งหมด' && state.libraryCategory !== lockedCatId) {
+                state.libraryCategory = 'ทั้งหมด';
+            }
             renderUnitLibraryModal();
         }
 
@@ -1809,7 +1920,14 @@
             const searchEl = document.getElementById('librarySearchInput');
 
             const isTo = state.libraryTargetSide === 'to';
-            if (subEl) subEl.textContent = `ปลายทางนำเข้า: ${isTo ? 'ปลายทาง (TO)' : 'ต้นทาง (FROM)'} • เลือกหมวดหรือค้นหาหน่วย`;
+            const lockedCatId = getRequiredCategoryIdForSide(isTo ? 'to' : 'from');
+            const lockedCat = lockedCatId ? CONVERTER_CATEGORIES.find(c => c.id === lockedCatId) : null;
+
+            if (subEl) {
+                subEl.textContent = lockedCat
+                    ? `นำเข้าลง: ${isTo ? 'ปลายทาง (TO)' : 'ต้นทาง (FROM)'} • แสดงเฉพาะหมวดที่เทียบได้: ${lockedCat.name}`
+                    : `นำเข้าลง: ${isTo ? 'ปลายทาง (TO)' : 'ต้นทาง (FROM)'} • เลือกหมวดหรือค้นหาหน่วย`;
+            }
 
             if (fromBtn) {
                 fromBtn.className = `px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer ${!isTo
@@ -1824,6 +1942,10 @@
                     }`;
             }
 
+            const visibleCats = lockedCat
+                ? CONVERTER_CATEGORIES.filter(c => c.id === lockedCat.id)
+                : CONVERTER_CATEGORIES;
+
             if (tabsEl) {
                 const allActive = state.libraryCategory === 'ทั้งหมด';
                 const btns = [
@@ -1833,7 +1955,7 @@
                         : 'studio-panel studio-muted border border-[var(--border-color)]'
                     }">ทั้งหมด</button>`
                 ];
-                CONVERTER_CATEGORIES.forEach(cat => {
+                visibleCats.forEach(cat => {
                     const active = state.libraryCategory === cat.id;
                     btns.push(`
                         <button type="button" onclick="setLibraryCategory('${cat.id}')"
@@ -1851,6 +1973,7 @@
             const allUnits = getAllFlatUnits();
 
             const filtered = allUnits.filter(u => {
+                if (lockedCatId && u.categoryId !== lockedCatId) return false;
                 const catOk = state.libraryCategory === 'ทั้งหมด' || u.categoryId === state.libraryCategory;
                 if (!catOk) return false;
                 if (!q) return true;
@@ -1999,10 +2122,10 @@
                 const anchorUnit = (fromEntry && fromEntry.category.id === cat.id)
                     ? fromEntry.unit
                     : (units[0] || cat.units[0]);
-                const anchorEntry = {category: cat, unit: anchorUnit};
+                const anchorEntry = { category: cat, unit: anchorUnit };
 
                 const cards = units.map(u => {
-                    const conv = convertBetweenEntries(baseVal, anchorEntry, {category: cat, unit: u});
+                    const conv = convertBetweenEntries(baseVal, anchorEntry, { category: cat, unit: u });
                     const disp = formatNumberWithOptions(conv);
                     const safeDisp = escapeHtml(disp);
                     const safeLabel = escapeHtml(`${u.name} (${u.symbol})`);
@@ -2070,6 +2193,7 @@
             const fromU = cat.units.find(u => u.id === cat.defaultFrom) || cat.units[0];
             const toU = cat.units.find(u => u.id === cat.defaultTo) || cat.units[1] || cat.units[0];
 
+            dismissSilentMismatchAlert();
             state.categoryId = cat.id;
             state.fromUnit = fromU.id;
             state.toUnit = toU.id;
