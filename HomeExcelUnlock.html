@@ -1,20 +1,22 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" class="text-[17px] sm:text-[17.5px]">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CLEVERTENSAI — Excel Unlocker &amp; Structure Inspector</title>
+    <title>Excel Unlocker &amp; Structure Inspector — CLEVERTENSAI Studio</title>
 
-    <!-- ตั้งค่าธีมเริ่มต้นตั้งแต่แรก (Alabaster Light เป็นค่าเริ่มต้น และเก็บค่าใน localStorage) -->
+    <!-- Early Theme Initialization (Default: Alabaster Light, persisted in localStorage) -->
     <script>
         (function () {
             try {
                 if (localStorage.getItem('clevertensai_mixcolor_theme') === 'dark') {
                     document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark', 'dark-warm');
                 }
             } catch (_) {
-                // ข้ามข้อผิดพลาดกรณีถูกจำกัดการเข้าถึง localStorage ในบางบริบท
+                // Ignore restricted storage access in sandboxed contexts
             }
         })();
     </script>
@@ -22,14 +24,17 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- JSZip 3.10.1 สำหรับอ่าน แก้ไข และบีบอัดโครงสร้าง ZIP/XML ของไฟล์ Excel (.xlsx / .xlsm) -->
+    <!-- JSZip 3.10.1 for inspecting, modifying, and generating OpenXML (.xlsx / .xlsm) archives -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <!-- SheetJS (xlsx) for inspecting and converting spreadsheet formats (.xlsb, .ods, .csv, .xml, .xls) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
     <!-- Google Fonts: Space Grotesk, Prompt & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
         rel="stylesheet">
 
     <!-- FontAwesome Icons 6.4.0 -->
@@ -45,21 +50,8 @@
                 theme: {
                     extend: {
                         fontFamily: {
-                            sans: ['"Space Grotesk"', '"Prompt"', 'sans-serif'],
+                            sans: ['"Prompt"', '"Space Grotesk"', 'sans-serif'],
                             mono: ['"JetBrains Mono"', 'monospace']
-                        },
-                        colors: {
-                            crimson: {
-                                50: '#FFF1F2',
-                                100: '#FFE4E6',
-                                200: '#FECDD3',
-                                300: '#FDA4AF',
-                                400: '#FB7185',
-                                500: '#E11D48',
-                                600: '#BE123C',
-                                700: '#9F1239',
-                                900: '#881337'
-                            }
                         }
                     }
                 }
@@ -67,613 +59,547 @@
         }
     </script>
 
-    <style>
-        /* ===================================================================== */
-        /* MINIMAL LUXURY DESIGN TOKENS (ALABASTER LIGHT / SOFT CHARCOAL DARK)   */
-        /* ===================================================================== */
-        :root {
-            --bg-workspace: #FAF9F6;
-            --bg-panel: #FFFFFF;
-            --bg-panel-subtle: #F7F8FA;
-            --bg-input: #FFFFFF;
-            --border-color: #E5E7EB;
-            --text-primary: #111827;
-            --text-secondary: #6B7280;
-            --accent: #E11D48;
-            --dot-pattern: rgba(17, 24, 39, 0.055);
-            --card-shadow: 0 10px 30px -10px rgba(17, 24, 39, 0.05), 0 0 0 1px rgba(17, 24, 39, 0.03);
-        }
-
-        html.dark {
-            --bg-workspace: #11151C;
-            --bg-panel: #171C26;
-            --bg-panel-subtle: #1D2430;
-            --bg-input: #12161F;
-            --border-color: #273040;
-            --text-primary: #ECEFF4;
-            --text-secondary: #9CA3AF;
-            --accent: #E11D48;
-            --dot-pattern: rgba(236, 239, 244, 0.045);
-            --card-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            background-color: var(--bg-workspace);
-            color: var(--text-primary);
-            background-image:
-                radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.045), transparent 58%),
-                radial-gradient(var(--dot-pattern) 1px, transparent 0);
-            background-size: 100% 100%, 24px 24px;
-            transition: background-color 0.28s ease, color 0.28s ease;
-        }
-
-        .studio-surface {
-            background-color: var(--bg-panel);
-            border-color: var(--border-color);
-            color: var(--text-primary);
-            box-shadow: var(--card-shadow);
-            transition: background-color 0.24s ease, border-color 0.24s ease, color 0.24s ease;
-        }
-
-        .studio-panel {
-            background-color: var(--bg-panel);
-            border-color: var(--border-color);
-            color: var(--text-primary);
-            transition: background-color 0.24s ease, border-color 0.24s ease, color 0.24s ease;
-        }
-
-        .studio-subtle {
-            background-color: var(--bg-panel-subtle);
-            border-color: var(--border-color);
-            color: var(--text-primary);
-            transition: background-color 0.24s ease, border-color 0.24s ease, color 0.24s ease;
-        }
-
-        .studio-input {
-            background-color: var(--bg-input);
-            border-color: var(--border-color);
-            color: var(--text-primary);
-            transition: background-color 0.24s ease, border-color 0.24s ease, color 0.24s ease;
-        }
-
-        .studio-input:focus {
-            border-color: #E11D48;
-        }
-
-        .studio-muted {
-            color: var(--text-secondary);
-        }
-
-        .num-tabular {
-            font-variant-numeric: tabular-nums;
-        }
-
-        /* กรอบมุม Hairline ที่ส่วนหัวตามสไตล์ Minimal Luxury */
-        .studio-frame {
-            position: relative;
-        }
-
-        .studio-frame::before,
-        .studio-frame::after {
-            content: '';
-            position: absolute;
-            width: 10px;
-            height: 10px;
-            pointer-events: none;
-            opacity: 0.55;
-        }
-
-        .studio-frame::before {
-            top: 14px;
-            left: 14px;
-            border-top: 1.5px solid #E11D48;
-            border-left: 1.5px solid #E11D48;
-        }
-
-        .studio-frame::after {
-            bottom: 14px;
-            right: 14px;
-            border-bottom: 1.5px solid #E11D48;
-            border-right: 1.5px solid #E11D48;
-        }
-
-        .drag-over-active {
-            border-color: #E11D48 !important;
-            background-color: rgba(225, 29, 72, 0.05) !important;
-        }
-
-        input[type="checkbox"] {
-            accent-color: #E11D48;
-        }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: rgba(156, 163, 175, 0.35);
-            border-radius: 999px;
-        }
-
-        @media (hover: hover) {
-            ::-webkit-scrollbar-thumb:hover {
-                background: #E11D48;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            body,
-            .studio-surface,
-            .studio-panel,
-            .studio-subtle,
-            .studio-input {
-                transition: none !important;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="CSS/Theme.css">
 </head>
 
-<body class="min-h-screen flex flex-col overflow-x-hidden font-sans antialiased selection:bg-[#E11D48] selection:text-white">
+<body
+    class="min-h-screen flex flex-col overflow-x-hidden font-sans antialiased selection:bg-[#E11D48] selection:text-white">
 
-    <!-- ตำแหน่งสำหรับ Navbar ภายนอก (ถ้ามีในโปรเจกต์) -->
+    <!-- Placeholder for external Navbar injected by host project -->
     <div id="navbar-container"></div>
     <script src="JS/Navbar.js" defer onerror="this.remove()"></script>
 
     <!-- ===================================================================== -->
-    <!-- STICKY TOP BAR                                                        -->
+    <!-- ATELIER SHELL: LEFT STUDIO RAIL + MAIN WORKSPACE CANVAS              -->
     <!-- ===================================================================== -->
-    <header class="sticky top-0 z-30 h-14 studio-panel border-b px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2.5 backdrop-blur-md bg-opacity-95">
-        <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-8 h-8 rounded-xl bg-[#E11D48] text-white flex items-center justify-center text-sm shrink-0">
-                <i class="fa-solid fa-unlock-keyhole"></i>
-            </span>
-            <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                    <span class="font-mono text-xs font-bold tracking-wider uppercase truncate">
-                        CLEVERTENSAI STUDIO
-                    </span>
-                    <span class="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-[#E11D48]/10 text-[#E11D48] font-mono text-[10px] font-semibold shrink-0">
-                        EXCEL XML v2.0
-                    </span>
-                </div>
-                <p class="hidden sm:block text-[11px] studio-muted truncate">
-                    Excel Unlocker &amp; Structure Inspector — ปลดล็อกและตรวจสอบโครงสร้างไฟล์
-                </p>
-            </div>
-        </div>
-
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button type="button" onclick="openFilePicker()"
-                class="min-h-[36px] px-3 py-1.5 rounded-xl studio-subtle border hover:border-[#E11D48] text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
-                <i class="fa-solid fa-folder-open text-[#E11D48]"></i>
-                <span>นำเข้าไฟล์ใหม่</span>
-            </button>
-
-            <span class="hidden md:inline-flex min-h-[36px] px-3 py-1.5 rounded-xl studio-subtle border font-mono text-[11px] font-medium items-center gap-1.5">
-                <i class="fa-solid fa-shield-halved text-[#E11D48]"></i>
-                <span>100% CLIENT-SIDE</span>
-            </span>
-
-            <button type="button" onclick="toggleTheme()"
-                class="w-9 h-9 rounded-xl studio-subtle border hover:border-[#E11D48] flex items-center justify-center transition cursor-pointer"
-                title="สลับโหมด Alabaster Light / Soft Charcoal Dark">
-                <i class="fa-solid fa-moon dark:hidden text-xs text-slate-600"></i>
-                <i class="fa-solid fa-sun hidden dark:inline text-xs text-amber-300"></i>
-            </button>
-        </div>
-    </header>
-
-    <!-- ===================================================================== -->
-    <!-- MAIN WORKSPACE                                                        -->
-    <!-- ===================================================================== -->
-    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9 space-y-6">
-
-        <!-- Hero Section -->
-        <section class="studio-surface studio-frame rounded-3xl border p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="space-y-1.5">
-                <div class="flex items-center gap-2">
-                    <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#E11D48]"></span>
-                    <span class="font-mono text-[11px] font-medium text-[#E11D48] uppercase tracking-widest">
-                        EXCEL XML STRUCTURE &amp; UNLOCK STUDIO
-                    </span>
-                </div>
-                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
-                    ปลดล็อก &amp; จัดการโครงสร้าง <span class="text-[#E11D48]">Excel</span>
-                </h1>
-                <p class="studio-muted text-xs sm:text-sm leading-relaxed">
-                    ปลดล็อกชีตและสมุดงาน แสดงชีตที่ซ่อนอยู่ (Hidden / VeryHidden) ลบ Data Validation ตัด External Links และล้าง Metadata ผู้สร้างไฟล์
-                </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <button type="button" onclick="openFilePicker()"
-                    class="min-h-[40px] px-4 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
-                    <i class="fa-solid fa-file-arrow-up"></i>
-                    <span>นำเข้าไฟล์ใหม่ (.xlsx / .xlsm)</span>
-                </button>
-            </div>
-        </section>
-
-        <!-- กล่องแจ้งเตือนขอบเขตการทำงานและข้อจำกัด -->
-        <section class="studio-surface rounded-2xl border border-l-4 border-l-[#E11D48] p-4 sm:p-5">
-            <div class="flex items-start gap-3.5">
-                <div class="w-9 h-9 rounded-xl bg-[#E11D48]/10 text-[#E11D48] flex items-center justify-center shrink-0 mt-0.5">
-                    <i class="fa-solid fa-circle-info text-sm"></i>
-                </div>
-                <div class="text-xs sm:text-sm studio-muted space-y-1.5">
-                    <h2 class="font-bold text-[var(--text-primary)]">ขอบเขตการทำงานของระบบ (XML Level Processing)</h2>
-                    <ul class="list-disc list-inside space-y-1 leading-relaxed">
-                        <li>
-                            <strong class="text-[var(--text-primary)]">รองรับเต็มรูปแบบ:</strong> ปลดล็อก Sheet Protection, Workbook Protection, Read-Only / fileSharing, ยกเลิกการซ่อนชีต (Hidden / VeryHidden), ลบ Data Validation, ลบ External Links และล้าง Metadata ในไฟล์ <code class="font-mono text-[#E11D48] font-semibold">.xlsx</code> และ <code class="font-mono text-[#E11D48] font-semibold">.xlsm</code>
-                        </li>
-                        <li>
-                            <strong class="text-[var(--text-primary)]">ข้อจำกัด:</strong> ไม่รองรับไฟล์ที่ใส่รหัสผ่านตั้งแต่ตอนเปิดไฟล์ (<span class="font-mono">Password to Open / Encryption</span>) หรือไฟล์รุ่นเก่า (<span class="font-mono">.xls</span>)
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <!-- พื้นที่อัปโหลดไฟล์ (Dropzone) -->
-        <section id="dropzone" role="button" tabindex="0" aria-label="อัปโหลดไฟล์ Excel (.xlsx หรือ .xlsm)"
-            class="studio-surface border-2 border-dashed hover:border-[#E11D48] rounded-3xl p-8 sm:p-14 text-center cursor-pointer group">
-            <input type="file" id="fileInput" accept=".xlsx,.xlsm" class="hidden">
-
-            <div class="space-y-4 pointer-events-none">
-                <div class="w-16 h-16 mx-auto rounded-2xl bg-[#E11D48]/10 group-hover:bg-[#E11D48] text-[#E11D48] group-hover:text-white flex items-center justify-center transition-colors duration-200">
-                    <i class="fa-solid fa-cloud-arrow-up text-2xl sm:text-3xl"></i>
-                </div>
-                <div class="space-y-1.5">
-                    <p class="text-lg sm:text-xl font-bold group-hover:text-[#E11D48] transition-colors">
-                        ลากไฟล์ Excel มาวางที่นี่ หรือ <span class="text-[#E11D48] underline decoration-2 underline-offset-4">คลิกเพื่อเลือกไฟล์</span>
-                    </p>
-                    <p class="text-xs sm:text-sm studio-muted font-mono">
-                        SUPPORTED: <span class="px-2 py-0.5 rounded studio-subtle border font-semibold">.XLSX</span>
-                        &bull; <span class="px-2 py-0.5 rounded studio-subtle border font-semibold">.XLSM</span>
-                    </p>
-                </div>
-            </div>
-        </section>
-
-        <!-- กล่องแสดงข้อความแจ้งเตือนข้อผิดพลาด (ไม่ใช้ alert()) -->
-        <div id="errorBox"
-            class="hidden rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800/70 p-4 flex items-start justify-between gap-3">
-            <div class="flex items-start gap-3">
-                <i class="fa-solid fa-circle-xmark text-[#E11D48] text-lg mt-0.5 shrink-0"></i>
-                <div>
-                    <h3 class="font-bold text-rose-900 dark:text-rose-200 text-sm">ไม่สามารถประมวลผลไฟล์ได้</h3>
-                    <p id="errorText" class="text-xs sm:text-sm text-rose-700 dark:text-rose-300 mt-0.5"></p>
-                </div>
-            </div>
-            <button type="button" onclick="hideError()"
-                class="text-rose-600 dark:text-rose-300 hover:text-[#E11D48] p-1.5 rounded-lg transition cursor-pointer"
-                title="ปิดข้อความแจ้งเตือน">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-
-        <!-- สถานะกำลังสแกนโครงสร้างไฟล์ -->
-        <div id="loadingBox" class="hidden studio-surface rounded-3xl border p-10 text-center space-y-4">
-            <div class="inline-block animate-spin rounded-full h-11 w-11 border-4 border-[var(--border-color)] border-t-[#E11D48]"></div>
-            <div>
-                <h3 class="font-bold text-lg">กำลังสแกนโครงสร้าง XML ภายในไฟล์ Excel...</h3>
-                <p class="text-xs sm:text-sm studio-muted font-mono mt-1">
-                    INSPECTING WORKBOOK, WORKSHEETS, HIDDEN STATES &amp; METADATA
-                </p>
-            </div>
-        </div>
+    <div
+        class="flex-grow max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6 items-start">
 
         <!-- ================================================================= -->
-        <!-- ส่วนวิเคราะห์โครงสร้าง สรุปผลแบบ Interactive และส่งออกไฟล์        -->
+        <!-- LEFT STUDIO RAIL (STICKY ON DESKTOP, FULL HEADER TEXT)            -->
         <!-- ================================================================= -->
-        <section id="inspectorSection" class="hidden space-y-6">
+        <aside class="w-full lg:w-[300px] shrink-0 lg:sticky lg:top-6 z-20 space-y-4">
+            <div class="studio-surface rounded-3xl border p-5 space-y-5">
 
-            <!-- แถบข้อมูลไฟล์ ปุ่มนำเข้าไฟล์ใหม่ และปุ่มดาวน์โหลดหลัก -->
-            <div class="studio-surface rounded-3xl border overflow-hidden">
-                <div class="bg-[#141923] px-5 sm:px-6 py-4 border-b border-[#273040] flex flex-wrap items-center justify-between gap-3 text-[#ECEFF4]">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                        <span class="font-mono text-xs tracking-wider uppercase font-bold">
-                            FILE STRUCTURE INSPECTOR READY
-                        </span>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="openFilePicker()"
-                            class="px-3 py-1.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-semibold transition cursor-pointer flex items-center gap-1.5">
-                            <i class="fa-solid fa-file-arrow-up"></i>
-                            <span>นำเข้าไฟล์ใหม่</span>
-                        </button>
-                        <button type="button" onclick="resetApp()"
-                            class="px-3 py-1.5 rounded-xl bg-[#1D2430] hover:bg-[#273040] border border-[#273040] text-xs font-mono font-medium transition cursor-pointer flex items-center gap-1.5">
-                            <i class="fa-solid fa-rotate-right"></i>
-                            <span>ล้างหน้าจอ</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-                    <div class="flex items-center gap-4 min-w-0">
-                        <div class="w-14 h-14 rounded-2xl bg-[#E11D48]/10 text-[#E11D48] flex items-center justify-center shrink-0 text-2xl">
-                            <i class="fa-solid fa-file-excel"></i>
+                <!-- Full Brand Header without truncation or awkward wrapping -->
+                <div class="flex items-start justify-between gap-2.5 px-1 pb-3.5 border-b border-[var(--border-color)]">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div
+                            class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#E11D48] to-[#FB7185] text-white flex items-center justify-center text-base shadow-sm shrink-0">
+                            <i class="fa-solid fa-unlock-keyhole"></i>
                         </div>
                         <div class="min-w-0">
-                            <div class="flex flex-wrap items-center gap-2 mb-1">
-                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono text-[10px] font-bold uppercase">
-                                    <i class="fa-solid fa-check"></i> สแกนโครงสร้างสำเร็จ
-                                </span>
+                            <div class="text-sm font-extrabold tracking-wide uppercase leading-snug">EXCEL UNLOCKER
                             </div>
-                            <h2 id="fileNameDisplay" class="text-lg sm:text-xl font-bold truncate" title="">filename.xlsx</h2>
-                            <p id="fileSizeDisplay" class="text-xs studio-muted font-mono mt-0.5 num-tabular">SIZE: 0 KB</p>
+                            <div class="font-mono text-[10px] studio-muted tracking-[0.12em] uppercase leading-snug">XML
+                                STUDIO SUITE</div>
                         </div>
                     </div>
-
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
-                        <button type="button" onclick="openFilePicker()"
-                            class="min-h-[46px] px-4 py-3.5 rounded-xl studio-subtle border hover:border-[#E11D48] font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
-                            <i class="fa-solid fa-folder-open text-[#E11D48]"></i>
-                            <span>นำเข้าไฟล์ใหม่</span>
-                        </button>
-
-                        <button id="processDownloadBtn" type="button" onclick="buildAndDownloadExcel()"
-                            class="min-h-[46px] px-6 py-3.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-bold text-sm tracking-wide flex items-center justify-center gap-2.5 transition cursor-pointer">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i>
-                            <span>ประมวลผล &amp; ดาวน์โหลดไฟล์ที่แก้ไขแล้ว</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Summary Metrics Cards -->
-                <div class="px-5 sm:px-6 pb-6 grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-                    <div class="p-3.5 rounded-2xl studio-subtle border">
-                        <div class="text-[11px] font-mono studio-muted uppercase">ชีตทั้งหมด (Sheets)</div>
-                        <div id="statTotalSheets" class="text-xl font-bold mt-1 num-tabular">0 ชีต</div>
-                    </div>
-                    <div class="p-3.5 rounded-2xl studio-subtle border">
-                        <div class="text-[11px] font-mono text-[#E11D48] uppercase">ชีตที่ถูกล็อก (Locked)</div>
-                        <div id="statLockedSheets" class="text-xl font-bold text-[#E11D48] mt-1 num-tabular">0 ชีต</div>
-                    </div>
-                    <div class="p-3.5 rounded-2xl studio-subtle border">
-                        <div class="text-[11px] font-mono text-amber-600 dark:text-amber-400 uppercase">ชีตที่ซ่อน (Hidden)</div>
-                        <div id="statHiddenSheets" class="text-xl font-bold text-amber-600 dark:text-amber-400 mt-1 num-tabular">0 ชีต</div>
-                    </div>
-                    <div class="p-3.5 rounded-2xl studio-subtle border">
-                        <div class="text-[11px] font-mono studio-muted uppercase">โครงสร้างสมุดงาน</div>
-                        <div id="statWorkbookLock" class="text-sm font-bold mt-1.5">ปกติ</div>
-                    </div>
-                </div>
-
-                <!-- สรุปการเปลี่ยนแปลงที่เลือกแบบเรียลไทม์ก่อนดาวน์โหลด -->
-                <div class="px-5 sm:px-6 pb-6">
-                    <div class="rounded-2xl studio-subtle border p-4 space-y-2.5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#E11D48]">
-                                <i class="fa-solid fa-sliders mr-1.5"></i>LIVE CHANGE PREVIEW (สรุปสิ่งที่จะถูกแก้ไขเมื่อส่งออก)
-                            </span>
-                            <span id="previewTotalActionsBadge"
-                                class="px-2.5 py-0.5 rounded-lg bg-[#E11D48] text-white font-mono text-[10px] font-bold num-tabular">
-                                0 รายการที่เลือก
-                            </span>
-                        </div>
-                        <div id="liveChangePreviewChips" class="flex flex-wrap gap-2 text-xs"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 2-Column Grid: ตัวเลือกสมุดงาน (7 Cols) + Metadata Inspector (5 Cols) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-                <!-- ตัวเลือกระดับสมุดงานและโครงสร้าง XML -->
-                <div class="lg:col-span-7 studio-surface rounded-3xl border p-5 sm:p-6 space-y-4">
-                    <div class="flex items-center gap-2 pb-3 border-b border-[var(--border-color)]">
-                        <span class="w-6 h-6 rounded-lg bg-[#E11D48]/10 text-[#E11D48] font-mono text-xs font-bold flex items-center justify-center">
-                            01
-                        </span>
-                        <h3 class="text-sm font-bold uppercase tracking-wide">
-                            ตัวเลือกจัดการโครงสร้างสมุดงาน (Workbook &amp; XML Tools)
-                        </h3>
-                    </div>
-
-                    <div class="space-y-3">
-                        <!-- ตัวเลือกที่ 1: Workbook & Read-Only Protection -->
-                        <label class="flex items-start justify-between gap-3 p-3.5 rounded-2xl studio-subtle border hover:border-[#E11D48]/50 cursor-pointer">
-                            <div class="flex items-start gap-3">
-                                <input type="checkbox" id="optWorkbookUnlock" checked onchange="syncLivePreview()"
-                                    class="mt-1 w-4 h-4 rounded cursor-pointer">
-                                <div>
-                                    <div class="text-sm font-bold">ปลดล็อกการป้องกันสมุดงาน &amp; Read-Only</div>
-                                    <p class="text-xs studio-muted mt-0.5 leading-relaxed">
-                                        ลบ <code class="font-mono text-[#E11D48]">&lt;workbookProtection&gt;</code> และ <code class="font-mono text-[#E11D48]">&lt;fileSharing&gt;</code> เพื่อให้เพิ่ม/ย้าย/เปลี่ยนชื่อชีตได้สะดวก
-                                    </p>
-                                </div>
-                            </div>
-                            <span id="badgeWorkbookOpt"
-                                class="px-2 py-0.5 rounded font-mono text-[10px] font-bold studio-panel border shrink-0">
-                                READY
-                            </span>
-                        </label>
-
-                        <!-- ตัวเลือกที่ 2: Unhide Hidden & VeryHidden Sheets -->
-                        <label class="flex items-start justify-between gap-3 p-3.5 rounded-2xl studio-subtle border hover:border-[#E11D48]/50 cursor-pointer">
-                            <div class="flex items-start gap-3">
-                                <input type="checkbox" id="optUnhideSheets" checked onchange="syncLivePreview()"
-                                    class="mt-1 w-4 h-4 rounded cursor-pointer">
-                                <div>
-                                    <div class="text-sm font-bold">แสดงชีตที่ถูกซ่อนทั้งหมด (Unhide Hidden &amp; VeryHidden)</div>
-                                    <p class="text-xs studio-muted mt-0.5 leading-relaxed">
-                                        ปรับชีตที่มีสถานะ <code class="font-mono text-[#E11D48]">hidden</code> และ <code class="font-mono text-[#E11D48]">veryHidden</code> ให้กลับมาแสดงผลตามปกติ
-                                    </p>
-                                </div>
-                            </div>
-                            <span id="badgeHiddenOpt"
-                                class="px-2 py-0.5 rounded font-mono text-[10px] font-bold studio-panel border num-tabular shrink-0">
-                                0 HIDDEN
-                            </span>
-                        </label>
-
-                        <!-- ตัวเลือกที่ 3: Break External Links -->
-                        <label class="flex items-start justify-between gap-3 p-3.5 rounded-2xl studio-subtle border hover:border-[#E11D48]/50 cursor-pointer">
-                            <div class="flex items-start gap-3">
-                                <input type="checkbox" id="optBreakLinks" onchange="syncLivePreview()"
-                                    class="mt-1 w-4 h-4 rounded cursor-pointer">
-                                <div>
-                                    <div class="text-sm font-bold">ตัดการเชื่อมโยงไฟล์ภายนอก (Break External Links)</div>
-                                    <p class="text-xs studio-muted mt-0.5 leading-relaxed">
-                                        ลบ <code class="font-mono text-[#E11D48]">&lt;externalReferences&gt;</code> และไฟล์ใน <code class="font-mono text-[#E11D48]">xl/externalLinks/</code> เพื่อลดแจ้งเตือนลิงก์ภายนอก
-                                    </p>
-                                </div>
-                            </div>
-                            <span id="badgeExtLinksOpt"
-                                class="px-2 py-0.5 rounded font-mono text-[10px] font-bold studio-panel border num-tabular shrink-0">
-                                0 LINKS
-                            </span>
-                        </label>
-
-                        <!-- ตัวเลือกที่ 4: Clean Metadata -->
-                        <label class="flex items-start justify-between gap-3 p-3.5 rounded-2xl studio-subtle border hover:border-[#E11D48]/50 cursor-pointer">
-                            <div class="flex items-start gap-3">
-                                <input type="checkbox" id="optCleanMetadata" onchange="syncLivePreview()"
-                                    class="mt-1 w-4 h-4 rounded cursor-pointer">
-                                <div>
-                                    <div class="text-sm font-bold">ลบข้อมูลส่วนตัวผู้สร้างไฟล์ (Clean Metadata)</div>
-                                    <p class="text-xs studio-muted mt-0.5 leading-relaxed">
-                                        ล้างชื่อผู้สร้างเริ่มต้น, ผู้แก้ไขล่าสุดก่อนหน้า, ชื่อบริษัท และโปรแกรมผู้สร้างออกจากคุณสมบัติไฟล์ก่อนส่งต่อ
-                                    </p>
-                                </div>
-                            </div>
-                            <span id="badgeMetaOpt"
-                                class="px-2 py-0.5 rounded font-mono text-[10px] font-bold studio-panel border shrink-0">
-                                PRIVACY
-                            </span>
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Metadata Inspector (อ่านประวัติผู้สร้าง/ผู้แก้ไขก่อนหน้า + Notice เมื่อไม่พบข้อมูล) -->
-                <div class="lg:col-span-5 studio-surface rounded-3xl border overflow-hidden flex flex-col">
-                    <div class="bg-[#141923] px-5 py-3.5 border-b border-[#273040] flex items-center justify-between gap-2 text-[#ECEFF4]">
-                        <span class="font-mono text-xs font-bold tracking-wider uppercase truncate">
-                            <i class="fa-solid fa-clock-rotate-left text-[#E11D48] mr-1.5"></i>METADATA &amp; HISTORY INSPECTOR
-                        </span>
-                        <span class="font-mono text-[10px] text-[#9CA3AF] shrink-0">core.xml &amp; app.xml</span>
-                    </div>
-
-                    <div class="p-5 flex-grow flex flex-col justify-between space-y-4">
-                        <div class="space-y-3">
-                            <!-- แถบสถานะสรุป Metadata ที่พบในไฟล์ -->
-                            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl studio-subtle border text-[11px]">
-                                <span id="metaSummaryStatus" class="font-medium">กำลังตรวจสอบคุณสมบัติไฟล์...</span>
-                                <span id="metaFoundCountBadge"
-                                    class="px-2 py-0.5 rounded font-mono text-[10px] font-bold studio-panel border num-tabular shrink-0">
-                                    0/6 พบข้อมูล
-                                </span>
-                            </div>
-
-                            <!-- Notice กรณีไม่พบ Metadata หรือไฟล์ถูกสร้างจากระบบอัตโนมัติ -->
-                            <div id="metaMissingNotice"
-                                class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/60 px-3 py-2.5 text-[11px] text-amber-900 dark:text-amber-200 flex items-start gap-2 leading-relaxed">
-                                <i class="fa-solid fa-triangle-exclamation text-amber-600 dark:text-amber-400 mt-0.5 shrink-0"></i>
-                                <span id="metaMissingNoticeText">
-                                    ไม่พบข้อมูลประวัติผู้สร้างหรือผู้แก้ไขในไฟล์นี้ — ไฟล์อาจถูกสร้างจากระบบอัตโนมัติหรือถูกล้างข้อมูลส่วนตัวไปแล้ว
-                                </span>
-                            </div>
-
-                            <!-- รายการข้อมูลประวัติและคุณสมบัติไฟล์ -->
-                            <div id="metadataFieldsList" class="space-y-2.5 text-xs"></div>
-                        </div>
-
-                        <div class="p-3.5 rounded-2xl bg-[#E11D48]/10 border border-[#E11D48]/25 text-[11px] studio-muted leading-relaxed">
-                            <i class="fa-solid fa-lightbulb text-[#E11D48] mr-1"></i>
-                            ติ๊กเลือก <strong class="text-[var(--text-primary)]">"ลบข้อมูลส่วนตัวผู้สร้างไฟล์"</strong> หากต้องการล้างชื่อผู้สร้างเริ่มต้น ผู้แก้ไขล่าสุด และชื่อบริษัทก่อนส่งต่อไฟล์
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ============================================================= -->
-            <!-- ตารางจัดการแต่ละชีตแบบละเอียด (Selective Worksheet Control)         -->
-            <!-- ============================================================= -->
-            <div class="studio-surface rounded-3xl border overflow-hidden">
-                <div class="p-5 sm:p-6 border-b border-[var(--border-color)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-6 h-6 rounded-lg bg-[#E11D48]/10 text-[#E11D48] font-mono text-xs font-bold flex items-center justify-center shrink-0">
-                            02
-                        </span>
-                        <div>
-                            <h3 class="text-sm sm:text-base font-bold uppercase tracking-wide">
-                                รายการชีตทั้งหมดในไฟล์ (Selective Worksheet Control)
-                            </h3>
-                            <p class="text-xs studio-muted">
-                                เลือกปลดล็อกเฉพาะชีตที่ต้องการ หรือสั่งลบ Data Validation รายชีตได้ทันที
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
-                        <div class="relative min-w-[180px] flex-grow sm:flex-grow-0">
-                            <i class="fa-solid fa-magnifying-glass studio-muted text-[11px] absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input id="sheetSearchInput" type="text" oninput="renderSheetTable()"
-                                placeholder="กรองชื่อชีต..."
-                                class="w-full h-9 pl-8 pr-3 rounded-xl studio-input border outline-none text-xs font-sans">
-                        </div>
-
-                        <button id="btnToggleAllUnlock" type="button" onclick="toggleAllUnlockSelection()"
-                            class="min-h-[36px] px-3 py-1.5 rounded-xl studio-subtle border hover:border-[#E11D48] font-semibold transition cursor-pointer">
-                            เลือกปลดล็อกทุกชีต
-                        </button>
-
-                        <button id="btnToggleAllValidation" type="button" onclick="toggleAllValidationSelection()"
-                            class="min-h-[36px] px-3 py-1.5 rounded-xl studio-subtle border hover:border-[#E11D48] font-semibold transition cursor-pointer">
-                            ลบ Validation ทุกชีต
-                        </button>
-                    </div>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-sm">
-                        <thead>
-                            <tr class="bg-[#141923] text-[#ECEFF4] font-mono text-[11px] uppercase tracking-wider">
-                                <th class="py-3.5 px-4">#</th>
-                                <th class="py-3.5 px-4">ชื่อชีต (Worksheet)</th>
-                                <th class="py-3.5 px-4">สถานะปัจจุบัน</th>
-                                <th class="py-3.5 px-4 text-center">ปลดล็อกชีต (Unlock)</th>
-                                <th class="py-3.5 px-4 text-center">ลบ Data Validation</th>
-                            </tr>
-                        </thead>
-                        <tbody id="sheetTableBody" class="divide-y divide-[var(--border-color)]"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- บันทึกการประมวลผลล่าสุด -->
-            <div id="processLogBox" class="hidden rounded-3xl border border-[#273040] p-5 sm:p-6 bg-[#141923] text-[#ECEFF4]">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#273040] font-mono text-xs">
-                    <span class="text-emerald-400 font-bold">
-                        <i class="fa-solid fa-terminal mr-1.5"></i>EXECUTION LOG // COMPLETED
+                    <span
+                        class="px-2.5 py-1 rounded-lg bg-[#E11D48]/12 text-[#E11D48] font-mono text-[10px] font-extrabold whitespace-nowrap shrink-0">
+                        CLIENT-SIDE
                     </span>
-                    <span id="outputFileNameBadge" class="text-[#FB7185] font-semibold"></span>
                 </div>
-                <ul id="processLogList" class="space-y-1.5 font-mono text-xs text-slate-300"></ul>
-            </div>
-        </section>
 
-    </main>
+                <!-- Primary File Actions -->
+                <div class="space-y-2">
+                    <div class="px-1.5 font-mono text-[11px] font-bold studio-muted uppercase tracking-widest">
+                        FILE WORKSPACE
+                    </div>
+                    <div class="grid grid-cols-2 lg:grid-cols-1 gap-2">
+                        <button type="button" onclick="openFilePicker()"
+                            class="px-4 py-3 rounded-2xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-bold text-sm flex items-center gap-3 transition cursor-pointer shadow-sm">
+                            <i class="fa-solid fa-file-arrow-up w-4 text-center shrink-0"></i>
+                            <span>เลือกไฟล์ Excel</span>
+                        </button>
+
+                        <button type="button" onclick="loadSampleWorkbookDemo()"
+                            class="px-4 py-3 rounded-2xl studio-subtle hover:border-[#E11D48] border font-bold text-sm flex items-center gap-3 transition cursor-pointer">
+                            <i class="fa-solid fa-flask-vial w-4 text-center text-[#E11D48] shrink-0"></i>
+                            <span>ทดลองไฟล์ตัวอย่าง</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Studio Utilities -->
+                <div class="space-y-2 pt-3.5 border-t border-[var(--border-color)]">
+                    <div class="px-1.5 font-mono text-[11px] font-bold studio-muted uppercase tracking-widest">
+                        STUDIO TOOLS
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2">
+                        <button id="themeToggleBtn" type="button" onclick="toggleTheme()"
+                            class="w-full px-4 py-3 rounded-2xl hover:bg-[var(--bg-panel-subtle)] font-bold flex items-center gap-3 transition cursor-pointer studio-muted hover:text-[var(--text-primary)] text-left"
+                            title="สลับโหมด Alabaster Light / Velvet Midnight Dark">
+                            <i id="themeToggleIcon"
+                                class="fa-solid fa-moon w-4 text-center text-slate-600 shrink-0"></i>
+                            <span class="min-w-0 flex-1 leading-tight">
+                                <span id="themeToggleLabel" class="block text-sm font-bold">โหมดสว่าง</span>
+                                <span id="themeToggleHint"
+                                    class="block font-mono text-[10px] opacity-75">กดเพื่อเปลี่ยนเป็นโหมดกลางคืน</span>
+                            </span>
+                        </button>
+
+                        <!-- Dark Tone Switcher (Graphite vs Warm Espresso Slate) -->
+                        <div id="darkToneSwitcherBox" class="hidden dark:grid grid-cols-2 gap-1.5 px-1">
+                            <button type="button" id="darkToneBtn-graphite" onclick="setDarkToneVariant('graphite')"
+                                class="py-2 px-2 rounded-xl text-xs font-bold border border-[#E11D48] bg-[#E11D48]/15 text-[#FB7185] transition cursor-pointer">
+                                1. เทาควันบุหรี่
+                            </button>
+                            <button type="button" id="darkToneBtn-warm" onclick="setDarkToneVariant('warm')"
+                                class="py-2 px-2 rounded-xl text-xs font-bold studio-subtle border hover:border-[#E11D48] transition cursor-pointer">
+                                2. เทาอมอุ่น
+                            </button>
+                        </div>
+
+                        <button type="button" onclick="resetApp()"
+                            class="px-4 py-3 rounded-2xl hover:bg-rose-500/10 font-bold text-sm flex items-center gap-3 transition cursor-pointer studio-muted hover:text-[#E11D48]"
+                            title="ล้างไฟล์และรีเซ็ตหน้าจอ">
+                            <i class="fa-solid fa-rotate-left w-4 text-center text-[#E11D48] shrink-0"></i>
+                            <span>ล้างข้อมูลทั้งหมด</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Format & Scope Reference -->
+                <div
+                    class="pt-3.5 border-t border-[var(--border-color)] space-y-2 text-xs studio-muted leading-relaxed">
+                    <div
+                        class="px-1 font-mono text-[11px] font-bold uppercase tracking-widest flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-info text-[#E11D48]"></i>
+                        <span>ขอบเขตการรองรับนามสกุล</span>
+                    </div>
+                    <p class="px-1 text-[11px]">
+                        แก้ XML โดยตรงได้สำหรับ <strong class="text-[var(--text-primary)]">.xlsx, .xlsm, .xltx, .xltm,
+                            .xlam</strong> ส่วน <strong class="text-[var(--text-primary)]">.xlsb, .ods, .csv,
+                            .xml</strong> ตรวจโครงสร้างและส่งออกเป็น <strong class="font-mono">.xlsx</strong> ได้
+                        (ไฟล์ที่เข้ารหัสเปิดไฟล์หรือ <strong class="font-mono">.xls</strong>
+                        ที่ล็อกรหัสผ่าน/เข้ารหัสจะแจ้งเตือนชัดเจน)
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ================================================================= -->
+        <!-- MAIN WORKSPACE CANVAS                                             -->
+        <!-- ================================================================= -->
+        <main class="flex-1 min-w-0 w-full space-y-6">
+
+            <!-- Dropzone Section -->
+            <section id="dropzone" role="button" tabindex="0"
+                aria-label="อัปโหลดไฟล์ Excel (.xlsx, .xlsm, .xlsb, .xltx, .xltm, .xlam, .xls, .ods, .csv, .xml)"
+                class="atelier-card studio-surface border-2 border-dashed hover:border-[#E11D48] rounded-3xl p-8 sm:p-14 text-center cursor-pointer group">
+                <input type="file" id="fileInput" accept=".xlsx,.xlsm,.xlsb,.xltx,.xltm,.xlam,.xls,.ods,.csv,.xml"
+                    class="hidden">
+
+                <div class="space-y-4 pointer-events-none">
+                    <div
+                        class="w-16 h-16 mx-auto rounded-2xl bg-[#E11D48]/10 group-hover:bg-[#E11D48] text-[#E11D48] group-hover:text-white flex items-center justify-center transition-colors duration-200 shadow-2xs">
+                        <i class="fa-solid fa-cloud-arrow-up text-2xl sm:text-3xl"></i>
+                    </div>
+                    <div class="space-y-1.5">
+                        <p class="text-lg sm:text-xl font-extrabold group-hover:text-[#E11D48] transition-colors">
+                            ลากไฟล์ Excel มาวางที่นี่ หรือ <span
+                                class="text-[#E11D48] underline decoration-2 underline-offset-4">คลิกเพื่อเลือกไฟล์</span>
+                        </p>
+                        <p class="text-xs sm:text-sm studio-muted font-mono leading-relaxed">
+                            OPENXML: <span class="px-2 py-0.5 rounded studio-subtle border font-bold">.XLSX</span>
+                            <span class="px-2 py-0.5 rounded studio-subtle border font-bold">.XLSM</span>
+                            <span class="px-2 py-0.5 rounded studio-subtle border font-bold">.XLTX</span>
+                            <span class="px-2 py-0.5 rounded studio-subtle border font-bold">.XLTM</span>
+                            <span class="px-2 py-0.5 rounded studio-subtle border font-bold">.XLAM</span>
+                            <span class="block sm:inline mt-1 sm:mt-0">
+                                OTHER SPREADSHEETS: <span
+                                    class="px-2 py-0.5 rounded studio-subtle border font-bold">.XLSB</span>
+                                <span class="px-2 py-0.5 rounded studio-subtle border font-bold">.ODS</span>
+                                <span class="px-2 py-0.5 rounded studio-subtle border font-bold">.CSV</span>
+                                <span class="px-2 py-0.5 rounded studio-subtle border font-bold">.XML</span>
+                                <span class="px-2 py-0.5 rounded studio-subtle border font-bold">.XLS</span>
+                            </span>
+                        </p>
+                    </div>
+                    <div class="pt-2 pointer-events-auto">
+                        <button type="button" onclick="event.stopPropagation(); loadSampleWorkbookDemo();"
+                            class="px-4 py-2 rounded-xl studio-subtle hover:border-[#E11D48] border text-xs font-bold inline-flex items-center gap-2 transition cursor-pointer">
+                            <i class="fa-solid fa-flask-vial text-[#E11D48]"></i>
+                            <span>สร้างและสแกนไฟล์ตัวอย่าง (.XLSM ล็อกชีต + ชีตซ่อน + External Link)</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Error Message Box (No alert() used) -->
+            <div id="errorBox"
+                class="hidden rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800/70 p-4 flex items-start justify-between gap-3">
+                <div class="flex items-start gap-3">
+                    <i class="fa-solid fa-circle-xmark text-[#E11D48] text-lg mt-0.5 shrink-0"></i>
+                    <div>
+                        <h3 class="font-bold text-rose-900 dark:text-rose-200 text-sm">ไม่สามารถประมวลผลไฟล์ได้</h3>
+                        <p id="errorText" class="text-xs sm:text-sm text-rose-700 dark:text-rose-300 mt-0.5"></p>
+                    </div>
+                </div>
+                <button type="button" onclick="hideError()"
+                    class="text-rose-600 dark:text-rose-300 hover:text-[#E11D48] p-1.5 rounded-lg transition cursor-pointer"
+                    title="ปิดข้อความแจ้งเตือน">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Loading State Box -->
+            <div id="loadingBox" class="hidden studio-surface rounded-3xl border p-10 text-center space-y-4">
+                <div
+                    class="inline-block animate-spin rounded-full h-11 w-11 border-4 border-[var(--border-color)] border-t-[#E11D48]">
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-lg">กำลังสแกนโครงสร้างไฟล์...</h3>
+                    <p class="text-xs sm:text-sm studio-muted font-mono mt-1">
+                        INSPECTING WORKBOOK, WORKSHEETS, EXTERNAL LINKS &amp; METADATA
+                    </p>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- INSPECTOR & UNLOCKER WORKSPACE                                -->
+            <!-- =============================================================== -->
+            <section id="inspectorSection" class="hidden space-y-6">
+
+                <!-- File Summary & Primary Actions -->
+                <div class="studio-surface rounded-3xl border overflow-hidden">
+                    <div
+                        class="bg-slate-950 px-5 sm:px-6 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 text-white">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            <span class="font-mono text-xs tracking-wider uppercase font-bold">
+                                FILE STRUCTURE INSPECTOR READY
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="openFilePicker()"
+                                class="px-3 py-1.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-arrow-up"></i>
+                                <span>นำเข้าไฟล์ใหม่</span>
+                            </button>
+                            <button type="button" onclick="resetApp()"
+                                class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono font-semibold transition cursor-pointer flex items-center gap-1.5">
+                                <i class="fa-solid fa-rotate-right"></i>
+                                <span>ล้างหน้าจอ</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                        <div class="flex items-center gap-4 min-w-0">
+                            <div
+                                class="w-14 h-14 rounded-2xl bg-[#E11D48]/12 text-[#E11D48] flex items-center justify-center shrink-0 text-2xl">
+                                <i class="fa-solid fa-file-excel"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2 mb-1">
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-mono text-[10px] font-extrabold uppercase">
+                                        <i class="fa-solid fa-check"></i> สแกนโครงสร้างสำเร็จ
+                                    </span>
+                                    <span id="fileFormatBadge"
+                                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#E11D48]/12 text-[#E11D48] font-mono text-[10px] font-extrabold uppercase">
+                                        OPENXML
+                                    </span>
+                                </div>
+                                <h2 id="fileNameDisplay" class="text-lg sm:text-xl font-extrabold truncate" title="">
+                                    filename.xlsx</h2>
+                                <p id="fileSizeDisplay" class="text-xs studio-muted font-mono mt-0.5 num-tabular">SIZE:
+                                    0 KB</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+                            <button type="button" onclick="openFilePicker()"
+                                class="min-h-[46px] px-4 py-3 rounded-xl studio-subtle border hover:border-[#E11D48] font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+                                <i class="fa-solid fa-folder-open text-[#E11D48]"></i>
+                                <span>นำเข้าไฟล์ใหม่</span>
+                            </button>
+
+                            <button id="processDownloadBtn" type="button" onclick="buildAndDownloadExcel()"
+                                class="min-h-[46px] px-6 py-3 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-extrabold text-sm tracking-wide flex items-center justify-center gap-2.5 transition cursor-pointer shadow-sm disabled:opacity-60 disabled:cursor-not-allowed">
+                                <i id="processDownloadIcon" class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span id="processDownloadLabel">ประมวลผล &amp; ดาวน์โหลดไฟล์ที่แก้ไขแล้ว</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Metrics Row -->
+                    <div class="px-5 sm:px-6 pb-6 grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        <div class="p-3.5 rounded-2xl studio-subtle border">
+                            <div class="text-[11px] font-mono studio-muted uppercase">ชีตทั้งหมด (Sheets)</div>
+                            <div id="statTotalSheets" class="text-xl font-extrabold mt-1 num-tabular">0 ชีต</div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl studio-subtle border">
+                            <div class="text-[11px] font-mono text-[#E11D48] uppercase">ชีตที่ถูกล็อก (Locked)</div>
+                            <div id="statLockedSheets" class="text-xl font-extrabold text-[#E11D48] mt-1 num-tabular">0
+                                ชีต</div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl studio-subtle border">
+                            <div class="text-[11px] font-mono text-amber-600 dark:text-amber-400 uppercase">ชีตที่ซ่อน
+                                (Hidden)</div>
+                            <div id="statHiddenSheets"
+                                class="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-1 num-tabular">0 ชีต
+                            </div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl studio-subtle border">
+                            <div class="text-[11px] font-mono studio-muted uppercase">โครงสร้างสมุดงาน</div>
+                            <div id="statWorkbookLock" class="text-sm font-extrabold mt-1.5">ปกติ</div>
+                        </div>
+                    </div>
+
+                    <!-- Format Notice + Live Change Preview -->
+                    <div class="px-5 sm:px-6 pb-6 space-y-3">
+                        <div id="formatCompatibilityBanner"
+                            class="rounded-2xl studio-subtle border px-4 py-3 text-xs studio-muted flex items-start gap-2.5 leading-relaxed">
+                            <i class="fa-solid fa-circle-info text-[#E11D48] mt-0.5 shrink-0"></i>
+                            <span id="formatCompatibilityText">กำลังตรวจสอบรูปแบบไฟล์...</span>
+                        </div>
+
+                        <div class="rounded-2xl studio-subtle border p-4 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span
+                                    class="font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#E11D48]">
+                                    <i class="fa-solid fa-sliders mr-1.5"></i>LIVE CHANGE PREVIEW
+                                    (สรุปสิ่งที่จะถูกแก้ไขเมื่อส่งออก)
+                                </span>
+                                <span id="previewTotalActionsBadge"
+                                    class="px-2.5 py-0.5 rounded-lg bg-[#E11D48] text-white font-mono text-[10px] font-extrabold num-tabular">
+                                    0 รายการที่เลือก
+                                </span>
+                            </div>
+                            <div id="liveChangePreviewChips" class="flex flex-wrap gap-2 text-xs"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2-Column Grid: Workbook Options (7 Cols) + Metadata Inspector (5 Cols) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                    <!-- Workbook & XML Options -->
+                    <div class="lg:col-span-7 studio-surface rounded-3xl border p-5 sm:p-6 space-y-4">
+                        <div class="flex items-center gap-2 pb-3 border-b border-[var(--border-color)]">
+                            <span
+                                class="w-6 h-6 rounded-lg bg-[#E11D48]/12 text-[#E11D48] font-mono text-xs font-extrabold flex items-center justify-center">
+                                01
+                            </span>
+                            <h3 class="text-sm font-extrabold uppercase tracking-wide">
+                                ตัวเลือกจัดการโครงสร้างสมุดงาน (Workbook &amp; XML Tools)
+                            </h3>
+                        </div>
+
+                        <div class="space-y-3">
+                            <label
+                                class="flex items-start justify-between gap-3 p-3.5 rounded-2xl studio-subtle border hover:border-[#E11D48]/50 cursor-pointer transition">
+                                <div class="flex items-start gap-3">
+                                    <input type="checkbox" id="optWorkbookUnlock" checked onchange="syncLivePreview()"
+                                        class="mt-1 w-4 h-4 rounded cursor-pointer">
+                                    <div>
+                                        <div class="text-sm font-bold">ปลดล็อกการป้องกันสมุดงาน &amp; Read-Only</div>
+                                        <p class="text-xs studio-muted mt-0.5 leading-relaxed">
+                                            ลบ <code class="font-mono text-[#E11D48]">&lt;workbookProtection&gt;</code>
+                                            และ <code class="font-mono text-[#E11D48]">&lt;fileSharing&gt;</code>
+                                            เพื่อให้เพิ่ม/ย้าย/เปลี่ยนชื่อชีตได้สะดวก
+                                        </p>
+                                    </div>
+                                </div>
+                                <span id="badgeWorkbookOpt"
+                                    class="px-2 py-0.5 rounded font-mono text-[10px] font-bold studio-panel border shrink-0">
+                                    READY
+                                </span>
+                            </label>
+
+                            <label
+                                class="flex items-start justify-between gap-3 p-3.5 rounded-2xl studio-subtle border hover:border-[#E11D48]/50 cursor-pointer transition">
+                                <div class="flex items-start gap-3">
+                                    <input type="checkbox" id="optUnhideSheets" checked onchange="syncLivePreview()"
+                                        class="mt-1 w-4 h-4 rounded cursor-pointer">
+                                    <div>
+                                        <div class="text-sm font-bold">แสดงชีตที่ถูกซ่อนทั้งหมด (Unhide Hidden &amp;
+                                            VeryHidden)</div>
+                                        <p class="text-xs studio-muted mt-0.5 leading-relaxed">
+                                            ปรับชีตที่มีสถานะ <code class="font-mono text-[#E11D48]">hidden</code> และ
+                                            <code class="font-mono text-[#E11D48]">veryHidden</code>
+                                            ให้กลับมาแสดงผลตามปกติ
+                                        </p>
+                                    </div>
+                                </div>
+                                <span id="badgeHiddenOpt"
+                                    class="px-2 py-0.5 rounded font-mono text-[10px] font-bold studio-panel border num-tabular shrink-0">
+                                    0 HIDDEN
+                                </span>
+                            </label>
+
+                            <label
+                                class="flex items-start justify-between gap-3 p-3.5 rounded-2xl studio-subtle border hover:border-[#E11D48]/50 cursor-pointer transition">
+                                <div class="flex items-start gap-3">
+                                    <input type="checkbox" id="optBreakLinks" onchange="syncLivePreview()"
+                                        class="mt-1 w-4 h-4 rounded cursor-pointer">
+                                    <div>
+                                        <div class="text-sm font-bold">ตัดการเชื่อมโยงไฟล์ภายนอก (Break External Links)
+                                        </div>
+                                        <p class="text-xs studio-muted mt-0.5 leading-relaxed">
+                                            ลบ <code class="font-mono text-[#E11D48]">&lt;externalReferences&gt;</code>
+                                            และไฟล์ใน <code class="font-mono text-[#E11D48]">xl/externalLinks/</code>
+                                            รวมถึงความสัมพันธ์ที่เกี่ยวข้อง
+                                        </p>
+                                    </div>
+                                </div>
+                                <span id="badgeExtLinksOpt"
+                                    class="px-2 py-0.5 rounded font-mono text-[10px] font-bold studio-panel border num-tabular shrink-0">
+                                    0 LINKS
+                                </span>
+                            </label>
+
+                            <label
+                                class="flex items-start justify-between gap-3 p-3.5 rounded-2xl studio-subtle border hover:border-[#E11D48]/50 cursor-pointer transition">
+                                <div class="flex items-start gap-3">
+                                    <input type="checkbox" id="optCleanMetadata" onchange="syncLivePreview()"
+                                        class="mt-1 w-4 h-4 rounded cursor-pointer">
+                                    <div>
+                                        <div class="text-sm font-bold">ลบข้อมูลส่วนตัวผู้สร้างไฟล์ (Clean Metadata)
+                                        </div>
+                                        <p class="text-xs studio-muted mt-0.5 leading-relaxed">
+                                            ล้างชื่อผู้สร้างเริ่มต้น ผู้แก้ไขล่าสุดก่อนหน้า ชื่อบริษัท
+                                            และชื่อโปรแกรมออกจากคุณสมบัติไฟล์ก่อนส่งต่อ
+                                        </p>
+                                    </div>
+                                </div>
+                                <span id="badgeMetaOpt"
+                                    class="px-2 py-0.5 rounded font-mono text-[10px] font-bold studio-panel border shrink-0">
+                                    PRIVACY
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Metadata Inspector -->
+                    <div class="lg:col-span-5 studio-surface rounded-3xl border overflow-hidden flex flex-col">
+                        <div
+                            class="bg-slate-950 px-5 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2 text-white">
+                            <span class="font-mono text-xs font-bold tracking-wider uppercase truncate">
+                                <i class="fa-solid fa-clock-rotate-left text-[#FB7185] mr-1.5"></i>METADATA &amp;
+                                HISTORY INSPECTOR
+                            </span>
+                            <span class="font-mono text-[10px] text-slate-400 shrink-0">core.xml &amp; app.xml</span>
+                        </div>
+
+                        <div class="p-5 flex-grow flex flex-col justify-between space-y-4">
+                            <div class="space-y-3">
+                                <div
+                                    class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl studio-subtle border text-[11px]">
+                                    <span id="metaSummaryStatus" class="font-bold">กำลังตรวจสอบคุณสมบัติไฟล์...</span>
+                                    <span id="metaFoundCountBadge"
+                                        class="px-2 py-0.5 rounded font-mono text-[10px] font-extrabold studio-panel border num-tabular shrink-0">
+                                        0/6 พบข้อมูล
+                                    </span>
+                                </div>
+
+                                <div id="metaMissingNotice"
+                                    class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/60 px-3 py-2.5 text-[11px] text-amber-900 dark:text-amber-200 flex items-start gap-2 leading-relaxed">
+                                    <i
+                                        class="fa-solid fa-triangle-exclamation text-amber-600 dark:text-amber-400 mt-0.5 shrink-0"></i>
+                                    <span id="metaMissingNoticeText">
+                                        ไม่พบข้อมูลประวัติผู้สร้างหรือผู้แก้ไขในไฟล์นี้
+                                    </span>
+                                </div>
+
+                                <div id="metadataFieldsList" class="space-y-2.5 text-xs"></div>
+                            </div>
+
+                            <div
+                                class="p-3.5 rounded-2xl bg-[#E11D48]/10 border border-[#E11D48]/20 text-[11px] studio-muted leading-relaxed">
+                                <i class="fa-solid fa-lightbulb text-[#E11D48] mr-1"></i>
+                                ติ๊กเลือก <strong
+                                    class="text-[var(--text-primary)]">"ลบข้อมูลส่วนตัวผู้สร้างไฟล์"</strong>
+                                หากต้องการล้างชื่อผู้สร้างเริ่มต้น ผู้แก้ไขล่าสุด และชื่อบริษัทก่อนส่งต่อไฟล์
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Per-Sheet Control Table -->
+                <div class="studio-surface rounded-3xl border overflow-hidden">
+                    <div
+                        class="p-5 sm:p-6 border-b border-[var(--border-color)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="flex items-center gap-2.5">
+                            <span
+                                class="w-6 h-6 rounded-lg bg-[#E11D48]/12 text-[#E11D48] font-mono text-xs font-extrabold flex items-center justify-center shrink-0">
+                                02
+                            </span>
+                            <div>
+                                <h3 class="text-sm sm:text-base font-extrabold uppercase tracking-wide">
+                                    รายการชีตทั้งหมดในไฟล์ (Selective Worksheet Control)
+                                </h3>
+                                <p class="text-xs studio-muted">
+                                    เลือกปลดล็อกเฉพาะชีตที่ต้องการ หรือสั่งลบ Data Validation รายชีตได้ทันที
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+                            <div class="relative min-w-[190px] flex-grow sm:flex-grow-0">
+                                <i
+                                    class="fa-solid fa-magnifying-glass studio-muted text-[11px] absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input id="sheetSearchInput" type="text" oninput="renderSheetTable()"
+                                    placeholder="กรองชื่อชีต..."
+                                    class="w-full h-9 pl-8 pr-3 rounded-xl studio-input border outline-none text-xs font-sans">
+                            </div>
+
+                            <button id="btnToggleAllUnlock" type="button" onclick="toggleAllUnlockSelection()"
+                                class="min-h-[36px] px-3 py-1.5 rounded-xl studio-subtle border hover:border-[#E11D48] font-bold transition cursor-pointer">
+                                เลือกปลดล็อกทุกชีต
+                            </button>
+
+                            <button id="btnToggleAllValidation" type="button" onclick="toggleAllValidationSelection()"
+                                class="min-h-[36px] px-3 py-1.5 rounded-xl studio-subtle border hover:border-[#E11D48] font-bold transition cursor-pointer">
+                                ลบ Validation ทุกชีต
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-950 text-white font-mono text-[11px] uppercase tracking-wider">
+                                    <th class="py-3.5 px-4">#</th>
+                                    <th class="py-3.5 px-4">ชื่อชีต (Worksheet)</th>
+                                    <th class="py-3.5 px-4">สถานะปัจจุบัน</th>
+                                    <th class="py-3.5 px-4 text-center">ปลดล็อกชีต (Unlock)</th>
+                                    <th class="py-3.5 px-4 text-center">ลบ Data Validation</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sheetTableBody" class="divide-y divide-[var(--border-color)]"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Execution Log -->
+                <div id="processLogBox"
+                    class="hidden rounded-3xl border border-slate-800 p-5 sm:p-6 bg-slate-950 text-white">
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800 font-mono text-xs">
+                        <span class="text-emerald-400 font-bold">
+                            <i class="fa-solid fa-terminal mr-1.5"></i>EXECUTION LOG // COMPLETED
+                        </span>
+                        <span id="outputFileNameBadge" class="text-[#FB7185] font-bold"></span>
+                    </div>
+                    <ul id="processLogList" class="space-y-1.5 font-mono text-xs text-slate-300"></ul>
+                </div>
+            </section>
+
+        </main>
+    </div>
 
     <!-- ===================================================================== -->
     <!-- TOAST NOTIFICATION                                                    -->
     <!-- ===================================================================== -->
     <div id="toast-notification" role="status" aria-live="polite"
-        class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 bg-[#141923] text-[#ECEFF4] border border-[#273040] border-l-4 border-l-[#E11D48] px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-xs font-mono max-w-[calc(100vw-2rem)]">
-        <span class="w-6 h-6 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center font-bold shrink-0">
+        class="fixed bottom-4 left-4 sm:bottom-5 sm:left-5 z-50 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 bg-slate-950 text-white border border-slate-700 border-l-4 border-l-[#E11D48] px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-xs font-mono max-w-[calc(100vw-2rem)]">
+        <span
+            class="w-6 h-6 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center font-bold shrink-0">
             <i class="fa-solid fa-check"></i>
         </span>
         <span id="toast-message" class="truncate">ดำเนินการสำเร็จ</span>
@@ -683,7 +609,7 @@
     <!-- FOOTER                                                                -->
     <!-- ===================================================================== -->
     <footer class="studio-panel border-t py-5 px-6 mt-12">
-        <div class="max-w-7xl mx-auto text-center text-xs studio-muted font-mono tracking-wide">
+        <div class="max-w-[1600px] mx-auto text-center text-xs studio-muted font-mono tracking-wide">
             &copy; 2026 Clever Tensai. All rights reserved.
         </div>
     </footer>
@@ -699,28 +625,109 @@
         const loadingBox = document.getElementById('loadingBox');
         const inspectorSection = document.getElementById('inspectorSection');
 
-        // สถานะของไฟล์ที่กำลังสแกนและจัดการในหน่วยความจำ
+        // Active workbook state held in memory
         let currentZip = null;
         let currentOriginalFile = null;
+        let currentFileExt = '';
+        let currentEngineMode = 'openxml-xml'; // 'openxml-xml' | 'xlsb-binary' | 'sheetjs-fallback'
         let inspectedSheets = [];
         let hasWorkbookProtection = false;
         let hasFileSharing = false;
         let externalLinkPaths = [];
         let inspectedMetadata = null;
+        let isExporting = false;
         let toastTimer = null;
+
+        const SUPPORTED_EXTENSIONS = new Set([
+            '.xlsx', '.xlsm', '.xlsb', '.xltx', '.xltm', '.xlam',
+            '.xls', '.ods', '.csv', '.xml'
+        ]);
+
+        const DIRECT_XML_EXTENSIONS = new Set([
+            '.xlsx', '.xlsm', '.xltx', '.xltm', '.xlam'
+        ]);
+
+        function getFileExtension(filename) {
+            const name = String(filename || '').toLowerCase();
+            const dotIdx = name.lastIndexOf('.');
+            return dotIdx >= 0 ? name.slice(dotIdx) : '';
+        }
 
         // =====================================================================
         // THEME & UI HELPERS
         // =====================================================================
-        function toggleTheme() {
-            const isDark = document.documentElement.classList.toggle('dark');
-            try {
-                localStorage.setItem('clevertensai_mixcolor_theme', isDark ? 'dark' : 'light');
-            } catch (_) {
-                // ข้ามข้อผิดพลาดกรณีถูกจำกัดการเข้าถึง localStorage ในบางบริบท
+        function detectThemeMode() {
+            const root = document.documentElement;
+            if (root.classList.contains('dark')) {
+                return root.classList.contains('dark-warm') ? 'dark-warm' : 'dark';
             }
-            showToast(isDark ? 'สลับเป็น Soft Charcoal Dark Mode แล้ว' : 'สลับเป็น Alabaster Light Mode แล้ว');
+            return 'light';
         }
+
+        function updateThemeButtonUI() {
+            const mode = detectThemeMode();
+            const isDark = mode === 'dark' || mode === 'dark-warm';
+            const icon = document.getElementById('themeToggleIcon');
+            const label = document.getElementById('themeToggleLabel');
+            const hint = document.getElementById('themeToggleHint');
+
+            if (icon) {
+                icon.className = isDark
+                    ? 'fa-solid fa-sun w-4 text-center text-amber-300 shrink-0'
+                    : 'fa-solid fa-moon w-4 text-center text-slate-600 shrink-0';
+            }
+            if (label) {
+                label.textContent = mode === 'dark-warm'
+                    ? 'โหมดกลางคืน (เทาอมอุ่น)'
+                    : isDark
+                        ? 'โหมดกลางคืน'
+                        : 'โหมดสว่าง';
+            }
+            if (hint) {
+                hint.textContent = isDark
+                    ? 'กดเพื่อเปลี่ยนเป็นโหมดกลางวัน'
+                    : 'กดเพื่อเปลี่ยนเป็นโหมดกลางคืน';
+            }
+        }
+
+        function toggleTheme() {
+            const root = document.documentElement;
+            const isCurrentlyDark = root.classList.contains('dark');
+
+            if (isCurrentlyDark) {
+                root.classList.remove('dark', 'dark-warm');
+            } else {
+                root.classList.add('dark');
+            }
+
+            try {
+                localStorage.setItem('clevertensai_mixcolor_theme', isCurrentlyDark ? 'light' : 'dark');
+            } catch (_) {
+                // Ignore restricted storage access
+            }
+
+            updateThemeButtonUI();
+            showToast(!isCurrentlyDark ? 'Velvet Midnight Dark Mode' : 'Alabaster Light Mode');
+        }
+
+        function setDarkToneVariant(variant) {
+            const isWarm = variant === 'warm';
+            document.documentElement.classList.toggle('dark-warm', isWarm);
+            const btnGraphite = document.getElementById('darkToneBtn-graphite');
+            const btnWarm = document.getElementById('darkToneBtn-warm');
+            if (btnGraphite && btnWarm) {
+                btnGraphite.className = `py-2 px-2 rounded-xl text-xs font-bold border transition cursor-pointer ${!isWarm
+                    ? 'border-[#E11D48] bg-[#E11D48]/15 text-[#FB7185]'
+                    : 'studio-subtle hover:border-[#E11D48]'}`;
+                btnWarm.className = `py-2 px-2 rounded-xl text-xs font-bold border transition cursor-pointer ${isWarm
+                    ? 'border-[#E11D48] bg-[#E11D48]/15 text-[#FB7185]'
+                    : 'studio-subtle hover:border-[#E11D48]'}`;
+            }
+            updateThemeButtonUI();
+            showToast(isWarm ? 'โทน 2: Warm Espresso Slate (เทาอมอุ่น)' : 'โทน 1: Velvet Midnight (เทาควันบุหรี่)');
+        }
+
+        updateThemeButtonUI();
 
         function showToast(message) {
             const toast = document.getElementById('toast-notification');
@@ -756,6 +763,8 @@
             if (searchEl) searchEl.value = '';
             currentZip = null;
             currentOriginalFile = null;
+            currentFileExt = '';
+            currentEngineMode = 'openxml-xml';
             inspectedSheets = [];
             hasWorkbookProtection = false;
             hasFileSharing = false;
@@ -823,7 +832,7 @@
         });
 
         // =====================================================================
-        // XML PARSING & SAFE RESOLUTION HELPERS
+        // XML & ZIP PATH HELPERS
         // =====================================================================
         function parseXmlStrict(xmlStr, label) {
             const parser = new DOMParser();
@@ -835,6 +844,53 @@
             return doc;
         }
 
+        function getTagLocalName(el) {
+            if (!el) return '';
+            if (el.localName) return el.localName;
+            const raw = String(el.nodeName || el.tagName || '');
+            const idx = raw.indexOf(':');
+            return idx >= 0 ? raw.slice(idx + 1) : raw;
+        }
+
+        function normalizeZipPath(rawPath) {
+            return String(rawPath || '')
+                .replace(/\\/g, '/')
+                .replace(/^\/+/, '')
+                .replace(/^\.\//, '');
+        }
+
+        function findZipEntryCaseInsensitive(zip, targetPath) {
+            if (!zip || !targetPath) return null;
+            const normalizedTarget = normalizeZipPath(targetPath).toLowerCase();
+            let matched = null;
+
+            zip.forEach((relativePath, entryObj) => {
+                if (!matched && !entryObj.dir && normalizeZipPath(relativePath).toLowerCase() === normalizedTarget) {
+                    matched = {path: relativePath, entry: entryObj};
+                }
+            });
+
+            if (matched) return matched;
+
+            const withXl = normalizedTarget.startsWith('xl/') ? normalizedTarget : `xl/${normalizedTarget}`;
+            zip.forEach((relativePath, entryObj) => {
+                if (!matched && !entryObj.dir && normalizeZipPath(relativePath).toLowerCase() === withXl) {
+                    matched = {path: relativePath, entry: entryObj};
+                }
+            });
+
+            return matched;
+        }
+
+        function normalizeRelsTarget(rawTarget) {
+            const clean = normalizeZipPath(rawTarget);
+            if (!clean) return '';
+            if (/^xl\//i.test(clean)) {
+                return clean;
+            }
+            return `xl/${clean}`;
+        }
+
         function resolveSheetXmlPath(rId, rIdToTarget, fallbackIndex) {
             if (rId && rIdToTarget[rId]) {
                 return rIdToTarget[rId];
@@ -844,25 +900,18 @@
                 `xl/worksheets/sheet${fallbackIndex}.XML`
             ];
             for (const c of candidates) {
-                if (currentZip && currentZip.file(c)) return c;
+                if (currentZip && findZipEntryCaseInsensitive(currentZip, c)) return c;
             }
             return `xl/worksheets/sheet${fallbackIndex}.xml`;
         }
 
-        function normalizeRelsTarget(rawTarget) {
-            const clean = String(rawTarget || '').replace(/^\/+/, '');
-            if (clean.toLowerCase().startsWith('xl/')) {
-                return clean;
-            }
-            return 'xl/' + clean;
-        }
-
         function removeElementsByLocalName(root, localName) {
             if (!root) return 0;
+            const targetLower = String(localName || '').toLowerCase();
             const all = Array.from(root.getElementsByTagName('*'));
             let removed = 0;
             all.forEach((el) => {
-                if (el.localName === localName && el.parentNode) {
+                if (getTagLocalName(el).toLowerCase() === targetLower && el.parentNode) {
                     el.parentNode.removeChild(el);
                     removed++;
                 }
@@ -872,8 +921,9 @@
 
         function countElementsByLocalName(root, localName) {
             if (!root) return 0;
+            const targetLower = String(localName || '').toLowerCase();
             const all = Array.from(root.getElementsByTagName('*'));
-            return all.filter((el) => el.localName === localName).length;
+            return all.filter((el) => getTagLocalName(el).toLowerCase() === targetLower).length;
         }
 
         function getFirstElementTextByLocalNames(root, candidateNames) {
@@ -882,8 +932,8 @@
             for (const targetName of candidateNames) {
                 const lowerTarget = String(targetName).toLowerCase();
                 const found = all.find((el) => {
-                    const local = (el.localName || '').toLowerCase();
-                    const node = (el.nodeName || '').toLowerCase();
+                    const local = getTagLocalName(el).toLowerCase();
+                    const node = String(el.nodeName || '').toLowerCase();
                     return local === lowerTarget || node === lowerTarget || node.endsWith(':' + lowerTarget);
                 });
                 if (found && (found.textContent || '').trim() !== '') {
@@ -899,8 +949,8 @@
             const all = Array.from(root.getElementsByTagName('*'));
             let cleared = 0;
             all.forEach((el) => {
-                const local = (el.localName || '').toLowerCase();
-                const node = (el.nodeName || '').toLowerCase();
+                const local = getTagLocalName(el).toLowerCase();
+                const node = String(el.nodeName || '').toLowerCase();
                 const matched = lowerTargets.has(local) || Array.from(lowerTargets).some((t) => node.endsWith(':' + t));
                 if (matched && (el.textContent || '').length > 0) {
                     el.textContent = '';
@@ -924,10 +974,118 @@
                         minute: '2-digit'
                     });
                 } catch (_) {
-                    // ข้ามไปใช้การจัดรูปแบบข้อความสำรองหากเบราว์เซอร์ไม่รองรับ locale
+                    // Fallback if locale formatting is unavailable
                 }
             }
             return clean.replace('T', ' ').replace('Z', '');
+        }
+
+        // =====================================================================
+        // SAMPLE DEMO GENERATOR FOR INSTANT PREVIEW TESTING
+        // =====================================================================
+        async function loadSampleWorkbookDemo() {
+            if (typeof JSZip === 'undefined') {
+                showError('ไม่พบไลบรารี JSZip สำหรับสร้างไฟล์ตัวอย่าง');
+                return;
+            }
+
+            try {
+                const zip = new JSZip();
+
+                zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.ms-excel.sheet.macroEnabled.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/externalLinks/externalLink1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.externalLink+xml"/>
+  <Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+  <Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>
+</Types>`);
+
+                zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>
+</Relationships>`);
+
+                zip.file('xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/>
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/externalLink" Target="externalLinks/externalLink1.xml"/>
+</Relationships>`);
+
+                zip.file('xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <workbookProtection lockStructure="1" lockWindows="1"/>
+  <fileSharing readOnlyRecommended="1"/>
+  <sheets>
+    <sheet name="Summary_Report" sheetId="1" r:id="rId1"/>
+    <sheet name="Hidden_Cost_Sheet" sheetId="2" state="hidden" r:id="rId2"/>
+    <sheet name="VeryHidden_Config" sheetId="3" state="veryHidden" r:id="rId3"/>
+  </sheets>
+  <externalReferences>
+    <externalReference r:id="rId4"/>
+  </externalReferences>
+</workbook>`);
+
+                zip.file('xl/worksheets/sheet1.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData/>
+  <sheetProtection sheet="1" objects="1" scenarios="1"/>
+  <dataValidations count="2">
+    <dataValidation type="list" allowBlank="1" sqref="B2:B20"/>
+    <dataValidation type="whole" allowBlank="1" sqref="C2:C20"/>
+  </dataValidations>
+</worksheet>`);
+
+                zip.file('xl/worksheets/sheet2.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData/>
+  <sheetProtection sheet="1"/>
+</worksheet>`);
+
+                zip.file('xl/worksheets/sheet3.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData/>
+</worksheet>`);
+
+                zip.file('xl/externalLinks/externalLink1.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<externalLink xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"/>`);
+
+                zip.file('docProps/core.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/">
+  <dc:creator>Somchai Studio</dc:creator>
+  <cp:lastModifiedBy>Finance Reviewer</cp:lastModifiedBy>
+  <dcterms:modified>2026-12-03T08:30:00Z</dcterms:modified>
+  <cp:revision>4</cp:revision>
+</cp:coreProperties>`);
+
+                zip.file('docProps/app.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">
+  <Application>Microsoft Excel</Application>
+  <Company>Clever Tensai Lab</Company>
+</Properties>`);
+
+                const blob = await zip.generateAsync({
+                    type: 'blob',
+                    mimeType: 'application/vnd.ms-excel.sheet.macroEnabled.12'
+                });
+                const sampleFile = new File([blob], 'Sample_Locked_Budget.xlsm', {
+                    type: 'application/vnd.ms-excel.sheet.macroEnabled.12'
+                });
+
+                await inspectExcelFile(sampleFile);
+                showToast('โหลดไฟล์ตัวอย่าง Sample_Locked_Budget.xlsm เรียบร้อยแล้ว');
+            } catch (err) {
+                console.error('Sample Demo Error:', err);
+                showError('ไม่สามารถสร้างไฟล์ตัวอย่างได้: ' + (err.message || 'Unknown error'));
+            }
         }
 
         // =====================================================================
@@ -937,18 +1095,10 @@
             hideError();
 
             const fileName = file.name;
-            const lowerName = fileName.toLowerCase();
-            if (!lowerName.endsWith('.xlsx') && !lowerName.endsWith('.xlsm')) {
-                if (lowerName.endsWith('.xls')) {
-                    showError('ไม่รองรับไฟล์ .xls (Excel 97-2003) กรุณาบันทึกเป็น .xlsx หรือ .xlsm ก่อนใช้งาน');
-                } else {
-                    showError('รูปแบบไฟล์ไม่ถูกต้อง กรุณาเลือกไฟล์นามสกุล .xlsx หรือ .xlsm เท่านั้น');
-                }
-                return;
-            }
+            const ext = getFileExtension(fileName);
 
-            if (typeof JSZip === 'undefined') {
-                showError('ไม่พบไลบรารี JSZip สำหรับอ่านไฟล์ Excel');
+            if (!SUPPORTED_EXTENSIONS.has(ext)) {
+                showError('ไม่รองรับนามสกุลไฟล์นี้ กรุณาเลือกไฟล์ .xlsx, .xlsm, .xlsb, .xltx, .xltm, .xlam, .xls, .ods, .csv หรือ .xml');
                 return;
             }
 
@@ -959,134 +1109,210 @@
 
             try {
                 const arrayBuffer = await file.arrayBuffer();
-
-                // ตรวจสอบ Magic Bytes "PK" (0x50, 0x4B) เพื่อดักจับไฟล์ที่เข้ารหัสเปิดไฟล์
-                const headerBytes = new Uint8Array(arrayBuffer.slice(0, 4));
-                if (headerBytes[0] !== 0x50 || headerBytes[1] !== 0x4B) {
-                    throw new Error('ไฟล์นี้ถูกเข้ารหัสป้องกันการเปิดไฟล์ (Password to Open / Encryption) โครงสร้าง XML ถูกเข้ารหัสไว้ จึงไม่สามารถปลดล็อกในระดับ XML ได้');
-                }
-
-                const zip = await JSZip.loadAsync(arrayBuffer);
-                const workbookFile = zip.file('xl/workbook.xml');
-                if (!workbookFile) {
-                    throw new Error('ไม่พบไฟล์ xl/workbook.xml ภายในโครงสร้างไฟล์ Excel');
-                }
-
-                currentZip = zip;
                 currentOriginalFile = file;
+                currentFileExt = ext;
+                currentZip = null;
+                inspectedSheets = [];
+                hasWorkbookProtection = false;
+                hasFileSharing = false;
+                externalLinkPaths = [];
 
-                const workbookXmlStr = await workbookFile.async('string');
-                const workbookDoc = parseXmlStrict(workbookXmlStr, 'xl/workbook.xml');
+                const headerBytes = new Uint8Array(arrayBuffer.slice(0, 8));
+                const isZipContainer = headerBytes[0] === 0x50 && headerBytes[1] === 0x4B;
 
-                hasWorkbookProtection = countElementsByLocalName(workbookDoc, 'workbookProtection') > 0;
-                hasFileSharing = countElementsByLocalName(workbookDoc, 'fileSharing') > 0;
+                // Detect OLE2 Compound File Binary (.xls / legacy encrypted Excel)
+                const isOle2Compound =
+                    headerBytes[0] === 0xD0 && headerBytes[1] === 0xCF &&
+                    headerBytes[2] === 0x11 && headerBytes[3] === 0xE0;
 
-                // อ่าน Relationships เพื่อจับคู่ r:id กับไฟล์ชีตและ external links
-                const relsFile = zip.file('xl/_rels/workbook.xml.rels');
-                const rIdToTarget = {};
-                if (relsFile) {
-                    const relsXmlStr = await relsFile.async('string');
-                    const relsDoc = parseXmlStrict(relsXmlStr, 'xl/_rels/workbook.xml.rels');
-                    const relNodes = Array.from(relsDoc.getElementsByTagName('*')).filter((el) => el.localName === 'Relationship');
-                    relNodes.forEach((relEl) => {
-                        const relId = relEl.getAttribute('Id');
-                        const target = relEl.getAttribute('Target');
-                        if (relId && target) {
-                            rIdToTarget[relId] = normalizeRelsTarget(target);
+                if (!isZipContainer && ext !== '.xls' && ext !== '.csv' && ext !== '.xml') {
+                    throw new Error(`ไฟล์ ${ext.toUpperCase()} นี้ถูกเข้ารหัสป้องกันการเปิดไฟล์ (Password to Open / Encryption) หรือไม่เป็นโครงสร้างที่รองรับ จึงไม่สามารถอ่านโครงสร้างในเบราว์เซอร์ได้`);
+                }
+
+                // 1. Direct XML path for OpenXML ZIP formats (.xlsx, .xlsm, .xltx, .xltm, .xlam)
+                if (isZipContainer && DIRECT_XML_EXTENSIONS.has(ext)) {
+                    if (typeof JSZip === 'undefined') {
+                        throw new Error('ไม่พบไลบรารี JSZip สำหรับอ่านไฟล์ Excel');
+                    }
+
+                    currentEngineMode = 'openxml-xml';
+                    const zip = await JSZip.loadAsync(arrayBuffer);
+                    const workbookFound = findZipEntryCaseInsensitive(zip, 'xl/workbook.xml');
+                    if (!workbookFound) {
+                        throw new Error('ไม่พบไฟล์ xl/workbook.xml ภายในโครงสร้างไฟล์ Excel');
+                    }
+
+                    currentZip = zip;
+                    const workbookXmlStr = await workbookFound.entry.async('string');
+                    const workbookDoc = parseXmlStrict(workbookXmlStr, workbookFound.path);
+
+                    hasWorkbookProtection = countElementsByLocalName(workbookDoc, 'workbookProtection') > 0;
+                    hasFileSharing = countElementsByLocalName(workbookDoc, 'fileSharing') > 0;
+
+                    const relsFound = findZipEntryCaseInsensitive(zip, 'xl/_rels/workbook.xml.rels');
+                    const rIdToTarget = {};
+                    if (relsFound) {
+                        const relsXmlStr = await relsFound.entry.async('string');
+                        const relsDoc = parseXmlStrict(relsXmlStr, relsFound.path);
+                        const relNodes = Array.from(relsDoc.getElementsByTagName('*')).filter((el) => getTagLocalName(el).toLowerCase() === 'relationship');
+                        relNodes.forEach((relEl) => {
+                            const relId = relEl.getAttribute('Id');
+                            const target = relEl.getAttribute('Target');
+                            if (relId && target) {
+                                rIdToTarget[relId] = normalizeRelsTarget(target);
+                            }
+                        });
+                    }
+
+                    const sheetElements = Array.from(workbookDoc.getElementsByTagName('*')).filter((el) => getTagLocalName(el).toLowerCase() === 'sheet');
+                    inspectedSheets = [];
+
+                    for (let i = 0; i < sheetElements.length; i++) {
+                        const sheetEl = sheetElements[i];
+                        const name = sheetEl.getAttribute('name') || `Sheet ${i + 1}`;
+                        const rId = sheetEl.getAttribute('r:id') || sheetEl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || '';
+                        const state = sheetEl.getAttribute('state') || 'visible';
+                        const xmlPath = resolveSheetXmlPath(rId, rIdToTarget, i + 1);
+
+                        let isLocked = false;
+                        let validationCount = 0;
+
+                        const sheetFound = findZipEntryCaseInsensitive(zip, xmlPath);
+                        if (sheetFound) {
+                            const sheetXml = await sheetFound.entry.async('string');
+                            const sheetDoc = parseXmlStrict(sheetXml, sheetFound.path);
+                            isLocked = countElementsByLocalName(sheetDoc, 'sheetProtection') > 0;
+                            validationCount = countElementsByLocalName(sheetDoc, 'dataValidation');
+                        }
+
+                        inspectedSheets.push({
+                            index: i + 1,
+                            name: name,
+                            xmlPath: xmlPath,
+                            rId: rId,
+                            state: state,
+                            isLocked: isLocked,
+                            validationCount: validationCount,
+                            unlockChecked: isLocked,
+                            removeValidationChecked: false
+                        });
+                    }
+
+                    externalLinkPaths = [];
+                    zip.forEach((relativePath, entryObj) => {
+                        if (!entryObj.dir && /^xl\/externalLinks\//i.test(relativePath)) {
+                            externalLinkPaths.push(relativePath);
                         }
                     });
-                }
 
-                // ดึงรายการชีตทั้งหมดจาก workbook.xml
-                const sheetElements = Array.from(workbookDoc.getElementsByTagName('*')).filter((el) => el.localName === 'sheet');
-                inspectedSheets = [];
+                    let creator = '';
+                    let lastModifiedBy = '';
+                    let modifiedRaw = '';
+                    let modifiedDisplay = '';
+                    let revision = '';
+                    let company = '';
+                    let application = '';
+                    let hasCoreXml = false;
+                    let hasAppXml = false;
 
-                for (let i = 0; i < sheetElements.length; i++) {
-                    const sheetEl = sheetElements[i];
-                    const name = sheetEl.getAttribute('name') || `Sheet ${i + 1}`;
-                    const rId = sheetEl.getAttribute('r:id') || sheetEl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || '';
-                    const state = sheetEl.getAttribute('state') || 'visible';
-                    const xmlPath = resolveSheetXmlPath(rId, rIdToTarget, i + 1);
-
-                    let isLocked = false;
-                    let validationCount = 0;
-
-                    const sheetEntry = zip.file(xmlPath);
-                    if (sheetEntry) {
-                        const sheetXml = await sheetEntry.async('string');
-                        const sheetDoc = parseXmlStrict(sheetXml, xmlPath);
-                        isLocked = countElementsByLocalName(sheetDoc, 'sheetProtection') > 0;
-                        validationCount = countElementsByLocalName(sheetDoc, 'dataValidation');
+                    const coreFound = findZipEntryCaseInsensitive(zip, 'docProps/core.xml');
+                    if (coreFound) {
+                        hasCoreXml = true;
+                        const coreXml = await coreFound.entry.async('string');
+                        const coreDoc = parseXmlStrict(coreXml, coreFound.path);
+                        creator = getFirstElementTextByLocalNames(coreDoc, ['creator']);
+                        lastModifiedBy = getFirstElementTextByLocalNames(coreDoc, ['lastModifiedBy']);
+                        modifiedRaw = getFirstElementTextByLocalNames(coreDoc, ['modified']);
+                        modifiedDisplay = formatModifiedDate(modifiedRaw);
+                        revision = getFirstElementTextByLocalNames(coreDoc, ['revision']);
                     }
 
-                    inspectedSheets.push({
-                        index: i + 1,
-                        name: name,
-                        xmlPath: xmlPath,
-                        rId: rId,
-                        state: state,
-                        isLocked: isLocked,
-                        validationCount: validationCount,
-                        unlockChecked: isLocked,
-                        removeValidationChecked: false
+                    const appFound = findZipEntryCaseInsensitive(zip, 'docProps/app.xml');
+                    if (appFound) {
+                        hasAppXml = true;
+                        const appXml = await appFound.entry.async('string');
+                        const appDoc = parseXmlStrict(appXml, appFound.path);
+                        company = getFirstElementTextByLocalNames(appDoc, ['Company', 'company']);
+                        application = getFirstElementTextByLocalNames(appDoc, ['Application', 'application']);
+                    }
+
+                    inspectedMetadata = {
+                        creator,
+                        lastModifiedBy,
+                        modifiedRaw,
+                        modifiedDisplay,
+                        revision,
+                        company,
+                        application,
+                        hasCoreXml,
+                        hasAppXml
+                    };
+                } else {
+                    // 2. Spreadsheet fallback for .xlsb, .xls, .ods, .csv, .xml via SheetJS
+                    if (typeof XLSX === 'undefined') {
+                        throw new Error(`ไม่พบไลบรารี SheetJS สำหรับอ่านไฟล์นามสกุล ${ext.toUpperCase()}`);
+                    }
+
+                    currentEngineMode = ext === '.xlsb' ? 'xlsb-binary' : 'sheetjs-fallback';
+
+                    let wb;
+                    try {
+                        wb = XLSX.read(arrayBuffer, {type: 'array'});
+                    } catch (_) {
+                        if (isOle2Compound || ext === '.xls') {
+                            throw new Error('ไฟล์ .XLS นี้ถูกเข้ารหัสป้องกันการเปิดไฟล์ (Password to Open / Encryption) หรือใช้รูปแบบไบนารีที่เบราว์เซอร์ถอดรหัสไม่ได้');
+                        }
+                        throw new Error(`ไม่สามารถอ่านไฟล์ ${ext.toUpperCase()} ได้ — ไฟล์อาจถูกเข้ารหัสป้องกันการเปิดไฟล์หรือเสียหาย`);
+                    }
+
+                    const sheetNames = Array.isArray(wb.SheetNames) && wb.SheetNames.length > 0
+                        ? wb.SheetNames
+                        : ['Sheet1'];
+
+                    const sheetMetaList = (wb.Workbook && Array.isArray(wb.Workbook.Sheets))
+                        ? wb.Workbook.Sheets
+                        : [];
+
+                    hasWorkbookProtection = Boolean(wb.Workbook && wb.Workbook.WBProps && wb.Workbook.WBProps.workbookProtection);
+
+                    inspectedSheets = sheetNames.map((sName, idx) => {
+                        const sMeta = sheetMetaList[idx] || {};
+                        const isHiddenByFlag = sMeta.Hidden === 1 || sMeta.Hidden === 2;
+                        const stateStr = sMeta.Hidden === 2 ? 'veryHidden' : (sMeta.Hidden === 1 ? 'hidden' : 'visible');
+                        const ws = wb.Sheets ? wb.Sheets[sName] : null;
+                        const isLocked = Boolean(ws && ws['!protect']);
+
+                        return {
+                            index: idx + 1,
+                            name: sName,
+                            xmlPath: `${ext.replace('.', '').toUpperCase()} Sheet #${idx + 1}`,
+                            rId: '',
+                            state: isHiddenByFlag ? stateStr : 'visible',
+                            isLocked: isLocked,
+                            validationCount: 0,
+                            unlockChecked: isLocked,
+                            removeValidationChecked: false
+                        };
                     });
+
+                    const props = wb.Props || {};
+                    inspectedMetadata = {
+                        creator: String(props.Author || '').trim(),
+                        lastModifiedBy: String(props.LastAuthor || '').trim(),
+                        modifiedRaw: props.ModifiedDate ? String(props.ModifiedDate) : '',
+                        modifiedDisplay: props.ModifiedDate ? formatModifiedDate(props.ModifiedDate) : '',
+                        revision: String(props.Revision || '').trim(),
+                        company: String(props.Company || '').trim(),
+                        application: ext === '.xlsb' ? 'Excel Binary Workbook (.xlsb)' : `Spreadsheet (${ext.toUpperCase()})`,
+                        hasCoreXml: Boolean(props.Author || props.LastAuthor || props.ModifiedDate || props.Revision),
+                        hasAppXml: Boolean(props.Company)
+                    };
                 }
-
-                // ตรวจหาไฟล์ externalLinks ในโฟลเดอร์ xl/externalLinks/
-                externalLinkPaths = [];
-                zip.forEach((relativePath, entryObj) => {
-                    if (!entryObj.dir && /^xl\/externalLinks\//i.test(relativePath)) {
-                        externalLinkPaths.push(relativePath);
-                    }
-                });
-
-                // อ่านประวัติผู้สร้าง/ผู้แก้ไขก่อนหน้าและคุณสมบัติไฟล์จาก docProps/core.xml และ docProps/app.xml
-                let creator = '';
-                let lastModifiedBy = '';
-                let modifiedRaw = '';
-                let modifiedDisplay = '';
-                let revision = '';
-                let company = '';
-                let application = '';
-                let hasCoreXml = false;
-                let hasAppXml = false;
-
-                const coreFile = zip.file('docProps/core.xml');
-                if (coreFile) {
-                    hasCoreXml = true;
-                    const coreXml = await coreFile.async('string');
-                    const coreDoc = parseXmlStrict(coreXml, 'docProps/core.xml');
-                    creator = getFirstElementTextByLocalNames(coreDoc, ['creator']);
-                    lastModifiedBy = getFirstElementTextByLocalNames(coreDoc, ['lastModifiedBy']);
-                    modifiedRaw = getFirstElementTextByLocalNames(coreDoc, ['modified']);
-                    modifiedDisplay = formatModifiedDate(modifiedRaw);
-                    revision = getFirstElementTextByLocalNames(coreDoc, ['revision']);
-                }
-
-                const appFile = zip.file('docProps/app.xml');
-                if (appFile) {
-                    hasAppXml = true;
-                    const appXml = await appFile.async('string');
-                    const appDoc = parseXmlStrict(appXml, 'docProps/app.xml');
-                    company = getFirstElementTextByLocalNames(appDoc, ['Company', 'company']);
-                    application = getFirstElementTextByLocalNames(appDoc, ['Application', 'application']);
-                }
-
-                inspectedMetadata = {
-                    creator,
-                    lastModifiedBy,
-                    modifiedRaw,
-                    modifiedDisplay,
-                    revision,
-                    company,
-                    application,
-                    hasCoreXml,
-                    hasAppXml
-                };
 
                 renderInspectorUI({
                     fileName,
                     fileSize: file.size,
+                    ext,
                     metadata: inspectedMetadata
                 });
             } catch (err) {
@@ -1156,7 +1382,7 @@
             if (badgeEl) {
                 badgeEl.textContent = `${foundCount}/${fields.length} พบข้อมูล`;
                 badgeEl.className = foundCount > 0
-                    ? 'px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-[#E11D48]/10 text-[#E11D48] num-tabular shrink-0'
+                    ? 'px-2 py-0.5 rounded font-mono text-[10px] font-extrabold bg-[#E11D48]/12 text-[#E11D48] num-tabular shrink-0'
                     : 'px-2 py-0.5 rounded font-mono text-[10px] font-bold studio-panel border num-tabular shrink-0';
             }
 
@@ -1201,7 +1427,7 @@
                         <div class="p-3 rounded-2xl studio-subtle border flex items-center justify-between gap-3">
                             <div class="min-w-0">
                                 <div class="text-[11px] font-mono studio-muted">${escapeHtml(f.label)}</div>
-                                <div class="font-semibold ${f.mono ? 'font-mono num-tabular' : ''} truncate mt-0.5">
+                                <div class="font-bold ${f.mono ? 'font-mono num-tabular' : ''} truncate mt-0.5">
                                     ${escapeHtml(f.value)}
                                 </div>
                             </div>
@@ -1234,7 +1460,25 @@
 
             document.getElementById('fileNameDisplay').textContent = info.fileName;
             document.getElementById('fileNameDisplay').title = info.fileName;
-            document.getElementById('fileSizeDisplay').textContent = `ORIGINAL FILE SIZE: ${formatBytes(info.fileSize)}`;
+            document.getElementById('fileSizeDisplay').textContent = `ORIGINAL FILE SIZE: ${formatBytes(info.fileSize)} • FORMAT: ${(info.ext || '').toUpperCase()}`;
+
+            const fmtBadge = document.getElementById('fileFormatBadge');
+            const compatBanner = document.getElementById('formatCompatibilityBanner');
+            const compatText = document.getElementById('formatCompatibilityText');
+
+            if (currentEngineMode === 'openxml-xml') {
+                if (fmtBadge) fmtBadge.textContent = `OPENXML (${(info.ext || '.xlsx').toUpperCase()}) • FULL XML EDIT`;
+                if (compatBanner) compatBanner.className = 'rounded-2xl bg-emerald-500/10 border border-emerald-500/25 px-4 py-3 text-xs flex items-start gap-2.5 leading-relaxed';
+                if (compatText) compatText.innerHTML = `<strong class="text-emerald-700 dark:text-emerald-400">รองรับเต็มรูปแบบ (Direct XML Edit):</strong> แก้ไข <code class="font-mono">workbook.xml</code>, ชีต, <code class="font-mono">externalLinks</code> และ Metadata ในระดับ XML โดยตรง พร้อมคงโครงสร้างเดิมของไฟล์ ${(info.ext || '').toUpperCase()}`;
+            } else if (currentEngineMode === 'xlsb-binary') {
+                if (fmtBadge) fmtBadge.textContent = 'XLSB BINARY • CONVERT TO .XLSX';
+                if (compatBanner) compatBanner.className = 'rounded-2xl bg-amber-50 dark:bg-amber-950/35 border border-amber-300 dark:border-amber-800/60 px-4 py-3 text-xs text-amber-950 dark:text-amber-200 flex items-start gap-2.5 leading-relaxed';
+                if (compatText) compatText.innerHTML = `<strong>ไฟล์ไบนารี (.XLSB):</strong> โครงสร้างชีตภายในเป็นรูปแบบ BIFF12 Binary จึงอ่านชีตและส่งออกเป็นไฟล์ <strong class="font-mono">.xlsx</strong> ที่ปลดล็อกและเปิดชีตให้พร้อมแก้ไขต่อได้ทันที`;
+            } else {
+                if (fmtBadge) fmtBadge.textContent = `${(info.ext || '').toUpperCase()} • CONVERT TO .XLSX`;
+                if (compatBanner) compatBanner.className = 'rounded-2xl bg-amber-50 dark:bg-amber-950/35 border border-amber-300 dark:border-amber-800/60 px-4 py-3 text-xs text-amber-950 dark:text-amber-200 flex items-start gap-2.5 leading-relaxed';
+                if (compatText) compatText.innerHTML = `<strong>ไฟล์ตระกูล ${(info.ext || '').toUpperCase()}:</strong> อ่านชีตและข้อมูลตารางผ่านเบราว์เซอร์ และส่งออกเป็นไฟล์ <strong class="font-mono">.xlsx</strong> ที่ปลดล็อกชีตให้พร้อมใช้งานต่อได้`;
+            }
 
             const lockedCount = inspectedSheets.filter((s) => s.isLocked).length;
             const hiddenCount = inspectedSheets.filter((s) => s.state === 'hidden' || s.state === 'veryHidden').length;
@@ -1246,10 +1490,10 @@
             const wbLockEl = document.getElementById('statWorkbookLock');
             if (hasWorkbookProtection || hasFileSharing) {
                 wbLockEl.textContent = 'พบการล็อกสมุดงาน';
-                wbLockEl.className = 'text-sm font-bold text-[#E11D48] mt-1.5';
+                wbLockEl.className = 'text-sm font-extrabold text-[#E11D48] mt-1.5';
             } else {
                 wbLockEl.textContent = 'ปกติ (ไม่ได้ล็อก)';
-                wbLockEl.className = 'text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-1.5';
+                wbLockEl.className = 'text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-1.5';
             }
 
             const badgeWorkbookOpt = document.getElementById('badgeWorkbookOpt');
@@ -1280,13 +1524,27 @@
             syncLivePreview();
         }
 
+        function onSheetUnlockToggle(sheetIndex, checked) {
+            if (!inspectedSheets[sheetIndex]) return;
+            inspectedSheets[sheetIndex].unlockChecked = Boolean(checked);
+            syncLivePreview();
+            syncSelectAllButtons();
+        }
+
+        function onSheetValidationToggle(sheetIndex, checked) {
+            if (!inspectedSheets[sheetIndex]) return;
+            inspectedSheets[sheetIndex].removeValidationChecked = Boolean(checked);
+            syncLivePreview();
+            syncSelectAllButtons();
+        }
+
         function renderSheetTable() {
             const tbody = document.getElementById('sheetTableBody');
             const query = String(document.getElementById('sheetSearchInput')?.value || '').trim().toLowerCase();
 
             const filtered = inspectedSheets
-                .map((sheet, idx) => ({ sheet, idx }))
-                .filter(({ sheet }) => {
+                .map((sheet, idx) => ({sheet, idx}))
+                .filter(({sheet}) => {
                     if (!query) return true;
                     return sheet.name.toLowerCase().includes(query) || sheet.xmlPath.toLowerCase().includes(query);
                 });
@@ -1297,22 +1555,22 @@
                 return;
             }
 
-            tbody.innerHTML = filtered.map(({ sheet, idx }) => {
+            tbody.innerHTML = filtered.map(({sheet, idx}) => {
                 const badges = [];
                 if (sheet.isLocked) {
-                    badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#E11D48]/10 text-[#E11D48] font-mono text-[11px] font-bold"><i class="fa-solid fa-lock text-[10px]"></i>LOCKED</span>`);
+                    badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#E11D48]/12 text-[#E11D48] font-mono text-[11px] font-bold"><i class="fa-solid fa-lock text-[10px]"></i>LOCKED</span>`);
                 } else {
-                    badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono text-[11px]"><i class="fa-solid fa-lock-open text-[10px]"></i>UNLOCKED</span>`);
+                    badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-mono text-[11px]"><i class="fa-solid fa-lock-open text-[10px]"></i>UNLOCKED</span>`);
                 }
 
                 if (sheet.state === 'veryHidden') {
-                    badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-600 dark:text-purple-300 font-mono text-[11px] font-bold"><i class="fa-solid fa-eye-slash text-[10px]"></i>VERY HIDDEN</span>`);
+                    badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-700 dark:text-purple-300 font-mono text-[11px] font-bold"><i class="fa-solid fa-eye-slash text-[10px]"></i>VERY HIDDEN</span>`);
                 } else if (sheet.state === 'hidden') {
-                    badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-300 font-mono text-[11px] font-bold"><i class="fa-solid fa-eye-slash text-[10px]"></i>HIDDEN</span>`);
+                    badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 font-mono text-[11px] font-bold"><i class="fa-solid fa-eye-slash text-[10px]"></i>HIDDEN</span>`);
                 }
 
                 if (sheet.validationCount > 0) {
-                    badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-600 dark:text-blue-300 font-mono text-[11px]"><i class="fa-solid fa-list-ul text-[10px]"></i>${sheet.validationCount} VALIDATION</span>`);
+                    badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-700 dark:text-blue-300 font-mono text-[11px]"><i class="fa-solid fa-list-ul text-[10px]"></i>${sheet.validationCount} VALIDATION</span>`);
                 }
 
                 return `
@@ -1328,7 +1586,7 @@
                         <td class="py-3.5 px-4 text-center">
                             <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
                                 <input type="checkbox" ${sheet.unlockChecked ? 'checked' : ''}
-                                    onchange="inspectedSheets[${idx}].unlockChecked = this.checked; syncLivePreview(); syncSelectAllButtons();"
+                                    onchange="onSheetUnlockToggle(${idx}, this.checked)"
                                     class="w-4 h-4 rounded cursor-pointer">
                                 <span class="text-xs font-mono ${sheet.unlockChecked ? 'text-[#E11D48] font-bold' : 'studio-muted'}">
                                     ${sheet.unlockChecked ? 'ปลดล็อก' : 'ข้าม'}
@@ -1338,9 +1596,9 @@
                         <td class="py-3.5 px-4 text-center">
                             <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
                                 <input type="checkbox" ${sheet.removeValidationChecked ? 'checked' : ''}
-                                    onchange="inspectedSheets[${idx}].removeValidationChecked = this.checked; syncLivePreview(); syncSelectAllButtons();"
+                                    onchange="onSheetValidationToggle(${idx}, this.checked)"
                                     class="w-4 h-4 rounded cursor-pointer">
-                                <span class="text-xs font-mono ${sheet.removeValidationChecked ? 'text-blue-600 dark:text-blue-400 font-bold' : 'studio-muted'}">
+                                <span class="text-xs font-mono ${sheet.removeValidationChecked ? 'text-blue-700 dark:text-blue-400 font-bold' : 'studio-muted'}">
                                     ${sheet.removeValidationChecked ? 'ลบ Validation' : (sheet.validationCount > 0 ? `มี ${sheet.validationCount}` : 'ไม่มี')}
                                 </span>
                             </label>
@@ -1412,32 +1670,32 @@
 
             if (optWb && (hasWorkbookProtection || hasFileSharing)) {
                 actionUnits++;
-                chips.push(`<span class="px-2.5 py-1 rounded-xl bg-[#E11D48]/10 text-[#E11D48] font-mono text-[11px] font-semibold"><i class="fa-solid fa-book-open mr-1"></i>ปลดล็อกสมุดงาน / Read-Only</span>`);
+                chips.push(`<span class="px-2.5 py-1 rounded-xl bg-[#E11D48]/12 text-[#E11D48] font-mono text-[11px] font-bold"><i class="fa-solid fa-book-open mr-1"></i>ปลดล็อกสมุดงาน / Read-Only</span>`);
             }
 
             if (unlockSelectedCount > 0) {
                 actionUnits += unlockSelectedCount;
-                chips.push(`<span class="px-2.5 py-1 rounded-xl bg-[#E11D48]/10 text-[#E11D48] font-mono text-[11px] font-semibold"><i class="fa-solid fa-lock-open mr-1"></i>ปลดล็อก ${unlockSelectedCount} ชีต</span>`);
+                chips.push(`<span class="px-2.5 py-1 rounded-xl bg-[#E11D48]/12 text-[#E11D48] font-mono text-[11px] font-bold"><i class="fa-solid fa-lock-open mr-1"></i>ปลดล็อก ${unlockSelectedCount} ชีต</span>`);
             }
 
             if (optUnhide && hiddenSheetsCount > 0) {
                 actionUnits += hiddenSheetsCount;
-                chips.push(`<span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 font-mono text-[11px] font-semibold"><i class="fa-solid fa-eye mr-1"></i>แสดงชีตซ่อน ${hiddenSheetsCount} ชีต</span>`);
+                chips.push(`<span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 font-mono text-[11px] font-bold"><i class="fa-solid fa-eye mr-1"></i>แสดงชีตซ่อน ${hiddenSheetsCount} ชีต</span>`);
             }
 
             if (valSelectedSheets.length > 0) {
                 actionUnits += valSelectedSheets.length;
-                chips.push(`<span class="px-2.5 py-1 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-300 font-mono text-[11px] font-semibold"><i class="fa-solid fa-list-ul mr-1"></i>ลบ Validation ใน ${valSelectedSheets.length} ชีต (${valRulesCount} กฎ)</span>`);
+                chips.push(`<span class="px-2.5 py-1 rounded-xl bg-blue-500/15 text-blue-700 dark:text-blue-300 font-mono text-[11px] font-bold"><i class="fa-solid fa-list-ul mr-1"></i>ลบ Validation ใน ${valSelectedSheets.length} ชีต (${valRulesCount} กฎ)</span>`);
             }
 
             if (optLinks && extXmlCount > 0) {
                 actionUnits += extXmlCount;
-                chips.push(`<span class="px-2.5 py-1 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-300 font-mono text-[11px] font-semibold"><i class="fa-solid fa-link-slash mr-1"></i>ตัดลิงก์ภายนอก ${extXmlCount} ไฟล์</span>`);
+                chips.push(`<span class="px-2.5 py-1 rounded-xl bg-purple-500/15 text-purple-700 dark:text-purple-300 font-mono text-[11px] font-bold"><i class="fa-solid fa-link-slash mr-1"></i>ตัดลิงก์ภายนอก ${extXmlCount} ไฟล์</span>`);
             }
 
             if (optMeta) {
                 actionUnits++;
-                chips.push(`<span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono text-[11px] font-semibold"><i class="fa-solid fa-broom mr-1"></i>ล้าง Metadata ผู้สร้าง</span>`);
+                chips.push(`<span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-mono text-[11px] font-bold"><i class="fa-solid fa-broom mr-1"></i>ล้าง Metadata ผู้สร้าง</span>`);
             }
 
             totalBadge.textContent = `${actionUnits} รายการที่เลือก`;
@@ -1449,11 +1707,31 @@
             }
         }
 
+        function setExportButtonBusy(busy) {
+            isExporting = busy;
+            const btn = document.getElementById('processDownloadBtn');
+            const icon = document.getElementById('processDownloadIcon');
+            const label = document.getElementById('processDownloadLabel');
+            if (btn) btn.disabled = busy;
+            if (icon) {
+                icon.className = busy
+                    ? 'fa-solid fa-circle-notch fa-spin'
+                    : 'fa-solid fa-wand-magic-sparkles';
+            }
+            if (label) {
+                label.textContent = busy
+                    ? 'กำลังสร้างไฟล์ Excel...'
+                    : 'ประมวลผล & ดาวน์โหลดไฟล์ที่แก้ไขแล้ว';
+            }
+        }
+
         // =====================================================================
-        // STEP 2: PROCESS XML SAFELY & BUILD DOWNLOADABLE WORKBOOK
+        // STEP 2: PROCESS XML SAFELY OR CONVERT & BUILD DOWNLOADABLE FILE
         // =====================================================================
         async function buildAndDownloadExcel() {
-            if (!currentZip || !currentOriginalFile) return;
+            if (!currentOriginalFile || isExporting) return;
+
+            setExportButtonBusy(true);
 
             const optWorkbookUnlock = Boolean(document.getElementById('optWorkbookUnlock')?.checked);
             const optUnhideSheets = Boolean(document.getElementById('optUnhideSheets')?.checked);
@@ -1464,197 +1742,266 @@
             const logs = [];
 
             try {
-                // 1. แก้ไข xl/workbook.xml ด้วย DOMParser / XMLSerializer
-                const workbookFile = currentZip.file('xl/workbook.xml');
-                if (!workbookFile) {
-                    throw new Error('ไม่พบไฟล์ xl/workbook.xml สำหรับบันทึกการแก้ไข');
-                }
+                const origName = currentOriginalFile.name;
+                const lastDot = origName.lastIndexOf('.');
+                const baseName = lastDot > -1 ? origName.substring(0, lastDot) : origName;
 
-                const workbookXmlStr = await workbookFile.async('string');
-                const workbookDoc = parseXmlStrict(workbookXmlStr, 'xl/workbook.xml');
-                let workbookChanged = false;
-
-                if (optWorkbookUnlock) {
-                    const removedProt = removeElementsByLocalName(workbookDoc, 'workbookProtection');
-                    const removedShare = removeElementsByLocalName(workbookDoc, 'fileSharing');
-                    if (removedProt > 0) {
-                        workbookChanged = true;
-                        logs.push('ปลดล็อกการป้องกันโครงสร้างสมุดงาน (<workbookProtection>) สำเร็จ');
+                if (currentEngineMode === 'openxml-xml' && currentZip) {
+                    const workbookFound = findZipEntryCaseInsensitive(currentZip, 'xl/workbook.xml');
+                    if (!workbookFound) {
+                        throw new Error('ไม่พบไฟล์ xl/workbook.xml สำหรับบันทึกการแก้ไข');
                     }
-                    if (removedShare > 0) {
-                        workbookChanged = true;
-                        logs.push('ลบการตั้งค่า Read-Only / เขียนทับ (<fileSharing>) สำเร็จ');
-                    }
-                }
 
-                if (optUnhideSheets) {
-                    const sheetEls = Array.from(workbookDoc.getElementsByTagName('*')).filter((el) => el.localName === 'sheet');
-                    let unhiddenCount = 0;
-                    sheetEls.forEach((sheetEl) => {
-                        const st = (sheetEl.getAttribute('state') || '').toLowerCase();
-                        if (st === 'hidden' || st === 'veryhidden') {
-                            sheetEl.removeAttribute('state');
-                            unhiddenCount++;
+                    const workbookXmlStr = await workbookFound.entry.async('string');
+                    const workbookDoc = parseXmlStrict(workbookXmlStr, workbookFound.path);
+                    let workbookChanged = false;
+
+                    if (optWorkbookUnlock) {
+                        const removedProt = removeElementsByLocalName(workbookDoc, 'workbookProtection');
+                        const removedShare = removeElementsByLocalName(workbookDoc, 'fileSharing');
+                        if (removedProt > 0) {
+                            workbookChanged = true;
+                            logs.push('ปลดล็อกการป้องกันโครงสร้างสมุดงาน (<workbookProtection>) สำเร็จ');
                         }
-                    });
-                    if (unhiddenCount > 0) {
-                        workbookChanged = true;
-                        logs.push(`ยกเลิกการซ่อนชีต (Hidden & VeryHidden) จำนวน ${unhiddenCount} ชีตสำเร็จ`);
-                    }
-                }
-
-                const removedExtLinkTargets = new Set();
-                if (optBreakLinks && externalLinkPaths.length > 0) {
-                    const removedExtRefs = removeElementsByLocalName(workbookDoc, 'externalReferences');
-                    if (removedExtRefs > 0) {
-                        workbookChanged = true;
-                    }
-
-                    externalLinkPaths.forEach((p) => {
-                        removedExtLinkTargets.add(p.toLowerCase());
-                        currentZip.remove(p);
-                        const relPath = p.replace(/^(xl\/externalLinks\/)([^/]+)$/i, '$1_rels/$2.rels');
-                        if (relPath !== p && currentZip.file(relPath)) {
-                            currentZip.remove(relPath);
+                        if (removedShare > 0) {
+                            workbookChanged = true;
+                            logs.push('ลบการตั้งค่า Read-Only / เขียนทับ (<fileSharing>) สำเร็จ');
                         }
-                    });
+                    }
 
-                    const relsFile = currentZip.file('xl/_rels/workbook.xml.rels');
-                    if (relsFile) {
-                        const relsXmlStr = await relsFile.async('string');
-                        const relsDoc = parseXmlStrict(relsXmlStr, 'xl/_rels/workbook.xml.rels');
-                        const relEls = Array.from(relsDoc.getElementsByTagName('*')).filter((el) => el.localName === 'Relationship');
-                        let removedRels = 0;
+                    if (optUnhideSheets) {
+                        const sheetEls = Array.from(workbookDoc.getElementsByTagName('*')).filter((el) => getTagLocalName(el).toLowerCase() === 'sheet');
+                        let unhiddenCount = 0;
+                        sheetEls.forEach((sheetEl) => {
+                            const st = (sheetEl.getAttribute('state') || '').toLowerCase();
+                            if (st === 'hidden' || st === 'veryhidden') {
+                                sheetEl.removeAttribute('state');
+                                unhiddenCount++;
+                            }
+                        });
+                        if (unhiddenCount > 0) {
+                            workbookChanged = true;
+                            logs.push(`ยกเลิกการซ่อนชีต (Hidden & VeryHidden) จำนวน ${unhiddenCount} ชีตสำเร็จ`);
+                        }
+                    }
 
-                        relEls.forEach((relEl) => {
-                            const typeAttr = (relEl.getAttribute('Type') || '').toLowerCase();
-                            const targetNormalized = normalizeRelsTarget(relEl.getAttribute('Target') || '').toLowerCase();
-                            if (typeAttr.includes('externallink') || removedExtLinkTargets.has(targetNormalized)) {
-                                if (relEl.parentNode) {
-                                    relEl.parentNode.removeChild(relEl);
-                                    removedRels++;
-                                }
+                    const removedExtLinkTargets = new Set();
+                    if (optBreakLinks && externalLinkPaths.length > 0) {
+                        const removedExtRefs = removeElementsByLocalName(workbookDoc, 'externalReferences');
+                        if (removedExtRefs > 0) {
+                            workbookChanged = true;
+                        }
+
+                        externalLinkPaths.forEach((p) => {
+                            removedExtLinkTargets.add(p.toLowerCase());
+                            currentZip.remove(p);
+                            const relPath = p.replace(/^(xl\/externalLinks\/)([^/]+)$/i, '$1_rels/$2.rels');
+                            const relFound = findZipEntryCaseInsensitive(currentZip, relPath);
+                            if (relFound) {
+                                currentZip.remove(relFound.path);
                             }
                         });
 
-                        if (removedRels > 0) {
-                            currentZip.file('xl/_rels/workbook.xml.rels', serializer.serializeToString(relsDoc));
+                        const relsFound = findZipEntryCaseInsensitive(currentZip, 'xl/_rels/workbook.xml.rels');
+                        if (relsFound) {
+                            const relsXmlStr = await relsFound.entry.async('string');
+                            const relsDoc = parseXmlStrict(relsXmlStr, relsFound.path);
+                            const relEls = Array.from(relsDoc.getElementsByTagName('*')).filter((el) => getTagLocalName(el).toLowerCase() === 'relationship');
+                            let removedRels = 0;
+
+                            relEls.forEach((relEl) => {
+                                const typeAttr = (relEl.getAttribute('Type') || '').toLowerCase();
+                                const targetNormalized = normalizeRelsTarget(relEl.getAttribute('Target') || '').toLowerCase();
+                                if (typeAttr.includes('externallink') || removedExtLinkTargets.has(targetNormalized)) {
+                                    if (relEl.parentNode) {
+                                        relEl.parentNode.removeChild(relEl);
+                                        removedRels++;
+                                    }
+                                }
+                            });
+
+                            if (removedRels > 0) {
+                                currentZip.file(relsFound.path, serializer.serializeToString(relsDoc));
+                            }
+                        }
+
+                        logs.push(`ตัดการเชื่อมโยงไฟล์ภายนอก (External Links) จำนวน ${externalLinkPaths.length} รายการสำเร็จ`);
+                    }
+
+                    if (workbookChanged) {
+                        currentZip.file(workbookFound.path, serializer.serializeToString(workbookDoc));
+                    }
+
+                    let unlockedSheetCounter = 0;
+                    let removedValidationCounter = 0;
+
+                    for (const sheet of inspectedSheets) {
+                        const sheetFound = findZipEntryCaseInsensitive(currentZip, sheet.xmlPath);
+                        if (!sheetFound) continue;
+
+                        const sheetXmlStr = await sheetFound.entry.async('string');
+                        const sheetDoc = parseXmlStrict(sheetXmlStr, sheetFound.path);
+                        let sheetModified = false;
+
+                        if (sheet.unlockChecked) {
+                            const removedProt = removeElementsByLocalName(sheetDoc, 'sheetProtection');
+                            if (removedProt > 0) {
+                                sheetModified = true;
+                                unlockedSheetCounter++;
+                            }
+                        }
+
+                        if (sheet.removeValidationChecked) {
+                            const removedVals = removeElementsByLocalName(sheetDoc, 'dataValidations');
+                            if (removedVals > 0) {
+                                sheetModified = true;
+                                removedValidationCounter++;
+                            }
+                        }
+
+                        if (sheetModified) {
+                            currentZip.file(sheetFound.path, serializer.serializeToString(sheetDoc));
                         }
                     }
 
-                    logs.push(`ตัดการเชื่อมโยงไฟล์ภายนอก (External Links) จำนวน ${externalLinkPaths.length} รายการสำเร็จ`);
-                }
+                    if (unlockedSheetCounter > 0) {
+                        logs.push(`ปลดล็อกการป้องกันชีตจำนวน ${unlockedSheetCounter} ชีตสำเร็จ`);
+                    }
+                    if (removedValidationCounter > 0) {
+                        logs.push(`ลบตัวล็อก Data Validation ใน ${removedValidationCounter} ชีตสำเร็จ`);
+                    }
 
-                if (workbookChanged) {
-                    currentZip.file('xl/workbook.xml', serializer.serializeToString(workbookDoc));
-                }
+                    if (optCleanMetadata) {
+                        const coreFound = findZipEntryCaseInsensitive(currentZip, 'docProps/core.xml');
+                        if (coreFound) {
+                            const coreXmlStr = await coreFound.entry.async('string');
+                            const coreDoc = parseXmlStrict(coreXmlStr, coreFound.path);
+                            clearElementsTextByLocalNames(coreDoc, ['creator', 'lastModifiedBy']);
+                            currentZip.file(coreFound.path, serializer.serializeToString(coreDoc));
+                        }
 
-                // 2. แก้ไขแต่ละชีตตามตัวเลือกที่ผู้ใช้เลือก
-                let unlockedSheetCounter = 0;
-                let removedValidationCounter = 0;
+                        const appFound = findZipEntryCaseInsensitive(currentZip, 'docProps/app.xml');
+                        if (appFound) {
+                            const appXmlStr = await appFound.entry.async('string');
+                            const appDoc = parseXmlStrict(appXmlStr, appFound.path);
+                            clearElementsTextByLocalNames(appDoc, ['Company', 'Application']);
+                            currentZip.file(appFound.path, serializer.serializeToString(appDoc));
+                        }
 
-                for (const sheet of inspectedSheets) {
-                    const entry = currentZip.file(sheet.xmlPath);
-                    if (!entry) continue;
+                        logs.push('ล้างข้อมูลส่วนตัวผู้สร้างไฟล์ (Creator, LastModifiedBy, Company, Application) สำเร็จ');
+                    }
 
-                    const sheetXmlStr = await entry.async('string');
-                    const sheetDoc = parseXmlStrict(sheetXmlStr, sheet.xmlPath);
-                    let sheetModified = false;
+                    if (logs.length === 0) {
+                        logs.push('ไม่มีรายการเพิ่มเติมที่ต้องแก้ไข — ส่งออกไฟล์โครงสร้างเรียบร้อยแล้ว');
+                    }
 
-                    if (sheet.unlockChecked) {
-                        const removedProt = removeElementsByLocalName(sheetDoc, 'sheetProtection');
-                        if (removedProt > 0) {
-                            sheetModified = true;
-                            unlockedSheetCounter++;
+                    const lowerName = origName.toLowerCase();
+                    const mimeMap = {
+                        '.xlsm': 'application/vnd.ms-excel.sheet.macroEnabled.12',
+                        '.xltx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.template',
+                        '.xltm': 'application/vnd.ms-excel.template.macroEnabled.12',
+                        '.xlam': 'application/vnd.ms-excel.addin.macroEnabled.12'
+                    };
+                    const mimeType = mimeMap[lowerName.slice(lowerName.lastIndexOf('.'))]
+                        || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+                    const outputBlob = await currentZip.generateAsync({
+                        type: 'blob',
+                        mimeType: mimeType,
+                        compression: 'DEFLATE',
+                        compressionOptions: {level: 6}
+                    });
+
+                    const outName = `${baseName}_unlocked${currentFileExt || '.xlsx'}`;
+                    triggerBlobDownload(outputBlob, outName);
+
+                    const logBox = document.getElementById('processLogBox');
+                    const logList = document.getElementById('processLogList');
+                    document.getElementById('outputFileNameBadge').textContent = outName;
+                    logList.innerHTML = logs.map((item) => `<li><span class="text-emerald-400 mr-2">&gt;</span>${escapeHtml(item)}</li>`).join('');
+                    logBox.classList.remove('hidden');
+
+                    showToast(`ดาวน์โหลด "${outName}" สำเร็จแล้ว`);
+                } else {
+                    if (typeof XLSX === 'undefined') {
+                        throw new Error('ไม่พบไลบรารี SheetJS สำหรับส่งออกไฟล์');
+                    }
+
+                    const buf = await currentOriginalFile.arrayBuffer();
+                    const wb = XLSX.read(buf, {type: 'array'});
+
+                    if (wb.Workbook) {
+                        if (optWorkbookUnlock && wb.Workbook.WBProps) {
+                            delete wb.Workbook.WBProps.workbookProtection;
+                            logs.push('ล้างการป้องกันระดับสมุดงานเรียบร้อยแล้ว');
+                        }
+                        if (optUnhideSheets && Array.isArray(wb.Workbook.Sheets)) {
+                            let unhidden = 0;
+                            wb.Workbook.Sheets.forEach((sMeta) => {
+                                if (sMeta && sMeta.Hidden) {
+                                    sMeta.Hidden = 0;
+                                    unhidden++;
+                                }
+                            });
+                            if (unhidden > 0) {
+                                logs.push(`แสดงชีตที่ซ่อนจำนวน ${unhidden} ชีตในไฟล์ส่งออกเรียบร้อยแล้ว`);
+                            }
                         }
                     }
 
-                    if (sheet.removeValidationChecked) {
-                        const removedVals = removeElementsByLocalName(sheetDoc, 'dataValidations');
-                        if (removedVals > 0) {
-                            sheetModified = true;
-                            removedValidationCounter++;
+                    let unlockedCount = 0;
+                    inspectedSheets.forEach((sheet) => {
+                        const ws = wb.Sheets && wb.Sheets[sheet.name];
+                        if (ws && sheet.unlockChecked && ws['!protect']) {
+                            delete ws['!protect'];
+                            unlockedCount++;
                         }
+                    });
+                    if (unlockedCount > 0) {
+                        logs.push(`ปลดล็อกการป้องกันชีตจำนวน ${unlockedCount} ชีตเรียบร้อยแล้ว`);
                     }
 
-                    if (sheetModified) {
-                        currentZip.file(sheet.xmlPath, serializer.serializeToString(sheetDoc));
-                    }
-                }
-
-                if (unlockedSheetCounter > 0) {
-                    logs.push(`ปลดล็อกการป้องกันชีตจำนวน ${unlockedSheetCounter} ชีตสำเร็จ`);
-                }
-                if (removedValidationCounter > 0) {
-                    logs.push(`ลบตัวล็อก Data Validation ใน ${removedValidationCounter} ชีตสำเร็จ`);
-                }
-
-                // 3. ล้างข้อมูลส่วนตัวผู้สร้างไฟล์ใน docProps/core.xml และ docProps/app.xml
-                if (optCleanMetadata) {
-                    const coreFile = currentZip.file('docProps/core.xml');
-                    if (coreFile) {
-                        const coreXmlStr = await coreFile.async('string');
-                        const coreDoc = parseXmlStrict(coreXmlStr, 'docProps/core.xml');
-                        clearElementsTextByLocalNames(coreDoc, ['creator', 'lastModifiedBy']);
-                        currentZip.file('docProps/core.xml', serializer.serializeToString(coreDoc));
+                    if (optCleanMetadata) {
+                        wb.Props = {};
+                        logs.push('ล้างข้อมูล Metadata ผู้สร้างไฟล์ในไฟล์ส่งออกเรียบร้อยแล้ว');
                     }
 
-                    const appFile = currentZip.file('docProps/app.xml');
-                    if (appFile) {
-                        const appXmlStr = await appFile.async('string');
-                        const appDoc = parseXmlStrict(appXmlStr, 'docProps/app.xml');
-                        clearElementsTextByLocalNames(appDoc, ['Company', 'Application']);
-                        currentZip.file('docProps/app.xml', serializer.serializeToString(appDoc));
-                    }
+                    const wbOutArray = XLSX.write(wb, {bookType: 'xlsx', type: 'array'});
+                    const outBlob = new Blob([wbOutArray], {
+                        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                    });
+                    const outName = `${baseName}_unlocked.xlsx`;
+                    logs.push(`แปลงและส่งออกเป็น ${outName} สำเร็จ`);
 
-                    logs.push('ล้างข้อมูลส่วนตัวผู้สร้างไฟล์ (Creator, LastModifiedBy, Company, Application) สำเร็จ');
+                    triggerBlobDownload(outBlob, outName);
+
+                    const logBox = document.getElementById('processLogBox');
+                    const logList = document.getElementById('processLogList');
+                    document.getElementById('outputFileNameBadge').textContent = outName;
+                    logList.innerHTML = logs.map((item) => `<li><span class="text-emerald-400 mr-2">&gt;</span>${escapeHtml(item)}</li>`).join('');
+                    logBox.classList.remove('hidden');
+
+                    showToast(`ดาวน์โหลด "${outName}" สำเร็จแล้ว`);
                 }
-
-                if (logs.length === 0) {
-                    logs.push('ไม่มีรายการเพิ่มเติมที่ต้องแก้ไข — ส่งออกไฟล์โครงสร้างเรียบร้อยแล้ว');
-                }
-
-                // 4. สร้างไฟล์ .xlsx หรือ .xlsm และดาวน์โหลด
-                const origName = currentOriginalFile.name;
-                const lowerName = origName.toLowerCase();
-                const mimeType = lowerName.endsWith('.xlsm')
-                    ? 'application/vnd.ms-excel.sheet.macroEnabled.12'
-                    : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-
-                const outputBlob = await currentZip.generateAsync({
-                    type: 'blob',
-                    mimeType: mimeType,
-                    compression: 'DEFLATE',
-                    compressionOptions: { level: 6 }
-                });
-
-                const lastDot = origName.lastIndexOf('.');
-                const outName = lastDot > -1
-                    ? `${origName.substring(0, lastDot)}_unlocked${origName.substring(lastDot)}`
-                    : `${origName}_unlocked.xlsx`;
-
-                const url = URL.createObjectURL(outputBlob);
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = outName;
-                document.body.appendChild(link);
-                link.click();
-                setTimeout(() => {
-                    document.body.removeChild(link);
-                    URL.revokeObjectURL(url);
-                }, 150);
-
-                const logBox = document.getElementById('processLogBox');
-                const logList = document.getElementById('processLogList');
-                document.getElementById('outputFileNameBadge').textContent = outName;
-                logList.innerHTML = logs.map((item) => `<li><span class="text-emerald-400 mr-2">&gt;</span>${escapeHtml(item)}</li>`).join('');
-                logBox.classList.remove('hidden');
-
-                showToast(`ดาวน์โหลด "${outName}" สำเร็จแล้ว`);
             } catch (err) {
                 console.error('Excel Build Error:', err);
                 showError('เกิดข้อผิดพลาดระหว่างสร้างไฟล์ Excel: ' + (err.message || 'Unknown error'));
+            } finally {
+                setExportButtonBusy(false);
             }
+        }
+
+        function triggerBlobDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            setTimeout(() => {
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            }, 150);
         }
     </script>
 </body>
