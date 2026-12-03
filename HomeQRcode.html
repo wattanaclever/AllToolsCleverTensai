@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" class="text-[17px] sm:text-[17.5px]">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CLEVERTENSAI — QR Code Generator (ISO/IEC 18004) — Interactive Preview</title>
+    <title>CLEVERTENSAI — QR Code Generator (ISO/IEC 18004)</title>
 
     <!-- Early Theme Initialization (Default: Alabaster Light, persisted in localStorage) -->
     <script>
@@ -12,9 +12,11 @@
             try {
                 if (localStorage.getItem('clevertensai_mixcolor_theme') === 'dark') {
                     document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark', 'dark-warm');
                 }
             } catch (_) {
-                // Ignore storage access errors in sandboxed iframes
+                // Ignore restricted storage access in sandboxed contexts
             }
         })();
     </script>
@@ -42,21 +44,8 @@
                 theme: {
                     extend: {
                         fontFamily: {
-                            sans: ['"Space Grotesk"', '"Prompt"', 'sans-serif'],
+                            sans: ['"Prompt"', '"Space Grotesk"', 'sans-serif'],
                             mono: ['"JetBrains Mono"', 'monospace']
-                        },
-                        colors: {
-                            crimson: {
-                                50: '#FFF1F2',
-                                100: '#FFE4E6',
-                                200: '#FECDD3',
-                                300: '#FDA4AF',
-                                400: '#FB7185',
-                                500: '#E11D48',
-                                600: '#BE123C',
-                                700: '#9F1239',
-                                900: '#881337'
-                            }
                         }
                     }
                 }
@@ -69,45 +58,65 @@
         /* STUDIO DESIGN TOKENS (ALABASTER LIGHT / VELVET MIDNIGHT DARK)        */
         /* ===================================================================== */
         :root {
-            --bg-workspace: #FAF9F6;
-            --bg-stage: #F4F3EF;
+            --bg-workspace: #F6F5F2;
             --bg-panel: #FFFFFF;
-            --bg-panel-subtle: #F8FAFC;
+            --bg-panel-subtle: #F3F2EE;
             --bg-input: #FFFFFF;
-            --border-color: #E2E8F0;
+            --border-color: rgba(15, 23, 42, 0.09);
+            --border-strong: rgba(15, 23, 42, 0.16);
             --text-primary: #0F172A;
-            --text-secondary: #64748B;
+            --text-secondary: #475569;
             --accent: #E11D48;
-            --dot-pattern: rgba(15, 23, 42, 0.08);
-            --card-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.04);
+            --dot-pattern: rgba(15, 23, 42, 0.06);
+            --card-shadow: 0 14px 36px -12px rgba(15, 23, 42, 0.07), 0 0 0 1px rgba(15, 23, 42, 0.04);
         }
 
         html.dark {
-            --bg-workspace: #0A0F1D;
-            --bg-stage: #0A0F1D;
-            --bg-panel: #111827;
-            --bg-panel-subtle: #0F172A;
-            --bg-input: #0B1120;
-            --border-color: #1F2937;
-            --text-primary: #F8FAFC;
-            --text-secondary: #94A3B8;
-            --accent: #E11D48;
-            --dot-pattern: rgba(255, 255, 255, 0.07);
-            --card-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
+            --bg-workspace: #1E2025;
+            --bg-panel: #272A31;
+            --bg-panel-subtle: #30343D;
+            --bg-input: #21242B;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.15);
+            --text-primary: #DFDFE3;
+            --text-secondary: #9FA4B0;
+            --accent: #FB7185;
+            --dot-pattern: transparent;
+            --card-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
+        }
+
+        html.dark.dark-warm {
+            --bg-workspace: #22211F;
+            --bg-panel: #2C2B28;
+            --bg-panel-subtle: #363430;
+            --bg-input: #252421;
+            --border-color: rgba(255, 250, 240, 0.08);
+            --border-strong: rgba(255, 250, 240, 0.15);
+            --text-primary: #E5E3DF;
+            --text-secondary: #A8A49C;
+            --accent: #FB7185;
+            --dot-pattern: transparent;
+            --card-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 250, 240, 0.05);
         }
 
         * {
             box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
         body {
             background-color: var(--bg-workspace);
             color: var(--text-primary);
             background-image:
-                radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.06), transparent 55%),
+                radial-gradient(circle at 55% 0%, rgba(225, 29, 72, 0.045), transparent 55%),
                 radial-gradient(var(--dot-pattern) 1px, transparent 0);
             background-size: 100% 100%, 24px 24px;
-            transition: background-color 0.2s ease, color 0.2s ease;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        html.dark body {
+            background-image: none;
         }
 
         .studio-surface {
@@ -131,79 +140,78 @@
 
         .studio-input {
             background-color: var(--bg-input);
-            border-color: var(--border-color);
+            border-color: var(--border-strong);
             color: var(--text-primary);
         }
 
         .studio-input:focus {
             border-color: #E11D48;
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
         }
 
         .studio-muted {
             color: var(--text-secondary);
         }
 
-        /* Custom Scrollbar matching Studio Suite */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+        html.dark .bg-\[\#E11D48\] {
+            background-color: #C4455E !important;
         }
 
-        ::-webkit-scrollbar-track {
-            background: transparent;
+        html.dark .hover\:bg-\[\#BE123C\]:hover,
+        html.dark .hover\:bg-\[\#E11D48\]:hover {
+            background-color: #B03950 !important;
         }
 
-        ::-webkit-scrollbar-thumb {
-            background: rgba(100, 116, 139, 0.4);
-            border-radius: 999px;
+        html.dark .text-\[\#E11D48\] {
+            color: #F28B9E !important;
+        }
+
+        .num-tabular {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Balanced typographic scale & Thai/Latin line rhythm */
+        .type-section-title {
+            font-size: 0.875rem;
+            line-height: 1.4;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+        }
+
+        .type-body {
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+
+        .type-meta {
+            font-size: 0.75rem;
+            line-height: 1.5;
+        }
+
+        .type-mono-badge {
+            font-size: 0.75rem;
+            line-height: 1.25;
+            font-weight: 700;
+        }
+
+        .atelier-card {
+            transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, border-color 0.2s ease;
         }
 
         @media (hover: hover) {
-            ::-webkit-scrollbar-thumb:hover {
-                background: #E11D48;
+            .atelier-card:hover {
+                transform: translateY(-2px);
+                border-color: rgba(225, 29, 72, 0.45);
             }
-        }
-
-        /* Subtle Studio Corner Accents */
-        .studio-frame {
-            position: relative;
-        }
-
-        .studio-frame::before,
-        .studio-frame::after {
-            content: '';
-            position: absolute;
-            width: 12px;
-            height: 12px;
-            pointer-events: none;
-            opacity: 0.7;
-        }
-
-        .studio-frame::before {
-            top: 12px;
-            left: 12px;
-            border-top: 2px solid #E11D48;
-            border-left: 2px solid #E11D48;
-        }
-
-        .studio-frame::after {
-            bottom: 12px;
-            right: 12px;
-            border-bottom: 2px solid #E11D48;
-            border-right: 2px solid #E11D48;
-        }
-
-        .red-glow {
-            box-shadow: 0 8px 22px -4px rgba(225, 29, 72, 0.35);
         }
 
         /* Color Input Styling */
         input[type="color"] {
             -webkit-appearance: none;
             appearance: none;
-            width: 2.6rem;
-            height: 2.6rem;
-            border: 1px solid var(--border-color);
+            width: 2.65rem;
+            height: 2.65rem;
+            border: 1px solid var(--border-strong);
             border-radius: 0.75rem;
             padding: 0;
             background: var(--bg-input);
@@ -220,24 +228,25 @@
             border-radius: 0.5rem;
         }
 
-        /* Range Slider */
         input[type="range"] {
             accent-color: #E11D48;
         }
 
-        /* Crisp QR Rendering */
+        input[type="checkbox"] {
+            accent-color: #E11D48;
+        }
+
         #qr-canvas {
             max-width: 100%;
             max-height: 100%;
             border-radius: 0.75rem;
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
         }
 
-        /* Laser Scanline Effect */
         .scanline {
             background: linear-gradient(to bottom,
                     rgba(255, 255, 255, 0),
-                    rgba(225, 29, 72, 0.14),
+                    rgba(225, 29, 72, 0.16),
                     rgba(255, 255, 255, 0));
             animation: scan 3.5s linear infinite;
         }
@@ -251,213 +260,215 @@
                 transform: translateY(1000%);
             }
         }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.35);
+            border-radius: 999px;
+        }
+
+        @media (hover: hover) {
+            ::-webkit-scrollbar-thumb:hover {
+                background: #E11D48;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body,
+            .studio-surface,
+            .studio-panel,
+            .studio-subtle,
+            .studio-input,
+            .atelier-card,
+            .scanline {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
     </style>
 </head>
 
 <body class="min-h-screen flex flex-col overflow-x-hidden font-sans antialiased selection:bg-[#E11D48] selection:text-white">
 
     <!-- ===================================================================== -->
-    <!-- SHARED NAVBAR PLACEHOLDER (Optional external JS/Navbar.js)            -->
+    <!-- SHARED GLOBAL NAVBAR PLACEHOLDER (Optional external JS/Navbar.js)     -->
     <!-- ===================================================================== -->
     <div id="navbar-container"></div>
     <script src="JS/Navbar.js" defer onerror="this.remove()"></script>
 
     <!-- ===================================================================== -->
-    <!-- TOP STUDIO BAR                                                        -->
+    <!-- COMPACT STUDIO TOOLBAR (No redundant intro hero banner)               -->
     <!-- ===================================================================== -->
-    <header class="sticky top-0 z-30 h-14 studio-panel border-b px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2.5 backdrop-blur-md bg-opacity-95">
-        <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-8 h-8 rounded-xl bg-[#E11D48] text-white flex items-center justify-center text-sm shadow-sm shrink-0">
-                <i class="fa-solid fa-qrcode"></i>
-            </span>
-            <div class="min-w-0">
-                <div class="flex items-center gap-1.5 sm:gap-2">
-                    <span class="font-mono text-xs font-extrabold tracking-wider uppercase truncate">
-                        CLEVERTENSAI STUDIO
-                    </span>
-                    <span id="topEccBadge"
-                        class="px-2 py-0.5 rounded-md bg-[#E11D48]/12 text-[#E11D48] font-mono text-[10px] font-extrabold shrink-0">
-                        ECC M
-                    </span>
-                    <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-md studio-subtle border font-mono text-[10px] font-bold text-[#E11D48] shrink-0">
-                        QR PREVIEW
-                    </span>
+    <header class="sticky top-0 z-30 studio-panel border-b px-4 sm:px-6 lg:px-8 py-3 backdrop-blur-md bg-opacity-95">
+        <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#E11D48] to-[#FB7185] text-white flex items-center justify-center text-sm shadow-sm shrink-0">
+                    <i class="fa-solid fa-qrcode"></i>
                 </div>
-                <p class="hidden sm:block text-[11px] studio-muted truncate">
-                    QR Code Generator (ISO/IEC 18004) — เข้ารหัส UTF-8 &amp; โลโก้ 6 รูปทรง
-                </p>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm sm:text-base font-bold tracking-tight truncate">QR Code Studio</span>
+                        <span id="topEccBadge"
+                            class="px-2.5 py-0.5 rounded-lg bg-[#E11D48]/12 text-[#E11D48] font-mono type-mono-badge num-tabular shrink-0">
+                            ECC M
+                        </span>
+                        <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-lg studio-subtle border font-mono type-mono-badge studio-muted shrink-0">
+                            ISO/IEC 18004
+                        </span>
+                    </div>
+                    <p class="hidden md:block type-meta studio-muted truncate">
+                        สร้าง QR Code ข้อความ UTF-8 ลิงก์ URL และ Wi-Fi พร้อมโลโก้ตรงกลาง 6 รูปทรง
+                    </p>
+                </div>
             </div>
-        </div>
 
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button type="button" onclick="scrollToQrPreview()"
-                class="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-bold transition cursor-pointer">
-                <i class="fa-solid fa-eye text-[11px]"></i>
-                <span>ดู QR</span>
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="scrollToQrPreview()"
+                    class="lg:hidden min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white type-meta font-bold flex items-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-eye text-xs"></i>
+                    <span>ดู QR</span>
+                </button>
 
-            <button type="button" onclick="resetAllQrSettings()"
-                class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl studio-subtle border hover:border-[#E11D48] hover:text-[#E11D48] text-xs font-bold transition cursor-pointer"
-                title="รีเซ็ตค่าเริ่มต้น">
-                <i class="fa-solid fa-rotate-left text-[#E11D48]"></i>
-                <span class="hidden sm:inline">รีเซ็ต</span>
-            </button>
+                <button type="button" onclick="resetAllQrSettings()"
+                    class="min-h-[38px] px-3.5 py-1.5 rounded-xl studio-subtle border hover:border-[#E11D48] hover:text-[#E11D48] type-meta font-bold flex items-center gap-1.5 transition cursor-pointer"
+                    title="รีเซ็ตค่าเริ่มต้นทั้งหมด">
+                    <i class="fa-solid fa-rotate-left text-[#E11D48]"></i>
+                    <span class="hidden sm:inline">รีเซ็ต</span>
+                </button>
 
-            <button type="button" onclick="toggleTheme()"
-                class="w-9 h-9 rounded-xl studio-subtle border hover:border-[#E11D48] flex items-center justify-center transition cursor-pointer"
-                title="สลับโหมด Alabaster Light / Velvet Midnight">
-                <i class="fa-solid fa-moon dark:hidden text-xs text-slate-700"></i>
-                <i class="fa-solid fa-sun hidden dark:inline text-xs text-amber-300"></i>
-            </button>
+                <button id="themeToggleBtn" type="button" onclick="toggleTheme()"
+                    class="min-h-[38px] px-3.5 py-1.5 rounded-xl studio-subtle border hover:border-[#E11D48] type-meta font-bold flex items-center gap-2 transition cursor-pointer"
+                    title="สลับโหมด Alabaster Light / Velvet Midnight Dark">
+                    <i id="themeToggleIcon" class="fa-solid fa-moon text-slate-600 shrink-0"></i>
+                    <span id="themeToggleLabel" class="hidden sm:inline">โหมดสว่าง</span>
+                </button>
+
+                <!-- Dark Tone Switcher (Graphite vs Warm Espresso Slate) -->
+                <div id="darkToneSwitcherBox" class="hidden dark:inline-flex items-center gap-1 studio-subtle border rounded-xl p-0.5">
+                    <button type="button" id="darkToneBtn-graphite" onclick="setDarkToneVariant('graphite')"
+                        class="px-2.5 py-1 rounded-lg font-mono type-mono-badge transition cursor-pointer"
+                        title="โทน 1: เทาควันบุหรี่">
+                        1. เทาเข้ม
+                    </button>
+                    <button type="button" id="darkToneBtn-warm" onclick="setDarkToneVariant('warm')"
+                        class="px-2.5 py-1 rounded-lg font-mono type-mono-badge transition cursor-pointer"
+                        title="โทน 2: เทาอมอุ่น">
+                        2. เทาอุ่น
+                    </button>
+                </div>
+            </div>
         </div>
     </header>
 
     <!-- ===================================================================== -->
-    <!-- TOAST NOTIFICATION                                                    -->
-    <!-- ===================================================================== -->
-    <div id="toast-notification" role="status" aria-live="polite"
-        class="fixed bottom-4 left-4 sm:bottom-5 sm:left-5 z-50 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 bg-slate-950 text-white border border-slate-800 border-l-4 border-l-[#E11D48] px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs font-mono max-w-[calc(100vw-2rem)]">
-        <span id="toast-icon"
-            class="w-5 h-5 rounded-full bg-[#E11D48]/20 text-[#FB7185] flex items-center justify-center font-bold shrink-0">✓</span>
-        <span id="toast-message" class="truncate">ดำเนินการสำเร็จ</span>
-    </div>
-
-    <!-- ===================================================================== -->
     <!-- MAIN WORKSPACE CONTENT                                                -->
     <!-- ===================================================================== -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6">
+    <main class="flex-grow max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-        <!-- Hero Banner -->
-        <section class="studio-surface studio-frame rounded-3xl border p-5 sm:p-8">
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-                <div>
-                    <div class="flex flex-wrap items-center gap-2 mb-2.5">
-                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 dark:bg-slate-800 text-white font-mono text-[11px] font-bold tracking-wider">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#E11D48] animate-ping"></span>
-                            <span>CLEVERTENSAI DESIGN &amp; LAB</span>
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E11D48]/10 border border-[#E11D48]/25 text-[#E11D48] font-mono text-[11px] font-semibold">
-                            <i class="fa-solid fa-shield-check text-[10px]"></i>
-                            <span>ISO/IEC 18004 • UTF-8 &amp; LOGO ENGINE</span>
-                        </span>
-                    </div>
-
-                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
-                        เครื่องมือสร้าง <span class="text-[#E11D48]">QR Code</span> มาตรฐานสากล
-                    </h1>
-                    <p class="studio-muted text-xs sm:text-base mt-1.5 max-w-3xl leading-relaxed">
-                        สร้าง QR Code ข้อความภาษาไทย ลิงก์เว็บไซต์ รหัส Wi-Fi พร้อมฝังโลโก้บริษัทตรงกลาง เลือกรูปทรงและกรอบสีได้ครบ สแกนติดคมชัดบนทุกอุปกรณ์
-                    </p>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2 font-mono text-xs shrink-0">
-                    <span class="px-3 py-1.5 rounded-xl studio-subtle border font-semibold">
-                        <i class="fa-solid fa-bolt text-[#E11D48] mr-1.5"></i>100% Client-Side
-                    </span>
-                    <span class="px-3 py-1.5 rounded-xl bg-[#E11D48] text-white font-bold shadow-sm">
-                        v3.2 PREVIEW
-                    </span>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2-Column Workspace Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-7 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
             <!-- ============================================================= -->
-            <!-- ฝั่งซ้าย (7 Cols): ตั้งค่าข้อมูล โลโก้ และรูปแบบ QR Code          -->
+            <!-- LEFT COLUMN (7 COLS): DATA INPUT, CENTER LOGO & QR STYLING   -->
             <!-- ============================================================= -->
-            <div class="lg:col-span-7 studio-surface rounded-3xl border p-4 sm:p-7 space-y-6">
+            <div class="lg:col-span-7 studio-surface rounded-3xl border p-5 sm:p-7 space-y-6">
 
                 <!-- 01. ประเภทข้อมูลและช่องกรอกข้อความ -->
                 <section>
-                    <div class="flex items-center justify-between gap-2 mb-3">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-6 h-6 rounded-lg bg-[#E11D48]/12 border border-[#E11D48]/25 text-[#E11D48] font-mono text-xs font-extrabold flex items-center justify-center shrink-0">01</span>
-                            <h2 class="text-sm font-extrabold uppercase tracking-wide truncate">
-                                เลือกประเภทข้อมูล (Data Type)
+                    <div class="flex items-center justify-between gap-3 mb-3.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 h-7 rounded-lg bg-[#E11D48]/12 border border-[#E11D48]/25 text-[#E11D48] font-mono type-mono-badge num-tabular flex items-center justify-center shrink-0">01</span>
+                            <h2 class="type-section-title truncate">
+                                ประเภทข้อมูล (Data Type)
                             </h2>
                         </div>
                         <button type="button" id="clear-btn"
-                            class="min-h-[36px] px-3 py-1.5 rounded-xl studio-subtle border hover:border-[#E11D48] hover:text-[#E11D48] text-xs font-mono font-bold transition cursor-pointer flex items-center gap-1.5 shrink-0">
-                            <i class="fa-solid fa-eraser text-[11px] text-[#E11D48]"></i>
+                            class="min-h-[36px] px-3 py-1.5 rounded-xl studio-subtle border hover:border-[#E11D48] hover:text-[#E11D48] type-meta font-bold transition cursor-pointer flex items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-eraser text-xs text-[#E11D48]"></i>
                             <span>ล้างข้อความ</span>
                         </button>
                     </div>
 
-                    <!-- แท็บเลือกโหมด -->
+                    <!-- Mode Switcher Tabs -->
                     <div class="grid grid-cols-3 gap-1.5 studio-subtle p-1.5 rounded-2xl border mb-4">
                         <button type="button" id="tab-text" onclick="setMode('text')"
-                            class="tab-btn min-h-[44px] py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 sm:gap-2 transition cursor-pointer bg-[#E11D48] text-white shadow-sm">
-                            <i class="fa-solid fa-align-left"></i>
+                            class="tab-btn min-h-[42px] py-2 px-3 rounded-xl type-body font-bold flex items-center justify-center gap-2 transition cursor-pointer bg-[#E11D48] text-white shadow-sm">
+                            <i class="fa-solid fa-align-left text-xs"></i>
                             <span class="truncate">ข้อความ</span>
                         </button>
                         <button type="button" id="tab-url" onclick="setMode('url')"
-                            class="tab-btn min-h-[44px] py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-extrabold studio-muted hover:text-[var(--text-primary)] flex items-center justify-center gap-1.5 sm:gap-2 transition cursor-pointer">
-                            <i class="fa-solid fa-globe text-[#E11D48]"></i>
+                            class="tab-btn min-h-[42px] py-2 px-3 rounded-xl type-body font-bold studio-muted hover:text-[var(--text-primary)] flex items-center justify-center gap-2 transition cursor-pointer">
+                            <i class="fa-solid fa-globe text-xs text-[#E11D48]"></i>
                             <span class="truncate">ลิงก์ URL</span>
                         </button>
                         <button type="button" id="tab-wifi" onclick="setMode('wifi')"
-                            class="tab-btn min-h-[44px] py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-extrabold studio-muted hover:text-[var(--text-primary)] flex items-center justify-center gap-1.5 sm:gap-2 transition cursor-pointer">
-                            <i class="fa-solid fa-wifi text-[#E11D48]"></i>
+                            class="tab-btn min-h-[42px] py-2 px-3 rounded-xl type-body font-bold studio-muted hover:text-[var(--text-primary)] flex items-center justify-center gap-2 transition cursor-pointer">
+                            <i class="fa-solid fa-wifi text-xs text-[#E11D48]"></i>
                             <span class="truncate">Wi-Fi</span>
                         </button>
                     </div>
 
-                    <!-- กล่องกรอกข้อความทั่วไป / URL -->
+                    <!-- Standard Text / URL Input -->
                     <div id="standard-input-box">
                         <textarea id="qr-text" rows="3"
-                            placeholder="พิมพ์ข้อความภาษาไทย, อังกฤษ, ตัวเลข หรือวางลิงก์ที่นี่..."
-                            class="w-full px-4 py-3 studio-input border rounded-2xl text-sm placeholder-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[#E11D48]/20 transition resize-y"></textarea>
+                            placeholder="พิมพ์ข้อความภาษาไทย อังกฤษ ตัวเลข หรือวางลิงก์ที่นี่..."
+                            class="w-full px-4 py-3 studio-input border rounded-2xl type-body placeholder-[var(--text-secondary)] focus:outline-none transition resize-y"></textarea>
 
                         <!-- Sample Chips -->
                         <div class="flex flex-wrap items-center gap-2 mt-3">
-                            <span class="text-xs font-mono studio-muted w-full sm:w-auto">
-                                <i class="fa-solid fa-wand-magic-sparkles text-[#E11D48] mr-1"></i>ตัวอย่างทดสอบ:
+                            <span class="type-meta studio-muted font-medium mr-1">
+                                <i class="fa-solid fa-wand-magic-sparkles text-[#E11D48] mr-1"></i>ตัวอย่าง:
                             </span>
                             <button type="button" onclick="fillSample('สวัสดีครับ ทดสอบ QR Code ภาษาไทย', 'text')"
-                                class="min-h-[36px] px-3 py-1.5 rounded-xl studio-subtle hover:border-[#E11D48] border text-xs font-bold hover:text-[#E11D48] transition cursor-pointer">
+                                class="min-h-[34px] px-3 py-1 rounded-xl studio-subtle hover:border-[#E11D48] border type-meta font-semibold hover:text-[#E11D48] transition cursor-pointer">
                                 ข้อความภาษาไทย
                             </button>
                             <button type="button"
                                 onclick="fillSample('รหัสผ่าน Wi-Fi: 12345678\nชื่อเครือข่าย: Home_5G', 'text')"
-                                class="min-h-[36px] px-3 py-1.5 rounded-xl studio-subtle hover:border-[#E11D48] border text-xs font-bold hover:text-[#E11D48] transition cursor-pointer">
+                                class="min-h-[34px] px-3 py-1 rounded-xl studio-subtle hover:border-[#E11D48] border type-meta font-semibold hover:text-[#E11D48] transition cursor-pointer">
                                 ข้อความหลายบรรทัด
                             </button>
                             <button type="button" onclick="fillSample('https://www.google.com', 'url')"
-                                class="min-h-[36px] px-3 py-1.5 rounded-xl studio-subtle hover:border-[#E11D48] border text-xs font-bold hover:text-[#E11D48] transition cursor-pointer">
+                                class="min-h-[34px] px-3 py-1 rounded-xl studio-subtle hover:border-[#E11D48] border type-meta font-semibold hover:text-[#E11D48] transition cursor-pointer">
                                 ลิงก์ Google
                             </button>
                         </div>
                     </div>
 
-                    <!-- กล่องกรอกข้อมูล Wi-Fi -->
+                    <!-- Wi-Fi Payload Input -->
                     <div id="wifi-input-box"
                         class="hidden studio-subtle border rounded-2xl p-4 space-y-3.5">
                         <div>
-                            <label class="block text-xs font-extrabold font-mono uppercase mb-1.5"
+                            <label class="block type-meta font-bold mb-1.5"
                                 for="wifi-ssid">
                                 ชื่อเครือข่าย Wi-Fi (SSID)
                             </label>
                             <input type="text" id="wifi-ssid" placeholder="เช่น MyHome_WiFi_5G"
-                                class="w-full min-h-[42px] px-3.5 py-2.5 studio-input border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#E11D48]/20">
+                                class="w-full min-h-[42px] px-3.5 py-2 studio-input border rounded-xl type-body focus:outline-none transition">
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
-                                <label class="block text-xs font-extrabold font-mono uppercase mb-1.5"
+                                <label class="block type-meta font-bold mb-1.5"
                                     for="wifi-pass">
                                     รหัสผ่าน (Password)
                                 </label>
                                 <input type="text" id="wifi-pass" placeholder="รหัสผ่าน Wi-Fi"
-                                    class="w-full min-h-[42px] px-3.5 py-2.5 studio-input border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#E11D48]/20">
+                                    class="w-full min-h-[42px] px-3.5 py-2 studio-input border rounded-xl type-body focus:outline-none transition">
                             </div>
                             <div>
-                                <label class="block text-xs font-extrabold font-mono uppercase mb-1.5"
+                                <label class="block type-meta font-bold mb-1.5"
                                     for="wifi-type">
                                     ความปลอดภัย (Encryption)
                                 </label>
                                 <select id="wifi-type"
-                                    class="w-full min-h-[42px] px-3.5 py-2.5 studio-input border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#E11D48]/20 cursor-pointer">
+                                    class="w-full min-h-[42px] px-3.5 py-2 studio-input border rounded-xl type-body focus:outline-none transition cursor-pointer">
                                     <option value="WPA" selected>WPA / WPA2 (มาตรฐาน)</option>
                                     <option value="nopass">ไม่มีรหัสผ่าน (Open)</option>
                                 </select>
@@ -465,14 +476,13 @@
                         </div>
                     </div>
 
-                    <!-- Info Banner -->
+                    <!-- UTF-8 Info Note -->
                     <div
-                        class="mt-4 p-3.5 rounded-2xl bg-[#E11D48]/8 border border-[#E11D48]/20 flex items-start gap-3 text-xs leading-relaxed">
+                        class="mt-4 p-3.5 rounded-2xl bg-[#E11D48]/8 border border-[#E11D48]/20 flex items-start gap-3 type-meta">
                         <i class="fa-solid fa-circle-check text-[#E11D48] text-sm mt-0.5 shrink-0"></i>
-                        <div>
+                        <div class="leading-relaxed">
                             <strong class="text-[#E11D48] font-mono">UTF-8 BYTE MODE:</strong>
-                            เข้ารหัสภาษาไทยและอักขระพิเศษตามมาตรฐานสากล กล้อง iPhone, Android และแอป LINE
-                            สแกนแล้วแสดงข้อความถูกต้องทันที
+                            เข้ารหัสภาษาไทยและอักขระพิเศษตามมาตรฐานสากล รองรับการสแกนบนมือถือและแอปยอดนิยมทั่วไป
                         </div>
                     </div>
                 </section>
@@ -481,41 +491,39 @@
 
                 <!-- 02. โลโก้บริษัทตรงกลาง (Center Company Logo) -->
                 <section>
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-6 h-6 rounded-lg bg-[#E11D48]/12 border border-[#E11D48]/25 text-[#E11D48] font-mono text-xs font-extrabold flex items-center justify-center shrink-0">02</span>
-                            <h2 class="text-sm font-extrabold uppercase tracking-wide truncate">
-                                โลโก้บริษัทตรงกลาง (Center Logo)
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 h-7 rounded-lg bg-[#E11D48]/12 border border-[#E11D48]/25 text-[#E11D48] font-mono type-mono-badge num-tabular flex items-center justify-center shrink-0">02</span>
+                            <h2 class="type-section-title truncate">
+                                โลโก้ตรงกลาง (Center Logo)
                             </h2>
                         </div>
                         <button type="button" id="remove-logo-btn" onclick="clearLogo()"
-                            class="hidden min-h-[34px] px-3 py-1 rounded-xl text-xs font-mono font-bold text-[#E11D48] hover:bg-[#E11D48]/10 border border-[#E11D48]/30 transition cursor-pointer flex items-center gap-1.5">
-                            <i class="fa-solid fa-trash-can text-[11px]"></i>
+                            class="hidden min-h-[34px] px-3 py-1 rounded-xl type-meta font-bold text-[#E11D48] hover:bg-[#E11D48]/10 border border-[#E11D48]/30 transition cursor-pointer flex items-center gap-1.5">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
                             <span>ลบโลโก้</span>
                         </button>
                     </div>
 
-                    <!-- กล่องอัปโหลดไฟล์โลโก้ -->
                     <div class="p-4 rounded-2xl studio-subtle border space-y-4">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <!-- Canvas พรีวิวโลโก้ที่วาดรูปทรงและเส้นกรอบตัดขอบตามที่เลือกจริง -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                            <div class="flex items-center gap-3.5 min-w-0">
                                 <div
                                     class="w-14 h-14 rounded-2xl studio-panel border flex items-center justify-center shrink-0 shadow-2xs p-1">
                                     <canvas id="logo-thumb-canvas" width="96" height="96" class="w-12 h-12"></canvas>
                                 </div>
                                 <div class="min-w-0">
-                                    <div id="logo-file-name" class="text-xs font-extrabold truncate">
-                                        ยังไม่ได้อัปโหลดโลโก้บริษัท
+                                    <div id="logo-file-name" class="type-body font-bold truncate">
+                                        ยังไม่ได้อัปโหลดโลโก้
                                     </div>
-                                    <div class="font-mono text-[11px] studio-muted mt-0.5 break-words">
-                                        รองรับ PNG, JPG, JPEG, SVG, WebP, ICO, GIF, BMP, AVIF
+                                    <div class="font-mono type-meta studio-muted mt-0.5">
+                                        PNG, JPG, JPEG, SVG, WebP, ICO, GIF, BMP, AVIF
                                     </div>
                                 </div>
                             </div>
 
                             <label for="logo-file-input"
-                                class="min-h-[42px] px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-[#E11D48] dark:hover:bg-[#E11D48] text-white font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer shrink-0 shadow-sm">
+                                class="min-h-[40px] px-4 py-2 rounded-xl bg-slate-950 dark:bg-slate-800 hover:bg-[#E11D48] dark:hover:bg-[#E11D48] text-white font-bold type-meta flex items-center justify-center gap-2 transition cursor-pointer shrink-0 shadow-sm">
                                 <i class="fa-solid fa-upload text-[#FB7185]"></i>
                                 <span>เลือกไฟล์โลโก้</span>
                             </label>
@@ -524,23 +532,22 @@
                                 class="hidden">
                         </div>
 
-                        <!-- ตัวควบคุมรูปทรง ขนาดโลโก้ กรอบเว้นระยะ และสีเส้นกรอบโลโก้ -->
-                        <div id="logo-controls" class="pt-3 border-t border-[var(--border-color)] space-y-4">
-                            <!-- เลือกรูปทรงพื้นหลังและกรอบโลโก้ (6 รูปทรง) -->
-                            <div class="p-3.5 rounded-2xl studio-panel border space-y-2.5">
+                        <!-- 6 Logo Shapes, Size Slider, Quiet Zone & Border Controls -->
+                        <div id="logo-controls" class="pt-3.5 border-t border-[var(--border-color)] space-y-4">
+                            <div class="p-3.5 rounded-2xl studio-panel border space-y-3">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="text-xs font-extrabold flex items-center gap-1.5">
-                                        <i class="fa-solid fa-shapes text-[#E11D48]"></i>
-                                        <span>รูปทรงพื้นหลัง &amp; กรอบโลโก้</span>
+                                    <span class="type-body font-bold flex items-center gap-2">
+                                        <i class="fa-solid fa-shapes text-[#E11D48] text-xs"></i>
+                                        <span>รูปทรงกรอบโลโก้</span>
                                     </span>
                                     <span id="logo-shape-label"
-                                        class="font-mono text-[11px] text-[#E11D48] font-extrabold truncate">
-                                        วงกลม (Circle)
+                                        class="font-mono type-meta text-[#E11D48] font-bold">
+                                        วงกลม
                                     </span>
                                 </div>
-                                <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5" id="logo-shape-grid">
+                                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="logo-shape-grid">
                                     <button type="button" data-shape="circle" onclick="setLogoShape('circle')"
-                                        class="logo-shape-btn min-h-[54px] py-2 px-1.5 rounded-xl border border-[#E11D48] bg-[#E11D48] text-white text-[11px] font-bold flex flex-col items-center justify-center gap-1 transition cursor-pointer">
+                                        class="logo-shape-btn min-h-[56px] py-2 px-2 rounded-xl border border-[#E11D48] bg-[#E11D48] text-white type-meta font-semibold flex flex-col items-center justify-center gap-1 transition cursor-pointer">
                                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none"
                                             stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                                             <circle cx="12" cy="12" r="9" />
@@ -548,7 +555,7 @@
                                         <span>วงกลม</span>
                                     </button>
                                     <button type="button" data-shape="rounded" onclick="setLogoShape('rounded')"
-                                        class="logo-shape-btn min-h-[54px] py-2 px-1.5 rounded-xl border border-[var(--border-color)] studio-subtle hover:border-[#E11D48] text-[11px] font-bold flex flex-col items-center justify-center gap-1 transition cursor-pointer">
+                                        class="logo-shape-btn min-h-[56px] py-2 px-2 rounded-xl border border-[var(--border-color)] studio-subtle hover:border-[#E11D48] type-meta font-semibold flex flex-col items-center justify-center gap-1 transition cursor-pointer">
                                         <svg class="w-4 h-4 text-[#E11D48]" viewBox="0 0 24 24" fill="none"
                                             stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                                             <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" />
@@ -556,7 +563,7 @@
                                         <span>มุมมน</span>
                                     </button>
                                     <button type="button" data-shape="square" onclick="setLogoShape('square')"
-                                        class="logo-shape-btn min-h-[54px] py-2 px-1.5 rounded-xl border border-[var(--border-color)] studio-subtle hover:border-[#E11D48] text-[11px] font-bold flex flex-col items-center justify-center gap-1 transition cursor-pointer">
+                                        class="logo-shape-btn min-h-[56px] py-2 px-2 rounded-xl border border-[var(--border-color)] studio-subtle hover:border-[#E11D48] type-meta font-semibold flex flex-col items-center justify-center gap-1 transition cursor-pointer">
                                         <svg class="w-4 h-4 text-[#E11D48]" viewBox="0 0 24 24" fill="none"
                                             stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                                             <rect x="4" y="4" width="16" height="16" />
@@ -564,7 +571,7 @@
                                         <span>สี่เหลี่ยม</span>
                                     </button>
                                     <button type="button" data-shape="hexagon" onclick="setLogoShape('hexagon')"
-                                        class="logo-shape-btn min-h-[54px] py-2 px-1.5 rounded-xl border border-[var(--border-color)] studio-subtle hover:border-[#E11D48] text-[11px] font-bold flex flex-col items-center justify-center gap-1 transition cursor-pointer">
+                                        class="logo-shape-btn min-h-[56px] py-2 px-2 rounded-xl border border-[var(--border-color)] studio-subtle hover:border-[#E11D48] type-meta font-semibold flex flex-col items-center justify-center gap-1 transition cursor-pointer">
                                         <svg class="w-4 h-4 text-[#E11D48]" viewBox="0 0 24 24" fill="none"
                                             stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"
                                             aria-hidden="true">
@@ -573,16 +580,16 @@
                                         <span>หกเหลี่ยม</span>
                                     </button>
                                     <button type="button" data-shape="diamond" onclick="setLogoShape('diamond')"
-                                        class="logo-shape-btn min-h-[54px] py-2 px-1.5 rounded-xl border border-[var(--border-color)] studio-subtle hover:border-[#E11D48] text-[11px] font-bold flex flex-col items-center justify-center gap-1 transition cursor-pointer">
+                                        class="logo-shape-btn min-h-[56px] py-2 px-2 rounded-xl border border-[var(--border-color)] studio-subtle hover:border-[#E11D48] type-meta font-semibold flex flex-col items-center justify-center gap-1 transition cursor-pointer">
                                         <svg class="w-4 h-4 text-[#E11D48]" viewBox="0 0 24 24" fill="none"
                                             stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"
                                             aria-hidden="true">
                                             <polygon points="12,2.5 21.5,12 12,21.5 2.5,12" />
                                         </svg>
-                                        <span>ข้าวหลามตัด</span>
+                                        <span>เพชร</span>
                                     </button>
                                     <button type="button" data-shape="shield" onclick="setLogoShape('shield')"
-                                        class="logo-shape-btn min-h-[54px] py-2 px-1.5 rounded-xl border border-[var(--border-color)] studio-subtle hover:border-[#E11D48] text-[11px] font-bold flex flex-col items-center justify-center gap-1 transition cursor-pointer">
+                                        class="logo-shape-btn min-h-[56px] py-2 px-2 rounded-xl border border-[var(--border-color)] studio-subtle hover:border-[#E11D48] type-meta font-semibold flex flex-col items-center justify-center gap-1 transition cursor-pointer">
                                         <svg class="w-4 h-4 text-[#E11D48]" viewBox="0 0 24 24" fill="none"
                                             stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"
                                             aria-hidden="true">
@@ -594,34 +601,34 @@
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-                                <!-- Logo Size Slider (10% - 25%, ค่าเริ่มต้น 15%) -->
-                                <div class="p-3 rounded-2xl studio-panel border">
-                                    <div class="flex items-center justify-between mb-1.5">
-                                        <label for="logo-size-slider" class="text-xs font-extrabold">
-                                            ขนาดโลโก้เทียบกับ QR
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-stretch">
+                                <!-- Logo Size Slider (10% - 25%, default 15%) -->
+                                <div class="p-3.5 rounded-2xl studio-panel border flex flex-col justify-between">
+                                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                                        <label for="logo-size-slider" class="type-meta font-bold">
+                                            ขนาดโลโก้
                                         </label>
                                         <span id="logo-size-label"
-                                            class="px-2 py-0.5 rounded-md bg-[#E11D48]/12 text-[#E11D48] font-mono text-xs font-extrabold">
+                                            class="px-2 py-0.5 rounded-md bg-[#E11D48]/12 text-[#E11D48] font-mono type-mono-badge num-tabular">
                                             15%
                                         </span>
                                     </div>
                                     <input type="range" id="logo-size-slider" min="10" max="25" step="1" value="15"
                                         class="w-full cursor-pointer my-1.5">
-                                    <div class="flex justify-between font-mono text-[10px] studio-muted">
+                                    <div class="flex justify-between font-mono type-meta studio-muted num-tabular">
                                         <span>10%</span>
-                                        <span>15% (เริ่มต้น)</span>
+                                        <span>15%</span>
                                         <span>25%</span>
                                     </div>
                                 </div>
 
-                                <!-- Quiet-zone padding / background toggle -->
-                                <div>
+                                <!-- Quiet-zone padding toggle -->
+                                <div class="p-3.5 rounded-2xl studio-panel border flex items-center">
                                     <label
-                                        class="min-h-[48px] flex items-center justify-between p-3.5 rounded-2xl studio-panel border cursor-pointer select-none hover:border-[#E11D48] transition">
-                                        <span class="text-xs font-bold flex items-center gap-2">
+                                        class="w-full flex items-center justify-between gap-3 cursor-pointer select-none">
+                                        <span class="type-meta font-bold flex items-center gap-2">
                                             <i class="fa-regular fa-square text-[#E11D48]"></i>
-                                            <span>พื้นหลังเว้นระยะขอบ (Quiet Zone)</span>
+                                            <span>เว้นระยะขอบ (Quiet Zone)</span>
                                         </span>
                                         <input type="checkbox" id="logo-padding-toggle" checked
                                             class="w-4 h-4 accent-[#E11D48] rounded cursor-pointer shrink-0">
@@ -629,36 +636,35 @@
                                 </div>
                             </div>
 
-                            <!-- ตั้งค่าเส้นกรอบโลโก้ (เปิด/ปิด + เลือกสีกรอบ ค่าเริ่มต้นสีแดง #FF1E42) -->
+                            <!-- Logo Border Toggle, Presets & Color Picker -->
                             <div class="p-3.5 rounded-2xl studio-panel border space-y-3">
                                 <div class="flex flex-wrap items-center justify-between gap-2.5">
-                                    <label class="min-h-[36px] flex items-center gap-2.5 cursor-pointer select-none">
+                                    <label class="min-h-[34px] flex items-center gap-2.5 cursor-pointer select-none">
                                         <input type="checkbox" id="logo-border-toggle" checked
                                             class="w-4 h-4 accent-[#E11D48] rounded cursor-pointer">
-                                        <span class="text-xs font-extrabold flex items-center gap-1.5">
+                                        <span class="type-meta font-bold flex items-center gap-2">
                                             <i class="fa-solid fa-border-all text-[#E11D48]"></i>
-                                            <span>เส้นกรอบสีตัดขอบโลโก้ (Logo Frame)</span>
+                                            <span>เส้นกรอบโลโก้</span>
                                         </span>
                                     </label>
 
-                                    <!-- ชุดสีกรอบแนะนำ -->
                                     <div id="logo-border-presets" class="flex items-center gap-1.5">
-                                        <span class="text-[11px] font-mono studio-muted mr-1">สีด่วน:</span>
+                                        <span class="type-meta studio-muted mr-1">สีด่วน:</span>
                                         <button type="button" onclick="applyLogoBorderPreset('#FF1E42')"
-                                            class="w-6 h-6 rounded-full border-2 border-white/70 shadow-xs hover:scale-110 transition cursor-pointer"
+                                            class="w-6 h-6 rounded-full border-2 border-white/70 shadow-2xs hover:scale-110 transition cursor-pointer"
                                             style="background:#FF1E42;"
                                             title="สีแดงมาตรฐาน (#FF1E42 - Default)"></button>
                                         <button type="button" onclick="applyLogoBorderPreset('#0F172A')"
-                                            class="w-6 h-6 rounded-full border-2 border-white/70 shadow-xs hover:scale-110 transition cursor-pointer"
+                                            class="w-6 h-6 rounded-full border-2 border-white/70 shadow-2xs hover:scale-110 transition cursor-pointer"
                                             style="background:#0F172A;" title="สีดำเข้ม (#0F172A)"></button>
                                         <button type="button" onclick="applyLogoBorderPreset('#1D4ED8')"
-                                            class="w-6 h-6 rounded-full border-2 border-white/70 shadow-xs hover:scale-110 transition cursor-pointer"
+                                            class="w-6 h-6 rounded-full border-2 border-white/70 shadow-2xs hover:scale-110 transition cursor-pointer"
                                             style="background:#1D4ED8;" title="สีน้ำเงิน (#1D4ED8)"></button>
                                         <button type="button" onclick="applyLogoBorderPreset('#059669')"
-                                            class="w-6 h-6 rounded-full border-2 border-white/70 shadow-xs hover:scale-110 transition cursor-pointer"
+                                            class="w-6 h-6 rounded-full border-2 border-white/70 shadow-2xs hover:scale-110 transition cursor-pointer"
                                             style="background:#059669;" title="สีเขียว (#059669)"></button>
                                         <button type="button" onclick="applyLogoBorderPreset('#D97706')"
-                                            class="w-6 h-6 rounded-full border-2 border-white/70 shadow-xs hover:scale-110 transition cursor-pointer"
+                                            class="w-6 h-6 rounded-full border-2 border-white/70 shadow-2xs hover:scale-110 transition cursor-pointer"
                                             style="background:#D97706;" title="สีทอง/ส้ม (#D97706)"></button>
                                     </div>
                                 </div>
@@ -666,22 +672,22 @@
                                 <div id="logo-border-color-row"
                                     class="flex items-center justify-between gap-3 pt-2.5 border-t border-[var(--border-color)]">
                                     <div>
-                                        <div class="text-xs font-bold">สีเส้นกรอบโลโก้ (Frame Border Color)</div>
+                                        <div class="type-meta font-bold">สีเส้นกรอบโลโก้</div>
                                         <div id="logo-border-hex-label"
-                                            class="font-mono text-xs text-[#E11D48] font-extrabold mt-0.5">#FF1E42</div>
+                                            class="font-mono type-mono-badge text-[#E11D48] mt-0.5">#FF1E42</div>
                                     </div>
                                     <input type="color" id="logo-border-color" value="#FF1E42"
                                         title="เลือกสีเส้นกรอบโลโก้">
                                 </div>
                             </div>
 
-                            <!-- แจ้งเตือน / แนะนำระดับ ECC เมื่อเปิดใช้งานโลโก้ -->
+                            <!-- Automatic ECC Notice for Logo -->
                             <div id="logo-ecc-notice"
-                                class="hidden p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800/70 text-amber-950 dark:text-amber-200 text-xs flex items-start gap-2.5">
+                                class="hidden p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800/70 text-amber-950 dark:text-amber-200 type-meta flex items-start gap-2.5">
                                 <i class="fa-solid fa-shield-halved text-amber-600 dark:text-amber-400 text-sm mt-0.5 shrink-0"></i>
                                 <div id="logo-ecc-notice-text" class="leading-relaxed">
                                     ระบบปรับระดับกู้คืนข้อมูล (ECC) เป็น <strong>Q / H</strong>
-                                    อัตโนมัติเพื่อให้กล้องสแกนติดแม้มีโลโก้บังตรงกลาง
+                                    อัตโนมัติเพื่อให้สแกนติดแม้มีโลโก้ตรงกลาง
                                 </div>
                             </div>
                         </div>
@@ -692,24 +698,24 @@
 
                 <!-- 03. ปรับแต่งสี -->
                 <section>
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <div class="flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-lg bg-[#E11D48]/12 border border-[#E11D48]/25 text-[#E11D48] font-mono text-xs font-extrabold flex items-center justify-center shrink-0">03</span>
-                            <h2 class="text-sm font-extrabold uppercase tracking-wide">
-                                ปรับแต่งสี (Colors)
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-[#E11D48]/12 border border-[#E11D48]/25 text-[#E11D48] font-mono type-mono-badge num-tabular flex items-center justify-center shrink-0">03</span>
+                            <h2 class="type-section-title">
+                                โทนสี QR Code
                             </h2>
                         </div>
 
                         <div class="flex items-center gap-2">
-                            <span class="text-xs font-mono studio-muted">ชุดสีแนะนำ:</span>
+                            <span class="type-meta studio-muted">ชุดสีแนะนำ:</span>
                             <button type="button"
                                 class="w-6 h-6 rounded-full border-2 border-slate-300 dark:border-slate-600 hover:scale-110 transition cursor-pointer"
-                                style="background:#000000;" title="ขาว-ดำ มาตรฐาน (แนะนำที่สุด)"
+                                style="background:#000000;" title="ขาว-ดำ มาตรฐาน"
                                 onclick="applyColorPreset('#000000', '#ffffff')"></button>
                             <button type="button"
                                 class="w-6 h-6 rounded-full border-2 border-slate-300 dark:border-slate-600 hover:scale-110 transition cursor-pointer"
-                                style="background:#991B1B;" title="Crimson Red (ธีม CLEVERTENSAI)"
-                                onclick="applyColorPreset('#991B1B', '#ffffff')"></button>
+                                style="background:#E11D48;" title="Crimson Red"
+                                onclick="applyColorPreset('#E11D48', '#ffffff')"></button>
                             <button type="button"
                                 class="w-6 h-6 rounded-full border-2 border-slate-300 dark:border-slate-600 hover:scale-110 transition cursor-pointer"
                                 style="background:#0F172A;" title="Dark Slate"
@@ -729,8 +735,8 @@
                         <div
                             class="flex items-center justify-between gap-3 p-3.5 rounded-2xl studio-subtle border">
                             <div>
-                                <div class="text-xs font-extrabold">สีจุด QR Code (Foreground)</div>
-                                <div id="fg-hex-label" class="font-mono text-xs studio-muted font-bold mt-0.5">#000000</div>
+                                <div class="type-meta font-bold">สีจุด QR Code</div>
+                                <div id="fg-hex-label" class="font-mono type-mono-badge studio-muted mt-0.5">#000000</div>
                             </div>
                             <input type="color" id="qr-fg-color" value="#000000" title="เลือกสีจุด QR Code">
                         </div>
@@ -738,58 +744,55 @@
                         <div
                             class="flex items-center justify-between gap-3 p-3.5 rounded-2xl studio-subtle border">
                             <div>
-                                <div class="text-xs font-extrabold">สีพื้นหลัง (Background)</div>
-                                <div id="bg-hex-label" class="font-mono text-xs studio-muted font-bold mt-0.5">#FFFFFF</div>
+                                <div class="type-meta font-bold">สีพื้นหลัง</div>
+                                <div id="bg-hex-label" class="font-mono type-mono-badge studio-muted mt-0.5">#FFFFFF</div>
                             </div>
                             <input type="color" id="qr-bg-color" value="#ffffff" title="เลือกสีพื้นหลัง QR Code">
                         </div>
                     </div>
 
-                    <!-- คำเตือนเมื่อเลือกสีที่ความต่างแสงต่ำ -->
+                    <!-- Contrast Warning -->
                     <div id="contrast-warning"
-                        class="hidden mt-3 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800/70 text-amber-950 dark:text-amber-200 text-xs flex items-center gap-2.5">
+                        class="hidden mt-3 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800/70 text-amber-950 dark:text-amber-200 type-meta flex items-center gap-2.5">
                         <i class="fa-solid fa-triangle-exclamation text-amber-600 dark:text-amber-400 text-sm shrink-0"></i>
-                        <span>สีจุด QR และสีพื้นหลังใกล้เคียงกันเกินไป อาจทำให้กล้องมือถือสแกนติดยาก
-                            แนะนำให้ใช้สีเข้มบนพื้นหลังสีสว่าง</span>
+                        <span class="leading-relaxed">สีจุด QR และสีพื้นหลังมีคอนทราสต์ต่ำเกินไป อาจสแกนติดยาก แนะนำให้ใช้สีเข้มบนพื้นสว่าง</span>
                     </div>
                 </section>
 
                 <hr class="border-[var(--border-color)]">
 
                 <!-- 04. ขนาดและระดับการกู้คืนข้อมูล -->
-                <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-                    <div class="p-3.5 rounded-2xl studio-subtle border">
+                <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+                    <div class="p-3.5 rounded-2xl studio-subtle border flex flex-col justify-between">
                         <div class="flex items-center justify-between gap-2 mb-2">
                             <div class="flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-lg bg-[#E11D48]/12 border border-[#E11D48]/25 text-[#E11D48] font-mono text-xs font-extrabold flex items-center justify-center shrink-0">04</span>
-                                <label class="text-xs sm:text-sm font-extrabold uppercase tracking-wide"
-                                    for="qr-size">ขนาดรูปภาพ</label>
+                                <span class="w-7 h-7 rounded-lg bg-[#E11D48]/12 border border-[#E11D48]/25 text-[#E11D48] font-mono type-mono-badge num-tabular flex items-center justify-center shrink-0">04</span>
+                                <label class="type-section-title" for="qr-size">ขนาดรูปภาพ</label>
                             </div>
                             <span id="size-label"
-                                class="px-2 py-0.5 rounded-md bg-[#E11D48]/12 text-[#E11D48] font-mono text-xs font-extrabold">
-                                300 x 300 px
+                                class="px-2 py-0.5 rounded-md bg-[#E11D48]/12 text-[#E11D48] font-mono type-mono-badge num-tabular">
+                                300 × 300 px
                             </span>
                         </div>
                         <input type="range" id="qr-size" min="200" max="600" step="50" value="300"
                             class="w-full cursor-pointer my-2">
-                        <div class="flex justify-between font-mono text-[11px] studio-muted">
+                        <div class="flex justify-between font-mono type-meta studio-muted num-tabular">
                             <span>200px</span>
                             <span>400px</span>
                             <span>600px</span>
                         </div>
                     </div>
 
-                    <div class="p-3.5 rounded-2xl studio-subtle border flex flex-col justify-between">
-                        <label class="block text-xs sm:text-sm font-extrabold uppercase tracking-wide mb-2"
-                            for="qr-level">
-                            ระดับกู้คืนข้อมูล (ECC Level)
+                    <div class="p-3.5 rounded-2xl studio-subtle border flex flex-col justify-between gap-2">
+                        <label class="block type-section-title" for="qr-level">
+                            ระดับกู้คืนข้อมูล (ECC)
                         </label>
                         <select id="qr-level"
-                            class="w-full min-h-[42px] px-3.5 py-2.5 studio-input border rounded-xl text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#E11D48]/20 cursor-pointer">
-                            <option value="L">ต่ำ (L - 7%) - จุดห่าง สแกนง่าย</option>
-                            <option value="M" selected>ปานกลาง (M - 15%) - แนะนำ</option>
-                            <option value="Q">ค่อนข้างสูง (Q - 25%)</option>
-                            <option value="H">สูงสุด (H - 30%) - ทนรอยขีดข่วน / มีโลโก้</option>
+                            class="w-full min-h-[42px] px-3.5 py-2 studio-input border rounded-xl type-body font-semibold focus:outline-none transition cursor-pointer">
+                            <option value="L">ต่ำ (L - 7%)</option>
+                            <option value="M" selected>ปานกลาง (M - 15%)</option>
+                            <option value="Q">สูง (Q - 25%)</option>
+                            <option value="H">สูงสุด (H - 30%)</option>
                         </select>
                     </div>
                 </section>
@@ -797,36 +800,34 @@
             </div>
 
             <!-- ============================================================= -->
-            <!-- ฝั่งขวา (5 Cols): แสดงผล QR Code และดาวน์โหลด                    -->
+            <!-- RIGHT COLUMN (5 COLS): LIVE QR PREVIEW & EXPORT ACTIONS       -->
             <!-- ============================================================= -->
             <div id="qr-preview-section" class="lg:col-span-5 studio-surface rounded-3xl border overflow-hidden lg:sticky lg:top-20 scroll-mt-20">
 
-                <!-- Dark Tech Header Bar -->
                 <div
                     class="bg-slate-950 px-5 sm:px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-2 text-white">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <span class="w-2.5 h-2.5 rounded-full bg-[#E11D48] shrink-0"></span>
-                        <h2 class="font-extrabold text-xs sm:text-sm tracking-wider uppercase font-mono truncate">
-                            LIVE QR MATRIX PREVIEW
+                        <h2 class="font-mono type-mono-badge uppercase tracking-wider truncate">
+                            LIVE QR PREVIEW
                         </h2>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
-                        <span id="preview-mode-badge" class="hidden sm:inline font-mono text-[11px] text-slate-400">SCAN READY</span>
+                        <span id="preview-mode-badge" class="hidden sm:inline font-mono type-meta text-slate-400">SCAN READY</span>
                         <button type="button" onclick="openExpandQrModal()"
-                            class="px-2.5 py-1 rounded-lg bg-[#E11D48] hover:bg-[#BE123C] text-white font-mono text-[11px] font-bold flex items-center gap-1 transition cursor-pointer"
+                            class="px-3 py-1 rounded-lg bg-[#E11D48] hover:bg-[#BE123C] text-white font-mono type-mono-badge flex items-center gap-1.5 transition cursor-pointer"
                             title="ขยายดู QR Code ขนาดใหญ่">
-                            <i class="fa-solid fa-expand text-[10px]"></i>
-                            <span>Expand</span>
+                            <i class="fa-solid fa-expand text-xs"></i>
+                            <span>ขยาย</span>
                         </button>
                     </div>
                 </div>
 
-                <div class="p-4 sm:p-6 flex flex-col items-center text-center">
-                    <p class="text-xs studio-muted mb-4">หยิบกล้องสมาร์ทโฟนขึ้นมาสแกนทดสอบจากหน้าจอได้ทันที</p>
+                <div class="p-5 sm:p-6 flex flex-col items-center text-center">
+                    <p class="type-meta studio-muted mb-4">สแกนทดสอบจากหน้าจอได้ทันที</p>
 
-                    <!-- Canvas Frame with Tech Grid & Scanline -->
                     <div onclick="openExpandQrModal()"
-                        class="relative w-full max-w-[280px] sm:max-w-[300px] aspect-square bg-slate-950 border-2 border-slate-800 hover:border-[#E11D48] rounded-2xl p-3.5 sm:p-4 flex items-center justify-center overflow-hidden shadow-inner cursor-pointer transition">
+                        class="relative w-full max-w-[280px] sm:max-w-[300px] aspect-square bg-slate-950 border-2 border-slate-800 hover:border-[#E11D48] rounded-2xl p-4 flex items-center justify-center overflow-hidden shadow-inner cursor-pointer transition">
                         <div class="absolute inset-0 opacity-20 pointer-events-none"
                             style="background-image: radial-gradient(#E11D48 1px, transparent 1px); background-size: 16px 16px;">
                         </div>
@@ -835,58 +836,54 @@
                         <canvas id="qr-canvas" class="relative z-10"></canvas>
 
                         <div id="empty-state"
-                            class="hidden relative z-10 flex flex-col items-center justify-center text-slate-400 text-xs gap-2 p-4">
+                            class="hidden relative z-10 flex flex-col items-center justify-center text-slate-400 type-meta gap-2 p-4">
                             <div
                                 class="w-12 h-12 rounded-2xl bg-slate-900 border border-slate-800 text-[#E11D48] flex items-center justify-center text-2xl">
                                 <i class="fa-solid fa-qrcode"></i>
                             </div>
-                            <span class="font-mono">กรุณาพิมพ์ข้อความหรือลิงก์เพื่อสร้าง QR</span>
+                            <span class="font-mono">กรอกข้อความหรือลิงก์เพื่อสร้าง QR</span>
                         </div>
                     </div>
 
-                    <!-- ป้ายยืนยันความถูกต้องของเมทริกซ์ QR -->
                     <div id="verify-pill"
-                        class="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 max-w-full">
+                        class="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full type-meta font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 max-w-full">
                         <i class="fa-solid fa-circle-check text-emerald-500 shrink-0"></i>
-                        <span id="verify-text" class="truncate">ตรวจสอบโครงสร้าง QR ผ่านมาตรฐาน (พร้อมสแกน)</span>
+                        <span id="verify-text" class="truncate num-tabular">ตรวจสอบโครงสร้าง QR ผ่านมาตรฐาน</span>
                     </div>
 
-                    <!-- Metadata Info -->
-                    <div class="w-full grid grid-cols-2 gap-2.5 mt-4 text-left">
+                    <div class="w-full grid grid-cols-2 gap-3 mt-4 text-left">
                         <div class="p-3 rounded-2xl studio-subtle border">
-                            <div class="text-[10px] font-mono studio-muted uppercase">Resolution</div>
-                            <div id="preview-resolution" class="text-xs font-extrabold font-mono mt-0.5">300 × 300 พิกเซล</div>
+                            <div class="type-meta studio-muted">ความละเอียด</div>
+                            <div id="preview-resolution" class="type-body font-bold font-mono mt-0.5 num-tabular">300 × 300 px</div>
                         </div>
                         <div class="p-3 rounded-2xl studio-subtle border">
-                            <div class="text-[10px] font-mono studio-muted uppercase">Data / Logo Mode</div>
+                            <div class="type-meta studio-muted">โหมดข้อมูล</div>
                             <div id="encoded-badge"
-                                class="text-xs font-extrabold text-[#E11D48] font-mono mt-0.5 truncate">ข้อความ (UTF-8)</div>
+                                class="type-body font-bold text-[#E11D48] mt-0.5 truncate">ข้อความ (UTF-8)</div>
                         </div>
                     </div>
 
-                    <!-- กล่องแสดงข้อมูลจริงที่เข้ารหัส (Payload Inspector) -->
                     <div class="w-full mt-3 bg-slate-950 text-slate-200 border border-slate-800 rounded-2xl p-3.5 text-left">
                         <div
-                            class="flex items-center justify-between text-[10px] font-mono text-slate-400 pb-1.5 mb-1.5 border-b border-slate-800">
-                            <span><i class="fa-solid fa-terminal text-[#E11D48] mr-1"></i>PAYLOAD INSPECTOR</span>
-                            <span id="byte-length-label" class="text-[#FB7185] font-bold">0 bytes</span>
+                            class="flex items-center justify-between gap-2 type-meta font-mono text-slate-400 pb-1.5 mb-1.5 border-b border-slate-800">
+                            <span><i class="fa-solid fa-terminal text-[#E11D48] mr-1.5"></i>PAYLOAD</span>
+                            <span id="byte-length-label" class="text-[#FB7185] font-bold num-tabular">0 bytes</span>
                         </div>
                         <pre id="payload-preview"
-                            class="m-0 font-mono text-xs text-slate-100 whitespace-pre-wrap break-all max-h-20 overflow-y-auto"></pre>
+                            class="m-0 font-mono type-meta text-slate-100 whitespace-pre-wrap break-all max-h-20 overflow-y-auto"></pre>
                     </div>
 
-                    <!-- ปุ่มดาวน์โหลดและคัดลอก -->
                     <div class="w-full mt-5 space-y-2.5">
                         <button type="button" id="download-btn"
-                            class="w-full min-h-[46px] py-3 px-5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500 text-white font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 transition red-glow disabled:shadow-none cursor-pointer disabled:cursor-not-allowed">
+                            class="w-full min-h-[46px] py-3 px-5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold type-body flex items-center justify-center gap-2 transition shadow-sm cursor-pointer disabled:cursor-not-allowed">
                             <i class="fa-solid fa-download"></i>
                             <span>ดาวน์โหลดรูปภาพ (PNG)</span>
                         </button>
 
                         <button type="button" id="copy-btn"
-                            class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 disabled:bg-slate-200 dark:disabled:bg-slate-800/60 disabled:text-slate-400 text-white font-bold text-xs tracking-wide flex items-center justify-center gap-2 transition cursor-pointer disabled:cursor-not-allowed">
+                            class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-slate-950 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 disabled:bg-slate-200 dark:disabled:bg-slate-800/60 disabled:text-slate-400 text-white font-bold type-meta flex items-center justify-center gap-2 transition cursor-pointer disabled:cursor-not-allowed">
                             <i class="fa-regular fa-copy"></i>
-                            <span>คัดลอกรูปภาพ QR Code ลงคลิปบอร์ด</span>
+                            <span>คัดลอกรูปภาพลงคลิปบอร์ด</span>
                         </button>
                     </div>
                 </div>
@@ -907,8 +904,8 @@
                         <i class="fa-solid fa-qrcode"></i>
                     </span>
                     <div class="min-w-0">
-                        <h3 class="text-sm sm:text-base font-extrabold truncate">ขยายพรีวิว QR Code ขนาดใหญ่</h3>
-                        <p id="expandQrMeta" class="text-[11px] font-mono text-slate-400 truncate">300 × 300 px</p>
+                        <h3 class="type-section-title truncate">พรีวิว QR Code ขนาดใหญ่</h3>
+                        <p id="expandQrMeta" class="type-meta font-mono text-slate-400 truncate num-tabular">300 × 300 px</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeExpandQrModal()"
@@ -925,17 +922,17 @@
 
                 <div class="flex flex-wrap items-center justify-center gap-2.5 w-full">
                     <button type="button" onclick="downloadQRCode()"
-                        class="min-h-[42px] px-4 py-2.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                        class="min-h-[40px] px-4 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-bold type-meta flex items-center gap-1.5 transition cursor-pointer">
                         <i class="fa-solid fa-download"></i>
                         <span>ดาวน์โหลด PNG</span>
                     </button>
                     <button type="button" onclick="copyQRCodeImage()"
-                        class="min-h-[42px] px-4 py-2.5 rounded-xl studio-subtle border hover:border-[#E11D48] font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                        class="min-h-[40px] px-4 py-2 rounded-xl studio-subtle border hover:border-[#E11D48] font-bold type-meta flex items-center gap-1.5 transition cursor-pointer">
                         <i class="fa-regular fa-copy text-[#E11D48]"></i>
                         <span>คัดลอกรูปภาพ</span>
                     </button>
                     <button type="button" onclick="closeExpandQrModal()"
-                        class="min-h-[42px] px-4 py-2.5 rounded-xl studio-subtle border hover:border-[#E11D48] font-bold text-xs transition cursor-pointer">
+                        class="min-h-[40px] px-4 py-2 rounded-xl studio-subtle border hover:border-[#E11D48] font-bold type-meta transition cursor-pointer">
                         ปิด
                     </button>
                 </div>
@@ -944,16 +941,26 @@
     </div>
 
     <!-- ===================================================================== -->
+    <!-- TOAST NOTIFICATION                                                    -->
+    <!-- ===================================================================== -->
+    <div id="toast-notification" role="status" aria-live="polite"
+        class="fixed bottom-4 left-4 sm:bottom-5 sm:left-5 z-50 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 bg-slate-950 text-white border border-slate-800 border-l-4 border-l-[#E11D48] px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 type-meta font-mono max-w-[calc(100vw-2rem)]">
+        <span id="toast-icon"
+            class="w-5 h-5 rounded-full bg-[#E11D48]/20 text-[#FB7185] flex items-center justify-center font-bold shrink-0">✓</span>
+        <span id="toast-message" class="truncate">ดำเนินการสำเร็จ</span>
+    </div>
+
+    <!-- ===================================================================== -->
     <!-- FOOTER                                                                -->
     <!-- ===================================================================== -->
     <footer class="studio-panel border-t py-5 px-6 mt-12">
-        <div class="max-w-7xl mx-auto text-center text-xs studio-muted font-mono tracking-wide">
+        <div class="max-w-[1680px] mx-auto text-center type-meta studio-muted font-mono tracking-wide">
             &copy; 2026 Clever Tensai. All rights reserved.
         </div>
     </footer>
 
     <!-- =====================================================================
-         ไลบรารีมาตรฐาน qrcode-generator v1.4.4 โดย Kazuhiko Arase (MIT License)
+         ISO/IEC 18004 QR Code Matrix Generator (Kazuhiko Arase, MIT)
          ===================================================================== -->
     <script>
         var qrcode = function () {
@@ -1658,7 +1665,7 @@
     </script>
 
     <!-- =====================================================================
-         ส่วนควบคุมหน้าเว็บ การฝังโลโก้ และการวาด Canvas ความคมชัดสูง
+         QR CODE STUDIO CONTROLLER, LOGO COMPOSITOR & CANVAS RENDERER
          ===================================================================== -->
     <script>
         const qrTextInput = document.getElementById('qr-text');
@@ -1669,7 +1676,6 @@
         const standardInputBox = document.getElementById('standard-input-box');
         const wifiInputBox = document.getElementById('wifi-input-box');
 
-        // Logo controls
         const logoFileInput = document.getElementById('logo-file-input');
         const removeLogoBtn = document.getElementById('remove-logo-btn');
         const logoThumbCanvas = document.getElementById('logo-thumb-canvas');
@@ -1686,13 +1692,11 @@
         const logoEccNotice = document.getElementById('logo-ecc-notice');
         const logoEccNoticeText = document.getElementById('logo-ecc-notice-text');
 
-        // QR style controls
         const qrFgColorInput = document.getElementById('qr-fg-color');
         const qrBgColorInput = document.getElementById('qr-bg-color');
         const qrSizeInput = document.getElementById('qr-size');
         const qrLevelInput = document.getElementById('qr-level');
 
-        // Labels & Preview elements
         const topEccBadge = document.getElementById('topEccBadge');
         const fgHexLabel = document.getElementById('fg-hex-label');
         const bgHexLabel = document.getElementById('bg-hex-label');
@@ -1724,15 +1728,72 @@
         let activeLogoDataUrl = null;
         let activeLogoName = '';
 
+        function detectThemeMode() {
+            const root = document.documentElement;
+            if (root.classList.contains('dark')) {
+                return root.classList.contains('dark-warm') ? 'dark-warm' : 'dark';
+            }
+            return 'light';
+        }
+
+        function updateThemeButtonUI() {
+            const mode = detectThemeMode();
+            const isDark = mode === 'dark' || mode === 'dark-warm';
+            const icon = document.getElementById('themeToggleIcon');
+            const label = document.getElementById('themeToggleLabel');
+
+            if (icon) {
+                icon.className = isDark
+                    ? 'fa-solid fa-sun text-amber-300 shrink-0'
+                    : 'fa-solid fa-moon text-slate-600 shrink-0';
+            }
+            if (label) {
+                label.textContent = mode === 'dark-warm'
+                    ? 'เทาอมอุ่น'
+                    : isDark
+                        ? 'โหมดกลางคืน'
+                        : 'โหมดสว่าง';
+            }
+        }
+
         function toggleTheme() {
-            const isDark = document.documentElement.classList.toggle('dark');
+            const root = document.documentElement;
+            const isCurrentlyDark = root.classList.contains('dark');
+
+            if (isCurrentlyDark) {
+                root.classList.remove('dark', 'dark-warm');
+            } else {
+                root.classList.add('dark');
+            }
+
             try {
-                localStorage.setItem('clevertensai_mixcolor_theme', isDark ? 'dark' : 'light');
+                localStorage.setItem('clevertensai_mixcolor_theme', isCurrentlyDark ? 'light' : 'dark');
             } catch (_) {
                 // Ignore storage restrictions
             }
-            showToast(isDark ? 'Velvet Midnight (Dark Mode)' : 'Alabaster Light Mode');
+
+            updateThemeButtonUI();
+            showToast(!isCurrentlyDark ? 'Velvet Midnight Dark Mode' : 'Alabaster Light Mode');
         }
+
+        function setDarkToneVariant(variant) {
+            const isWarm = variant === 'warm';
+            document.documentElement.classList.toggle('dark-warm', isWarm);
+            const btnGraphite = document.getElementById('darkToneBtn-graphite');
+            const btnWarm = document.getElementById('darkToneBtn-warm');
+            if (btnGraphite && btnWarm) {
+                btnGraphite.className = `px-2 py-1 rounded-lg font-mono text-[10px] font-extrabold transition cursor-pointer ${!isWarm
+                    ? 'border border-[#E11D48] bg-[#E11D48]/15 text-[#FB7185]'
+                    : 'studio-muted hover:text-[var(--text-primary)]'}`;
+                btnWarm.className = `px-2 py-1 rounded-lg font-mono text-[10px] font-extrabold transition cursor-pointer ${isWarm
+                    ? 'border border-[#E11D48] bg-[#E11D48]/15 text-[#FB7185]'
+                    : 'studio-muted hover:text-[var(--text-primary)]'}`;
+            }
+            updateThemeButtonUI();
+            showToast(isWarm ? 'โทน 2: Warm Espresso Slate (เทาอมอุ่น)' : 'โทน 1: Velvet Midnight (เทาควันบุหรี่)');
+        }
+
+        updateThemeButtonUI();
 
         function scrollToQrPreview() {
             const el = document.getElementById('qr-preview-section');
@@ -1998,21 +2059,21 @@
         function setLogoShape(shape) {
             currentLogoShape = shape;
             const shapeNames = {
-                circle: 'วงกลม (Circle)',
-                rounded: 'สี่เหลี่ยมมุมมน (Rounded)',
-                square: 'สี่เหลี่ยมจัตุรัส (Square)',
-                hexagon: 'หกเหลี่ยม (Hexagon)',
-                diamond: 'ข้าวหลามตัด (Diamond)',
-                shield: 'ทรงโล่ (Shield)'
+                circle: 'วงกลม',
+                rounded: 'มุมมน',
+                square: 'สี่เหลี่ยม',
+                hexagon: 'หกเหลี่ยม',
+                diamond: 'เพชร',
+                shield: 'ทรงโล่'
             };
             logoShapeLabel.textContent = shapeNames[shape] || shape;
 
             document.querySelectorAll('.logo-shape-btn').forEach(btn => {
                 const isSelected = btn.getAttribute('data-shape') === shape;
                 if (isSelected) {
-                    btn.className = 'logo-shape-btn min-h-[54px] py-2 px-1.5 rounded-xl border border-[#E11D48] bg-[#E11D48] text-white text-[11px] font-bold flex flex-col items-center justify-center gap-1 transition cursor-pointer shadow-xs';
+                    btn.className = 'logo-shape-btn min-h-[56px] py-2 px-2 rounded-xl border border-[#E11D48] bg-[#E11D48] text-white type-meta font-semibold flex flex-col items-center justify-center gap-1 transition cursor-pointer shadow-2xs';
                 } else {
-                    btn.className = 'logo-shape-btn min-h-[54px] py-2 px-1.5 rounded-xl border border-[var(--border-color)] studio-subtle hover:border-[#E11D48] text-[11px] font-bold flex flex-col items-center justify-center gap-1 transition cursor-pointer';
+                    btn.className = 'logo-shape-btn min-h-[56px] py-2 px-2 rounded-xl border border-[var(--border-color)] studio-subtle hover:border-[#E11D48] type-meta font-semibold flex flex-col items-center justify-center gap-1 transition cursor-pointer';
                 }
             });
 
@@ -2207,10 +2268,10 @@
 
             fgHexLabel.textContent = fgColor.toUpperCase();
             bgHexLabel.textContent = bgColor.toUpperCase();
-            sizeLabel.textContent = size + ' x ' + size + ' px';
+            sizeLabel.textContent = size + ' × ' + size + ' px';
             logoSizeLabel.textContent = logoPct + '%';
             logoBorderHexLabel.textContent = borderColor.toUpperCase();
-            previewResolution.textContent = size + ' × ' + size + ' พิกเซล';
+            previewResolution.textContent = size + ' × ' + size + ' px';
 
             logoBorderColorRow.style.opacity = withBorder ? '1' : '0.45';
             logoBorderColorRow.style.pointerEvents = withBorder ? 'auto' : 'none';
