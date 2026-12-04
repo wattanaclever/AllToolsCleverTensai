@@ -1471,6 +1471,25 @@
                             <span id="previewModalCountBadge"
                                 class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-[#E11D48]/15 text-[#E11D48] font-bold shrink-0">0
                                 หน้า</span>
+                            <div
+                                class="hidden sm:flex items-center gap-1 ml-2 px-2 py-0.5 rounded-full panel-subtle border font-mono text-[11px]">
+                                <button type="button" id="btnPreviewZoomOut"
+                                    class="w-6 h-6 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center cursor-pointer"
+                                    title="ย่อ Preview">
+                                    <i class="fa-solid fa-minus text-[9px]"></i>
+                                </button>
+                                <span id="previewZoomLabel" class="min-w-[42px] text-center font-bold">100%</span>
+                                <button type="button" id="btnPreviewZoomIn"
+                                    class="w-6 h-6 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center cursor-pointer"
+                                    title="ขยาย Preview">
+                                    <i class="fa-solid fa-plus text-[9px]"></i>
+                                </button>
+                                <button type="button" id="btnPreviewZoomFit"
+                                    class="px-2 py-0.5 rounded-full bg-[#E11D48] text-white font-semibold text-[10px] cursor-pointer"
+                                    title="พอดีกรอบ Preview">
+                                    FIT
+                                </button>
+                            </div>
                         </div>
                         <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                             แสดงผลความคมชัดระดับต้นฉบับ (HiDPI Retina Ultra-Sharp)
@@ -1914,6 +1933,8 @@
                 history: [],
                 historyIndex: -1,
                 hasUnsavedChanges: false,
+                previewZoom: 1.0,
+                previewBaseWidths: [],
 
                 // Copy / Paste studio clipboard state
                 clipboardItem: null,
@@ -2598,6 +2619,48 @@
                     });
 
                     setupDesktopHandPan(workspace);
+                    const previewBody = $('previewModalBody');
+                    if (previewBody) {
+                        previewBody.addEventListener('wheel', (e) => {
+                            if (!e.ctrlKey && !e.metaKey) return;
+                            if (!state.previewBaseWidths || state.previewBaseWidths.length === 0) return;
+                            e.preventDefault();
+
+                            const prevZoom = state.previewZoom || 1.0;
+                            const step = Math.abs(e.deltaY) < 40
+                                ? prevZoom * (1 - e.deltaY * 0.008)
+                                : prevZoom + (e.deltaY < 0 ? 0.12 : -0.12);
+                            const nextZoom = clamp(+step.toFixed(2), 0.4, 2.5);
+                            if (Math.abs(nextZoom - prevZoom) < 0.005) return;
+
+                            const rect = previewBody.getBoundingClientRect();
+                            const cursorX = e.clientX - rect.left;
+                            const cursorY = e.clientY - rect.top;
+                            const focalX = previewBody.scrollLeft + cursorX;
+                            const focalY = previewBody.scrollTop + cursorY;
+                            const ratio = nextZoom / prevZoom;
+
+                            applyPreviewZoom(nextZoom);
+                            previewBody.scrollLeft = Math.max(0, focalX * ratio - cursorX);
+                            previewBody.scrollTop = Math.max(0, focalY * ratio - cursorY);
+                        }, {passive: false});
+                    }
+
+                    if ($('btnPreviewZoomOut')) {
+                        $('btnPreviewZoomOut').addEventListener('click', () => {
+                            applyPreviewZoom(clamp(+((state.previewZoom || 1.0) - 0.15).toFixed(2), 0.4, 2.5));
+                        });
+                    }
+                    if ($('btnPreviewZoomIn')) {
+                        $('btnPreviewZoomIn').addEventListener('click', () => {
+                            applyPreviewZoom(clamp(+((state.previewZoom || 1.0) + 0.15).toFixed(2), 0.4, 2.5));
+                        });
+                    }
+                    if ($('btnPreviewZoomFit')) {
+                        $('btnPreviewZoomFit').addEventListener('click', () => {
+                            fitPreviewModalZoom();
+                        });
+                    }
                     setupMobileTwoFingerGestures(workspace);
                 }
 
@@ -6480,6 +6543,9 @@
                 if (!modal || !body) return;
 
                 if (badge) badge.textContent = `${state.pages.length} หน้า`;
+                state.previewZoom = 1.0;
+                state.previewBaseWidths = [];
+                if ($('previewZoomLabel')) $('previewZoomLabel').textContent = '100%';
                 body.innerHTML = `
                     <div class="my-auto flex flex-col items-center gap-2 text-slate-500 dark:text-slate-400 font-mono text-xs">
                         <i class="fa-solid fa-spinner fa-spin text-xl text-[#E11D48]"></i>
@@ -6508,8 +6574,14 @@
                             ${isPageEdited(pg) ? '<span class="px-1.5 py-0.5 rounded bg-[#E11D48] text-white text-[9px]">EDITED</span>' : '<span class="text-[10px] text-slate-400">ORIGINAL HD</span>'}
                         `;
 
+                        const bodyRect = body.getBoundingClientRect();
+                        const baseCardW = Math.min(768, Math.max(240, bodyRect.width - 48));
+                        state.previewBaseWidths[i] = baseCardW;
+
                         const frame = document.createElement('div');
-                        frame.className = 'w-full bg-white rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700';
+                        frame.setAttribute('data-preview-frame', '1');
+                        frame.className = 'bg-white rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0';
+                        frame.style.width = `${Math.round(baseCardW * (state.previewZoom || 1.0))}px`;
                         frame.style.boxShadow = 'var(--paper-shadow)';
 
                         const img = document.createElement('img');
@@ -6531,6 +6603,28 @@
                     closeDocumentPreview();
                     showToast('เกิดข้อผิดพลาดในการสร้างตัวอย่างเอกสาร', 'error');
                 }
+            }
+
+            function applyPreviewZoom(nextZoom) {
+                state.previewZoom = clamp(+nextZoom.toFixed(2), 0.4, 2.5);
+                const lbl = $('previewZoomLabel');
+                if (lbl) lbl.textContent = `${Math.round(state.previewZoom * 100)}%`;
+
+                const frames = document.querySelectorAll('#previewModalBody [data-preview-frame="1"]');
+                frames.forEach((frame, idx) => {
+                    const baseW = (state.previewBaseWidths && state.previewBaseWidths[idx]) || 680;
+                    const targetW = Math.max(180, Math.round(baseW * state.previewZoom));
+                    frame.style.width = `${targetW}px`;
+                    frame.style.maxWidth = 'none';
+                });
+            }
+
+            function fitPreviewModalZoom() {
+                const body = $('previewModalBody');
+                const firstBaseW = (state.previewBaseWidths && state.previewBaseWidths[0]) || 680;
+                if (!body || !firstBaseW) return;
+                const availW = Math.max(220, body.clientWidth - 48);
+                applyPreviewZoom(clamp(+(availW / firstBaseW).toFixed(2), 0.4, 2.5));
             }
 
             function closeDocumentPreview() {
