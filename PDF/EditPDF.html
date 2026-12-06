@@ -1967,9 +1967,7 @@
                 return window.innerWidth < 768;
             }
 
-            function isTouchDevice() {
-                return (navigator.maxTouchPoints > 0) || ('ontouchstart' in window);
-            }
+            
 
             function clamp(val, min, max) {
                 return Math.max(min, Math.min(max, val));
@@ -2883,9 +2881,10 @@
                     }
                 }, { passive: false });
             }
-function setupMobileTwoFingerGestures(vp) {
+
+            function setupMobileTwoFingerGestures(vp) {
                 vp.addEventListener('touchstart', (e) => {
-                    if (!isTouchDevice()) return;
+                    if (!isMobile()) return;
                     state.programmaticScrollUntil = 0;
 
                     if (e.touches.length >= 2) {
@@ -2954,10 +2953,10 @@ function setupMobileTwoFingerGestures(vp) {
                             };
                         }
                     }
-                }, {passive: false});
+                }, { passive: false });
 
                 vp.addEventListener('touchmove', (e) => {
-                    if (!isTouchDevice()) return;
+                    if (!isMobile()) return;
 
                     if (e.touches.length >= 2 && state.twoFinger) {
                         e.preventDefault();
@@ -3002,7 +3001,7 @@ function setupMobileTwoFingerGestures(vp) {
                             vp.scrollTop = state.oneFingerPan.scrollTop - (t.clientY - state.oneFingerPan.startY);
                         }
                     }
-                }, {passive: false});
+                }, { passive: false });
 
                 const finishTwoFinger = (e) => {
                     state.oneFingerPan = null;
@@ -3039,9 +3038,10 @@ function setupMobileTwoFingerGestures(vp) {
                     vp.scrollTop = targetScrollTop;
                 };
 
-                vp.addEventListener('touchend', finishTwoFinger, {passive: true});
-                vp.addEventListener('touchcancel', finishTwoFinger, {passive: true});
-            }โ
+                vp.addEventListener('touchend', finishTwoFinger, { passive: true });
+                vp.addEventListener('touchcancel', finishTwoFinger, { passive: true });
+            }
+
             let arrowNudgeTimer = null;
 
             function setupKeyboardShortcuts() {
