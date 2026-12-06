@@ -1967,7 +1967,13 @@
                 return window.innerWidth < 768;
             }
 
-            
+            function isTouchDevice() {
+                return (
+                    (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) ||
+                    ('ontouchstart' in window) ||
+                    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+                );
+            }
 
             function clamp(val, min, max) {
                 return Math.max(min, Math.min(max, val));
@@ -2881,10 +2887,9 @@
                     }
                 }, { passive: false });
             }
-
             function setupMobileTwoFingerGestures(vp) {
                 vp.addEventListener('touchstart', (e) => {
-                    if (!isMobile()) return;
+                    if (!isTouchDevice()) return;
                     state.programmaticScrollUntil = 0;
 
                     if (e.touches.length >= 2) {
@@ -2896,7 +2901,12 @@
                         const startMidX = (t1.clientX + t2.clientX) / 2;
                         const startMidY = (t1.clientY + t2.clientY) / 2;
 
-                        state.activeDraw = null;
+                        // ยกเลิกการวาดหรือการลากที่อาจเริ่มจากนิ้วแรกก่อนนิ้วที่สองแตะลงมา
+                        if (state.activeDraw) {
+                            const drawPageId = state.activeDraw.pageId;
+                            state.activeDraw = null;
+                            if (drawPageId) redrawPageOverlay(drawPageId);
+                        }
                         state.dragState = null;
 
                         const container = $('canvasPagesContainer');
@@ -2956,7 +2966,7 @@
                 }, { passive: false });
 
                 vp.addEventListener('touchmove', (e) => {
-                    if (!isMobile()) return;
+                    if (!isTouchDevice()) return;
 
                     if (e.touches.length >= 2 && state.twoFinger) {
                         e.preventDefault();
@@ -3041,7 +3051,6 @@
                 vp.addEventListener('touchend', finishTwoFinger, { passive: true });
                 vp.addEventListener('touchcancel', finishTwoFinger, { passive: true });
             }
-
             let arrowNudgeTimer = null;
 
             function setupKeyboardShortcuts() {
@@ -3429,7 +3438,7 @@
                 else if (state.tool === 'draw') cur = 'none';
                 else if (state.tool === 'eraser') cur = 'none';
 
-                const lockTouchScroll = (state.tool === 'draw' || state.tool === 'eraser');
+                const lockTouchScroll = isTouchDevice() || (state.tool === 'draw' || state.tool === 'eraser');
 
                 document.querySelectorAll('.overlay-canvas').forEach(c => {
                     c.style.cursor = cur;
@@ -4679,12 +4688,12 @@
 
                 state.inlineEditor = { wrapEl: wrap, textareaEl: ta, pageId, itemId: item.id };
                 autoResize();
+                ta.focus({ preventScroll: true });
+                ta.select();
                 ensureInlineEditorVisibleAboveViewport();
                 setTimeout(() => {
-                    ta.focus({ preventScroll: true });
-                    ta.select();
                     ensureInlineEditorVisibleAboveViewport();
-                }, 30);
+                }, 80);
             }
 
             function closeInlineEditor() {
@@ -5438,7 +5447,9 @@
                     if (state.tool === 'draw') {
                         e.preventDefault();
                         closeInlineEditor();
-                        positionDrawCursor(e.clientX, e.clientY);
+                        if (e.pointerType === 'mouse') {
+                            positionDrawCursor(e.clientX, e.clientY);
+                        }
                         const strokeObj = {
                             id: uid('ink'),
                             kind: 'draw',
@@ -5510,7 +5521,7 @@
                         }
                     }
 
-                    if (state.tool === 'draw') {
+                    if (state.tool === 'draw' && e.pointerType === 'mouse') {
                         positionDrawCursor(e.clientX, e.clientY);
                     } else {
                         const drawDot = $('drawCursor');
@@ -5872,7 +5883,7 @@
                                 ${pg.isNew ? '<span class="px-1 py-0.5 rounded bg-amber-500 text-white font-mono text-[8px] font-bold">NEW</span>' : ''}
                                 <span id="thumbEditedBadge_${pg.id}" class="hidden px-1 py-0.5 rounded bg-[#E11D48] text-white font-mono text-[8px] font-bold">EDITED</span>
                             </div>
-                            <div class="opacity-100 md:opacity-0 md:group-hover:opacity-100 absolute top-1 right-1 z-20 flex flex-wrap justify-end max-w-[115px] items-center gap-1 transition">
+                            <div class="${isTouchDevice() ? 'opacity-100' : 'opacity-100 md:opacity-0 md:group-hover:opacity-100'} absolute top-1 right-1 z-20 flex flex-wrap justify-end max-w-[115px] items-center gap-1 transition">
                                 ${idx > 0 ? `
                                     <button type="button" onclick="event.stopPropagation(); movePageOrderById('${pg.id}', -1);"
                                         class="w-5 h-5 rounded bg-slate-900/85 hover:bg-emerald-500 text-white flex items-center justify-center text-[9px] cursor-pointer" title="ย้ายขึ้นด้านบน">
