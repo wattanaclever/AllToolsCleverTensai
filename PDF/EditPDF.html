@@ -22,7 +22,7 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Google Fonts: 34 Verified Thai (20) & English (14) Studio Fonts (Weights 300, 400, 500, 600, 700 + Italic) -->
+    <!-- Google Fonts: 34 Verified Thai (20) & English (14) Studio Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -40,6 +40,176 @@
 
     <!-- JSZip 3.10.1 CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
+
+    <!-- Embedded ThemeEditPDF.css Styles -->
+    <style>
+        :root {
+            --paper-shadow: 0 18px 40px -15px rgba(15, 23, 42, 0.16), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+        }
+
+        .dark {
+            --paper-shadow: 0 22px 48px -14px rgba(0, 0, 0, 0.65), 0 4px 16px -4px rgba(0, 0, 0, 0.45);
+        }
+
+        body {
+            background-color: #F4F5F7;
+            color: #0F172A;
+            font-family: 'Space Grotesk', 'Prompt', sans-serif;
+        }
+
+        .dark body {
+            background-color: #090D16;
+            color: #F1F5F9;
+        }
+
+        .stage-bg {
+            background-color: #EAECEF;
+            background-image: radial-gradient(rgba(15, 23, 42, 0.11) 1px, transparent 1px);
+            background-size: 18px 18px;
+        }
+
+        .dark .stage-bg {
+            background-color: #0B101B;
+            background-image: radial-gradient(rgba(148, 163, 184, 0.11) 1px, transparent 1px);
+            background-size: 18px 18px;
+        }
+
+        .panel-surface {
+            background-color: rgba(255, 255, 255, 0.96);
+            border-color: #E2E8F0;
+            color: #0F172A;
+        }
+
+        .dark .panel-surface {
+            background-color: rgba(15, 23, 42, 0.96);
+            border-color: #1E293B;
+            color: #F1F5F9;
+        }
+
+        .panel-subtle {
+            background-color: #F8FAFC;
+            border-color: #E2E8F0;
+        }
+
+        .dark .panel-subtle {
+            background-color: #1E293B;
+            border-color: #334155;
+        }
+
+        .page-sheet {
+            position: relative;
+            background-color: #FFFFFF;
+            box-shadow: var(--paper-shadow);
+            border-radius: 6px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .rail-btn.active {
+            background-color: #E11D48;
+            color: #FFFFFF;
+            box-shadow: 0 6px 16px -4px rgba(225, 29, 72, 0.45);
+        }
+
+        .thumb-item.is-active .thumb-frame {
+            border-color: #E11D48;
+            box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.25);
+        }
+
+        .thumb-item.is-active .thumb-num {
+            color: #E11D48;
+            font-weight: 700;
+        }
+
+        #eraserCursor {
+            position: fixed;
+            pointer-events: none;
+            z-index: 70;
+            display: none;
+            transform: translate(-50%, -50%);
+            border-radius: 9999px;
+            border: 1.5px solid #E11D48;
+            background-color: rgba(225, 29, 72, 0.12);
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
+        }
+
+        #drawCursor {
+            position: fixed;
+            pointer-events: none;
+            z-index: 70;
+            display: none;
+            transform: translate(-50%, -50%);
+            border-radius: 9999px;
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.35);
+        }
+
+        .hand-pan-ready {
+            cursor: grab !important;
+        }
+
+        .hand-pan-ready .overlay-canvas {
+            cursor: grab !important;
+        }
+
+        .hand-pan-active,
+        .hand-pan-active .overlay-canvas {
+            cursor: grabbing !important;
+        }
+
+        .inline-editor-wrap {
+            position: absolute;
+            z-index: 60;
+        }
+
+        .inline-editor-textarea {
+            min-width: 110px;
+            min-height: 36px;
+            padding: 4px 8px;
+            border-radius: 8px;
+            border: 2px solid #E11D48;
+            box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.32);
+            outline: none;
+            resize: none;
+            line-height: 1.38;
+            overflow: hidden;
+        }
+
+        #printSection {
+            display: none;
+        }
+
+        @media print {
+            body > *:not(#printSection) {
+                display: none !important;
+            }
+
+            #printSection {
+                display: block !important;
+                width: 100%;
+            }
+
+            .print-page {
+                page-break-after: always;
+                break-after: page;
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .print-page:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+
+            .print-page img {
+                max-width: 100%;
+                max-height: 100vh;
+                object-fit: contain;
+            }
+        }
+    </style>
 
     <!-- Safe CDN Configuration & Dynamic Multi-CDN Loader -->
     <script>
@@ -154,9 +324,6 @@
             // Ignore tailwind config warning if already initialized
         }
     </script>
-
-    <!-- Embedded ThemeEditPDF.css Styles -->
-    <link rel="stylesheet" href="./CSS/ThemeEditPDF.css">
 </head>
 
 <body
@@ -216,15 +383,14 @@
                 <h1 class="text-2xl sm:text-4xl font-bold tracking-tight">
                     แก้ไขและตกแต่งเอกสาร <span class="text-[#E11D48]">PDF</span>
                 </h1>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2 max-w-lg mx-auto leading-relaxed">
-                    พิมพ์ข้อความภาษาไทยและอังกฤษ 34 ฟอนต์ ปรับน้ำหนักและความห่างตัวอักษร แทรกรูปภาพ ลายน้ำ วาดไฮไลต์
-                    และแทรกหน้าเอกสารได้ทันที 100% Client-Side
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2 max-w-xl mx-auto leading-relaxed">
+                    พิมพ์ข้อความภาษาไทยและอังกฤษ 34 ฟอนต์ ปรับน้ำหนักและความห่างตัวอักษร วาดเส้นและลบเส้นหมึกได้แม่นยำ แทรกรูปภาพ ลายน้ำ และส่งออกได้ทันที 100% Client-Side
                 </p>
             </div>
 
             <!-- Scoped Dropzone -->
             <div id="dropZone" onclick="triggerPdfImport(event)"
-                class="panel-surface rounded-3xl p-8 sm:p-14 text-center border-2 border-dashed border-[#E11D48]/45 hover:border-[#E11D48] transition-all cursor-pointer shadow-xl group relative">
+                class="panel-surface rounded-3xl p-8 sm:p-12 text-center border-2 border-dashed border-[#E11D48]/45 hover:border-[#E11D48] transition-all cursor-pointer shadow-xl group relative">
                 <div
                     class="w-16 h-16 rounded-2xl bg-[#E11D48]/10 border border-[#E11D48]/25 text-[#E11D48] group-hover:bg-[#E11D48] group-hover:text-white flex items-center justify-center text-2xl mx-auto mb-5 transition-all">
                     <i class="fa-solid fa-file-arrow-up"></i>
@@ -240,17 +406,17 @@
                     ประมวลผลภายในอุปกรณ์ของคุณ 100% ไม่มีการส่งไฟล์ไปยังเซิร์ฟเวอร์ภายนอก
                 </p>
 
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
                     <button type="button" onclick="event.stopPropagation(); triggerPdfImport();"
-                        class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg transition cursor-pointer">
+                        class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg transition cursor-pointer">
                         <i class="fa-solid fa-folder-open"></i>
                         <span>เลือกไฟล์ PDF จากเครื่อง</span>
                     </button>
 
                     <button type="button" onclick="event.stopPropagation(); createBlankDemoDocument();"
-                        class="w-full sm:w-auto px-5 py-3 rounded-2xl panel-subtle border hover:border-[#E11D48] font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+                        class="w-full sm:w-auto px-4 py-3 rounded-2xl panel-subtle border hover:border-[#E11D48] font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
                         <i class="fa-regular fa-file-lines text-[#E11D48]"></i>
-                        <span>สร้างเอกสารเปล่า A4 ทดลองใช้</span>
+                        <span>เอกสารเปล่า A4</span>
                     </button>
                 </div>
             </div>
@@ -433,7 +599,7 @@
 
                     <button type="button" id="rail_eraser" onclick="onRailToolClick('eraser')"
                         class="rail-btn h-11 md:w-11 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-                        title="ยางลบ">
+                        title="ยางลบเส้นวาด">
                         <i class="fa-solid fa-eraser text-xs sm:text-sm"></i>
                         <span class="text-[9px] font-medium">ยางลบ</span>
                     </button>
@@ -515,7 +681,6 @@
                             <span>วางข้อความกลางหน้าทันที</span>
                         </button>
 
-                        <!-- ปุ่มแทรกวันที่ปัจจุบันอัตโนมัติ (พ.ศ.) -->
                         <div class="grid grid-cols-2 gap-1.5">
                             <button type="button" onclick="placeTodayDateText('short')"
                                 class="py-1.5 px-2 rounded-xl panel-subtle border hover:border-[#E11D48] font-medium text-[11px] flex items-center justify-center gap-1.5 transition cursor-pointer"
@@ -537,7 +702,7 @@
                             ลากจุดมุมขวาล่างเพื่อย่อ/ขยายฟอนต์
                         </p>
 
-                        <!-- Live Font Preview Picker (34 Verified Fonts + Real Font Load Verification) -->
+                        <!-- Live Font Preview Picker -->
                         <div class="space-y-1.5">
                             <div class="flex items-center justify-between gap-2">
                                 <label
@@ -550,10 +715,8 @@
                                 </span>
                             </div>
 
-                            <!-- Hidden Sync Input -->
                             <input type="hidden" id="textFont" value="Prompt">
 
-                            <!-- Live Font Trigger Button -->
                             <button type="button" id="fontPickerTriggerBtn" onclick="toggleFontPickerDrawer()"
                                 class="w-full panel-subtle border hover:border-[#E11D48] rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 transition cursor-pointer text-left">
                                 <div class="min-w-0 flex-1">
@@ -572,7 +735,6 @@
                                     class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform shrink-0"></i>
                             </button>
 
-                            <!-- Expandable Searchable & Categorized Font List -->
                             <div id="fontPickerDrawer"
                                 class="hidden panel-surface border border-slate-300 dark:border-slate-700 rounded-2xl p-2 space-y-2 shadow-lg">
                                 <div class="relative">
@@ -608,13 +770,11 @@
                                     </button>
                                 </div>
 
-                                <div id="fontListContainer" class="max-h-52 overflow-y-auto space-y-1 pr-0.5">
-                                    <!-- Populated dynamically by renderFontPickerList() -->
-                                </div>
+                                <div id="fontListContainer" class="max-h-52 overflow-y-auto space-y-1 pr-0.5"></div>
                             </div>
                         </div>
 
-                        <!-- Font Size Controls: Stepper [-] / [+], Quick Presets, Live Range Slider -->
+                        <!-- Font Size Controls -->
                         <div class="p-2.5 rounded-2xl panel-subtle border space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
                                 <label for="textSize"
@@ -670,7 +830,7 @@
                             </div>
                         </div>
 
-                        <!-- Font Weight (Light 300 / Regular 400 / Bold 700) -->
+                        <!-- Font Weight -->
                         <div class="space-y-1.5">
                             <label
                                 class="font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400 tracking-wide block">
@@ -689,7 +849,7 @@
                             </div>
                         </div>
 
-                        <!-- Letter Spacing Slider (0.0px - 10.0px) -->
+                        <!-- Letter Spacing Slider -->
                         <div class="p-2.5 rounded-2xl panel-subtle border space-y-1.5">
                             <div class="flex items-center justify-between gap-2">
                                 <label for="textLetterSpacingSlider"
@@ -1093,7 +1253,7 @@
                                 </button>
                                 <button type="button" id="drawStyle_rectFill" onclick="setDrawStyle('rectFill')"
                                     class="py-1.5 px-1 rounded-xl panel-subtle border font-medium text-[10px] text-center cursor-pointer"
-                                    title="สี่เหลี่ยมทึบ (ใช้ปิดทับข้อความได้)">
+                                    title="สี่เหลี่ยมทึบ">
                                     ■ ทึบ
                                 </button>
                                 <button type="button" id="drawStyle_circle" onclick="setDrawStyle('circle')"
@@ -1146,10 +1306,17 @@
                         </div>
                     </div>
 
-                    <!-- ERASER PANEL -->
+                    <!-- INK STROKE ERASER PANEL (INK STROKES ONLY) -->
                     <div id="panel_eraser" class="hidden space-y-3">
-                        <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E11D48]">
-                            Precision Eraser</div>
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E11D48]">
+                                Ink Eraser
+                            </span>
+                            <span
+                                class="font-mono text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                                Stroke Only
+                            </span>
+                        </div>
 
                         <div class="grid grid-cols-2 gap-1.5">
                             <button type="button" id="eraserMode_partial" onclick="setEraserMode('partial')"
@@ -1169,38 +1336,6 @@
                             </div>
                             <input type="range" id="eraserSize" min="8" max="90" value="26"
                                 oninput="onEraserSizeChange(this.value)" class="w-full accent-[#E11D48] cursor-pointer">
-                        </div>
-
-                        <div class="p-2.5 rounded-2xl panel-subtle border space-y-2">
-                            <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
-                                <div class="min-w-0">
-                                    <div class="text-[11px] font-semibold text-slate-800 dark:text-slate-100">
-                                        ลบเนื้อหาต้นฉบับ (Whiteout)</div>
-                                    <div class="text-[10px] text-slate-500 dark:text-slate-400">
-                                        ป้ายทับข้อความ/รูปภาพในไฟล์ PDF เดิม</div>
-                                </div>
-                                <input type="checkbox" id="eraserOriginalToggle"
-                                    onchange="onEraserOriginalToggle(this.checked)"
-                                    class="w-4 h-4 accent-[#E11D48] rounded cursor-pointer shrink-0">
-                            </label>
-
-                            <div id="eraserPaperColorRow"
-                                class="hidden pt-1.5 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
-                                <span
-                                    class="font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">สีพื้นกระดาษ</span>
-                                <div class="flex items-center gap-1.5">
-                                    <button type="button"
-                                        onclick="document.getElementById('eraserPaperColor').value='#FFFFFF'"
-                                        class="w-5 h-5 rounded-md bg-white border border-slate-300 cursor-pointer"
-                                        title="ขาวมาตรฐาน"></button>
-                                    <button type="button"
-                                        onclick="document.getElementById('eraserPaperColor').value='#FAF9F6'"
-                                        class="w-5 h-5 rounded-md bg-[#FAF9F6] border border-slate-300 cursor-pointer"
-                                        title="ขาวนวล/ถนอมสายตา"></button>
-                                    <input type="color" id="eraserPaperColor" value="#FFFFFF"
-                                        class="w-8 h-6 panel-surface border rounded cursor-pointer p-0.5">
-                                </div>
-                            </div>
                         </div>
 
                         <p id="eraserHintText" class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -1452,63 +1587,130 @@
         </div>
     </div>
 
-    <!-- Document Preview Modal -->
+    <!-- Interactive Document Preview Modal -->
     <div id="documentPreviewModal" onclick="if (event.target === this) closeDocumentPreview()"
-        class="hidden fixed inset-0 z-[85] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6">
+        class="hidden fixed inset-0 z-[85] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
         <div
-            class="w-full max-w-5xl h-[92dvh] opacity-100 bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+            class="w-full max-w-6xl h-[93dvh] opacity-100 bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
 
+            <!-- Modal Header -->
             <div
-                class="px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+                class="px-4 sm:px-6 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div
                         class="w-8 h-8 rounded-xl bg-[#E11D48]/15 text-[#E11D48] flex items-center justify-center shrink-0">
                         <i class="fa-regular fa-eye text-sm"></i>
                     </div>
                     <div class="min-w-0">
-                        <div class="flex items-center gap-2">
-                            <h3 class="text-sm sm:text-base font-bold truncate">ตรวจสอบเอกสารก่อนดาวน์โหลด</h3>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 class="text-sm sm:text-base font-bold truncate">Interactive Preview — ตรวจสอบก่อนส่งออก</h3>
                             <span id="previewModalCountBadge"
                                 class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-[#E11D48]/15 text-[#E11D48] font-bold shrink-0">0
                                 หน้า</span>
-                            <div
-                                class="hidden sm:flex items-center gap-1 ml-2 px-2 py-0.5 rounded-full panel-subtle border font-mono text-[11px]">
-                                <button type="button" id="btnPreviewZoomOut"
-                                    class="w-6 h-6 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center cursor-pointer"
-                                    title="ย่อ Preview">
-                                    <i class="fa-solid fa-minus text-[9px]"></i>
-                                </button>
-                                <span id="previewZoomLabel" class="min-w-[42px] text-center font-bold">100%</span>
-                                <button type="button" id="btnPreviewZoomIn"
-                                    class="w-6 h-6 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center cursor-pointer"
-                                    title="ขยาย Preview">
-                                    <i class="fa-solid fa-plus text-[9px]"></i>
-                                </button>
-                                <button type="button" id="btnPreviewZoomFit"
-                                    class="px-2 py-0.5 rounded-full bg-[#E11D48] text-white font-semibold text-[10px] cursor-pointer"
-                                    title="พอดีกรอบ Preview">
-                                    FIT
-                                </button>
-                            </div>
+                            <span id="previewPageMetaBadge"
+                                class="font-mono text-[10px] px-2 py-0.5 rounded-full panel-subtle border text-slate-600 dark:text-slate-300 shrink-0">
+                                เส้นวาด 0 • วัตถุ 0
+                            </span>
                         </div>
                         <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                            แสดงผลความคมชัดระดับต้นฉบับ (HiDPI Retina Ultra-Sharp)
+                            สลับดูต้นฉบับ/หลังแก้ไข เลื่อนม่านเปรียบเทียบ หรือลากย้ายมุมมองเพื่อตรวจความเรียบร้อยก่อนส่งออก
                         </p>
                     </div>
                 </div>
 
-                <button type="button" onclick="closeDocumentPreview()"
-                    class="w-9 h-9 rounded-xl panel-subtle border hover:border-[#E11D48] flex items-center justify-center transition cursor-pointer shrink-0"
-                    title="ปิดหน้าต่างตัวอย่าง (Esc)">
-                    <i class="fa-solid fa-xmark text-sm"></i>
-                </button>
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <!-- Zoom Controls -->
+                    <div
+                        class="flex items-center gap-1 px-2 py-0.5 rounded-full panel-subtle border font-mono text-[11px]">
+                        <button type="button" id="btnPreviewZoomOut" onclick="stepPreviewModalZoom(-0.15)"
+                            class="w-6 h-6 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center cursor-pointer"
+                            title="ย่อ Preview">
+                            <i class="fa-solid fa-minus text-[9px]"></i>
+                        </button>
+                        <span id="previewZoomLabel" class="min-w-[42px] text-center font-bold">100%</span>
+                        <button type="button" id="btnPreviewZoomIn" onclick="stepPreviewModalZoom(0.15)"
+                            class="w-6 h-6 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center cursor-pointer"
+                            title="ขยาย Preview">
+                            <i class="fa-solid fa-plus text-[9px]"></i>
+                        </button>
+                        <button type="button" id="btnPreviewZoomFit" onclick="fitPreviewModalZoom()"
+                            class="px-2 py-0.5 rounded-full bg-[#E11D48] text-white font-semibold text-[10px] cursor-pointer"
+                            title="พอดีกรอบ Preview">
+                            FIT
+                        </button>
+                    </div>
+
+                    <button type="button" onclick="closeDocumentPreview()"
+                        class="w-9 h-9 rounded-xl panel-subtle border hover:border-[#E11D48] flex items-center justify-center transition cursor-pointer shrink-0"
+                        title="ปิดหน้าต่างตัวอย่าง (Esc)">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
             </div>
 
+            <!-- Interactive Comparison & Page Switcher Bar -->
+            <div
+                class="px-4 sm:px-6 py-2.5 panel-subtle border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5 shrink-0 text-xs">
+                <!-- Page Switcher -->
+                <div class="flex items-center gap-1.5 font-mono">
+                    <button type="button" id="btnPreviewPrevPage" onclick="stepPreviewPage(-1)"
+                        class="w-7 h-7 rounded-lg panel-surface border hover:border-[#E11D48] disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center cursor-pointer"
+                        title="หน้าก่อนหน้า">
+                        <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                    </button>
+                    <span class="text-[11px] font-semibold px-1">หน้า</span>
+                    <select id="previewPageSelect" onchange="selectPreviewPage(parseInt(this.value, 10))"
+                        class="panel-surface border rounded-lg px-2 py-1 text-xs font-bold outline-none focus:border-[#E11D48] cursor-pointer">
+                    </select>
+                    <span id="previewPageTotalLabel" class="text-[11px] text-slate-500 dark:text-slate-400">/ 1</span>
+                    <button type="button" id="btnPreviewNextPage" onclick="stepPreviewPage(1)"
+                        class="w-7 h-7 rounded-lg panel-surface border hover:border-[#E11D48] disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center cursor-pointer"
+                        title="หน้าถัดไป">
+                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
+                </div>
+
+                <!-- Before / After / Split Compare Mode -->
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400 hidden sm:inline">COMPARE:</span>
+                    <div class="inline-flex rounded-xl panel-surface border p-0.5 text-[11px] font-medium">
+                        <button type="button" id="cmpMode_after" onclick="setPreviewCompareMode('after')"
+                            class="px-2.5 py-1 rounded-lg bg-[#E11D48] text-white font-semibold cursor-pointer transition">
+                            หลังแก้ไข
+                        </button>
+                        <button type="button" id="cmpMode_before" onclick="setPreviewCompareMode('before')"
+                            class="px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition">
+                            ต้นฉบับเดิม
+                        </button>
+                        <button type="button" id="cmpMode_split" onclick="setPreviewCompareMode('split')"
+                            class="px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition">
+                            ม่านเปรียบเทียบ
+                        </button>
+                    </div>
+
+                    <div id="previewSplitSliderWrap" class="hidden items-center gap-1.5 pl-1">
+                        <span class="font-mono text-[10px] text-slate-500 dark:text-slate-400">สัดส่วน</span>
+                        <input type="range" id="previewSplitSlider" min="5" max="95" value="50"
+                            oninput="onPreviewSplitSliderChange(this.value)"
+                            class="w-24 accent-[#E11D48] cursor-pointer">
+                        <span id="previewSplitLabel" class="font-mono text-[10px] font-bold text-[#E11D48] w-8">50%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Preview Viewport -->
             <div id="previewModalBody"
-                class="stage-bg flex-1 overflow-y-auto p-4 sm:p-8 flex flex-col items-center gap-6">
-                <!-- Rendered Clean Preview Pages -->
+                class="stage-bg flex-1 overflow-auto p-4 sm:p-6 flex flex-col items-center justify-start gap-4 relative select-none">
+                <!-- Interactive Preview Stage Rendered Dynamically -->
             </div>
 
+            <!-- Page Strip Inside Preview Modal -->
+            <div id="previewPageStrip"
+                class="px-4 py-2 panel-subtle border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 overflow-x-auto shrink-0">
+                <!-- Mini Page Buttons -->
+            </div>
+
+            <!-- Modal Footer -->
             <div
                 class="px-4 sm:px-6 py-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
                 <button type="button" onclick="closeDocumentPreview()"
@@ -1706,7 +1908,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 5. MAIN STUDIO APPLICATION SCRIPT (COMPLETE WITH COPY & PASTE)        -->
+    <!-- 5. MAIN STUDIO APPLICATION SCRIPT (INTERACTIVE PREVIEW & EXPORT)      -->
     <!-- ===================================================================== -->
     <script>
         (function () {
@@ -1719,45 +1921,41 @@
             let pdfWorkerBlobReady = false;
             let pdfWorkerBlobAttempted = false;
 
-            // =================================================================
-            // 1B. STUDIO FONT CATALOG (34 VERIFIED GOOGLE FONTS: 20 THAI + 14 EN)
-            // =================================================================
             const STUDIO_FONTS = [
-                { family: 'Prompt', label: 'Prompt (พร้อม - โมเดิร์น)', category: 'thai', tags: ['thai', 'modern', 'sans'], sample: 'สวัสดีประเทศไทย ABC 123', hasItalic: true },
-                { family: 'Sarabun', label: 'Sarabun (สารบรรณ - ราชการ)', category: 'thai', tags: ['thai', 'official', 'formal'], sample: 'หนังสือราชการไทย ABC 123', hasItalic: true },
-                { family: 'Kanit', label: 'Kanit (คนิต - พาดหัวคมชัด)', category: 'thai', tags: ['thai', 'headline', 'modern'], sample: 'พาดหัวตัวอักษร ABC 123', hasItalic: true },
-                { family: 'Noto Sans Thai', label: 'Noto Sans Thai (โนโต้ไทย - คลีน)', category: 'thai', tags: ['thai', 'clean', 'sans'], sample: 'อ่านง่ายสบายตา ABC 123', hasItalic: false },
-                { family: 'Noto Serif Thai', label: 'Noto Serif Thai (โนโต้มีหัว - ทางการ)', category: 'thai', tags: ['thai', 'serif', 'formal'], sample: 'เอกสารทางการ ABC 123', hasItalic: false },
-                { family: 'Chakra Petch', label: 'Chakra Petch (จักรเพชร - เทค/ดิจิทัล)', category: 'thai', tags: ['thai', 'tech', 'futuristic'], sample: 'เทคโนโลยีดิจิทัล ABC 123', hasItalic: true },
-                { family: 'Bai Jamjuree', label: 'Bai Jamjuree (ใบจามจุรี - กึ่งทางการ)', category: 'thai', tags: ['thai', 'modern', 'clean'], sample: 'ร่วมสมัยอ่านชัด ABC 123', hasItalic: true },
-                { family: 'IBM Plex Sans Thai', label: 'IBM Plex Sans Thai (ไอบีเอ็มไทย)', category: 'thai', tags: ['thai', 'corporate', 'clean'], sample: 'มาตรฐานองค์กร ABC 123', hasItalic: false },
-                { family: 'Pridi', label: 'Pridi (ปรีดี - มีหัวร่วมสมัย)', category: 'thai', tags: ['thai', 'serif', 'editorial'], sample: 'บทความและสิ่งพิมพ์ ABC 123', hasItalic: false },
-                { family: 'Mitr', label: 'Mitr (มิตร - หัวกลมเป็นมิตร)', category: 'thai', tags: ['thai', 'rounded', 'friendly'], sample: 'เป็นมิตรอบอุ่น ABC 123', hasItalic: false },
-                { family: 'Athiti', label: 'Athiti (อทิติ - เรียบหรู)', category: 'thai', tags: ['thai', 'elegant', 'clean'], sample: 'เรียบหรูดูดี ABC 123', hasItalic: false },
-                { family: 'Mali', label: 'Mali (มะลิ - ลายมือน่ารัก)', category: 'thai', tags: ['thai', 'handwriting', 'cute'], sample: 'ลายมือน่ารักสดใส ABC 123', hasItalic: true },
-                { family: 'Charm', label: 'Charm (ฌามส์ - ตัวเขียนพริ้ว)', category: 'thai', tags: ['thai', 'handwriting', 'script'], sample: 'ตัวเขียนพริ้วไหว ABC 123', hasItalic: false },
-                { family: 'Sriracha', label: 'Sriracha (ศรีราชา - ลายมือพู่กัน)', category: 'thai', tags: ['thai', 'handwriting', 'brush'], sample: 'ลายมือพู่กันไทย ABC 123', hasItalic: false },
-                { family: 'Pattaya', label: 'Pattaya (พัทยา - ป้าย/พาดหัว)', category: 'thai', tags: ['thai', 'handwriting', 'display'], sample: 'ป้ายพาดหัวเด่น ABC 123', hasItalic: false },
-                { family: 'K2D', label: 'K2D (เคทูดี - โมเดิร์นเรขาคณิต)', category: 'thai', tags: ['thai', 'geometric', 'modern'], sample: 'เรขาคณิตทันสมัย ABC 123', hasItalic: true },
-                { family: 'Niramit', label: 'Niramit (นิรมิต - คลาสสิกอ่านง่าย)', category: 'thai', tags: ['thai', 'classic', 'clean'], sample: 'คลาสสิกสบายตา ABC 123', hasItalic: true },
-                { family: 'Trirong', label: 'Trirong (ไตรรงค์ - มีหัวสง่างาม)', category: 'thai', tags: ['thai', 'serif', 'elegant'], sample: 'สง่างามมีระดับ ABC 123', hasItalic: true },
-                { family: 'Kodchasan', label: 'Kodchasan (คชสาร - น่ารักสบายตา)', category: 'thai', tags: ['thai', 'rounded', 'friendly'], sample: 'ตัวกลมอ่านสนุก ABC 123', hasItalic: true },
-                { family: 'Krub', label: 'Krub (ครับ - สุภาพทันสมัย)', category: 'thai', tags: ['thai', 'clean', 'friendly'], sample: 'สุภาพทันสมัย ABC 123', hasItalic: true },
-
-                { family: 'Space Grotesk', label: 'Space Grotesk (Studio Sans)', category: 'en', tags: ['en', 'modern', 'sans'], sample: 'Modern Studio Typography 123', hasItalic: false },
-                { family: 'Inter', label: 'Inter (Clean UI Sans)', category: 'en', tags: ['en', 'clean', 'sans'], sample: 'Clean Interface Font 123', hasItalic: true },
-                { family: 'Roboto', label: 'Roboto (Neutral Geometric)', category: 'en', tags: ['en', 'clean', 'sans'], sample: 'Universal Clarity 123', hasItalic: true },
-                { family: 'Montserrat', label: 'Montserrat (Bold Display)', category: 'en', tags: ['en', 'headline', 'modern'], sample: 'BOLD HEADLINE STYLE 123', hasItalic: true },
-                { family: 'Poppins', label: 'Poppins (Geometric Round)', category: 'en', tags: ['en', 'modern', 'sans'], sample: 'Geometric Balance 123', hasItalic: true },
-                { family: 'Plus Jakarta Sans', label: 'Plus Jakarta Sans (Editorial)', category: 'en', tags: ['en', 'modern', 'sans'], sample: 'Editorial Precision 123', hasItalic: true },
-                { family: 'Playfair Display', label: 'Playfair Display (Luxury Serif)', category: 'en', tags: ['en', 'serif', 'luxury'], sample: 'Classic Luxury Title 123', hasItalic: true },
-                { family: 'Lora', label: 'Lora (Contemporary Serif)', category: 'en', tags: ['en', 'serif', 'editorial'], sample: 'Elegant Story Text 123', hasItalic: true },
-                { family: 'Merriweather', label: 'Merriweather (Readable Serif)', category: 'en', tags: ['en', 'serif', 'formal'], sample: 'Formal Publication 123', hasItalic: true },
-                { family: 'Pacifico', label: 'Pacifico (Brush Script)', category: 'en', tags: ['en', 'handwriting', 'script'], sample: 'Creative Brush Script 123', hasItalic: false },
-                { family: 'Dancing Script', label: 'Dancing Script (Calligraphy)', category: 'en', tags: ['en', 'handwriting', 'script'], sample: 'Signature & Invitation 123', hasItalic: false },
-                { family: 'Caveat', label: 'Caveat (Casual Handwriting)', category: 'en', tags: ['en', 'handwriting', 'note'], sample: 'Quick Handwritten Note 123', hasItalic: false },
-                { family: 'JetBrains Mono', label: 'JetBrains Mono (Code/Data)', category: 'en', tags: ['en', 'mono', 'tech'], sample: 'CODE_ID: 0x2026_PDF', hasItalic: false },
-                { family: 'Fira Code', label: 'Fira Code (Developer Mono)', category: 'en', tags: ['en', 'mono', 'tech'], sample: 'const studio = true; // 123', hasItalic: false }
+                {family: 'Prompt', label: 'Prompt (พร้อม - โมเดิร์น)', category: 'thai', tags: ['thai', 'modern', 'sans'], sample: 'สวัสดีประเทศไทย ABC 123', hasItalic: true},
+                {family: 'Sarabun', label: 'Sarabun (สารบรรณ - ราชการ)', category: 'thai', tags: ['thai', 'official', 'formal'], sample: 'หนังสือราชการไทย ABC 123', hasItalic: true},
+                {family: 'Kanit', label: 'Kanit (คนิต - พาดหัวคมชัด)', category: 'thai', tags: ['thai', 'headline', 'modern'], sample: 'พาดหัวตัวอักษร ABC 123', hasItalic: true},
+                {family: 'Noto Sans Thai', label: 'Noto Sans Thai (โนโต้ไทย - คลีน)', category: 'thai', tags: ['thai', 'clean', 'sans'], sample: 'อ่านง่ายสบายตา ABC 123', hasItalic: false},
+                {family: 'Noto Serif Thai', label: 'Noto Serif Thai (โนโต้มีหัว - ทางการ)', category: 'thai', tags: ['thai', 'serif', 'formal'], sample: 'เอกสารทางการ ABC 123', hasItalic: false},
+                {family: 'Chakra Petch', label: 'Chakra Petch (จักรเพชร - เทค/ดิจิทัล)', category: 'thai', tags: ['thai', 'tech', 'futuristic'], sample: 'เทคโนโลยีดิจิทัล ABC 123', hasItalic: true},
+                {family: 'Bai Jamjuree', label: 'Bai Jamjuree (ใบจามจุรี - กึ่งทางการ)', category: 'thai', tags: ['thai', 'modern', 'clean'], sample: 'ร่วมสมัยอ่านชัด ABC 123', hasItalic: true},
+                {family: 'IBM Plex Sans Thai', label: 'IBM Plex Sans Thai (ไอบีเอ็มไทย)', category: 'thai', tags: ['thai', 'corporate', 'clean'], sample: 'มาตรฐานองค์กร ABC 123', hasItalic: false},
+                {family: 'Pridi', label: 'Pridi (ปรีดี - มีหัวร่วมสมัย)', category: 'thai', tags: ['thai', 'serif', 'editorial'], sample: 'บทความและสิ่งพิมพ์ ABC 123', hasItalic: false},
+                {family: 'Mitr', label: 'Mitr (มิตร - หัวกลมเป็นมิตร)', category: 'thai', tags: ['thai', 'rounded', 'friendly'], sample: 'เป็นมิตรอบอุ่น ABC 123', hasItalic: false},
+                {family: 'Athiti', label: 'Athiti (อทิติ - เรียบหรู)', category: 'thai', tags: ['thai', 'elegant', 'clean'], sample: 'เรียบหรูดูดี ABC 123', hasItalic: false},
+                {family: 'Mali', label: 'Mali (มะลิ - ลายมือน่ารัก)', category: 'thai', tags: ['thai', 'handwriting', 'cute'], sample: 'ลายมือน่ารักสดใส ABC 123', hasItalic: true},
+                {family: 'Charm', label: 'Charm (ฌามส์ - ตัวเขียนพริ้ว)', category: 'thai', tags: ['thai', 'handwriting', 'script'], sample: 'ตัวเขียนพริ้วไหว ABC 123', hasItalic: false},
+                {family: 'Sriracha', label: 'Sriracha (ศรีราชา - ลายมือพู่กัน)', category: 'thai', tags: ['thai', 'handwriting', 'brush'], sample: 'ลายมือพู่กันไทย ABC 123', hasItalic: false},
+                {family: 'Pattaya', label: 'Pattaya (พัทยา - ป้าย/พาดหัว)', category: 'thai', tags: ['thai', 'handwriting', 'display'], sample: 'ป้ายพาดหัวเด่น ABC 123', hasItalic: false},
+                {family: 'K2D', label: 'K2D (เคทูดี - โมเดิร์นเรขาคณิต)', category: 'thai', tags: ['thai', 'geometric', 'modern'], sample: 'เรขาคณิตทันสมัย ABC 123', hasItalic: true},
+                {family: 'Niramit', label: 'Niramit (นิรมิต - คลาสสิกอ่านง่าย)', category: 'thai', tags: ['thai', 'classic', 'clean'], sample: 'คลาสสิกสบายตา ABC 123', hasItalic: true},
+                {family: 'Trirong', label: 'Trirong (ไตรรงค์ - มีหัวสง่างาม)', category: 'thai', tags: ['thai', 'serif', 'elegant'], sample: 'สง่างามมีระดับ ABC 123', hasItalic: true},
+                {family: 'Kodchasan', label: 'Kodchasan (คชสาร - น่ารักสบายตา)', category: 'thai', tags: ['thai', 'rounded', 'friendly'], sample: 'ตัวกลมอ่านสนุก ABC 123', hasItalic: true},
+                {family: 'Krub', label: 'Krub (ครับ - สุภาพทันสมัย)', category: 'thai', tags: ['thai', 'clean', 'friendly'], sample: 'สุภาพทันสมัย ABC 123', hasItalic: true},
+                {family: 'Space Grotesk', label: 'Space Grotesk (Studio Sans)', category: 'en', tags: ['en', 'modern', 'sans'], sample: 'Modern Studio Typography 123', hasItalic: false},
+                {family: 'Inter', label: 'Inter (Clean UI Sans)', category: 'en', tags: ['en', 'clean', 'sans'], sample: 'Clean Interface Font 123', hasItalic: true},
+                {family: 'Roboto', label: 'Roboto (Neutral Geometric)', category: 'en', tags: ['en', 'clean', 'sans'], sample: 'Universal Clarity 123', hasItalic: true},
+                {family: 'Montserrat', label: 'Montserrat (Bold Display)', category: 'en', tags: ['en', 'headline', 'modern'], sample: 'BOLD HEADLINE STYLE 123', hasItalic: true},
+                {family: 'Poppins', label: 'Poppins (Geometric Round)', category: 'en', tags: ['en', 'modern', 'sans'], sample: 'Geometric Balance 123', hasItalic: true},
+                {family: 'Plus Jakarta Sans', label: 'Plus Jakarta Sans (Editorial)', category: 'en', tags: ['en', 'modern', 'sans'], sample: 'Editorial Precision 123', hasItalic: true},
+                {family: 'Playfair Display', label: 'Playfair Display (Luxury Serif)', category: 'en', tags: ['en', 'serif', 'luxury'], sample: 'Classic Luxury Title 123', hasItalic: true},
+                {family: 'Lora', label: 'Lora (Contemporary Serif)', category: 'en', tags: ['en', 'serif', 'editorial'], sample: 'Elegant Story Text 123', hasItalic: true},
+                {family: 'Merriweather', label: 'Merriweather (Readable Serif)', category: 'en', tags: ['en', 'serif', 'formal'], sample: 'Formal Publication 123', hasItalic: true},
+                {family: 'Pacifico', label: 'Pacifico (Brush Script)', category: 'en', tags: ['en', 'handwriting', 'script'], sample: 'Creative Brush Script 123', hasItalic: false},
+                {family: 'Dancing Script', label: 'Dancing Script (Calligraphy)', category: 'en', tags: ['en', 'handwriting', 'script'], sample: 'Signature & Invitation 123', hasItalic: false},
+                {family: 'Caveat', label: 'Caveat (Casual Handwriting)', category: 'en', tags: ['en', 'handwriting', 'note'], sample: 'Quick Handwritten Note 123', hasItalic: false},
+                {family: 'JetBrains Mono', label: 'JetBrains Mono (Code/Data)', category: 'en', tags: ['en', 'mono', 'tech'], sample: 'CODE_ID: 0x2026_PDF', hasItalic: false},
+                {family: 'Fira Code', label: 'Fira Code (Developer Mono)', category: 'en', tags: ['en', 'mono', 'tech'], sample: 'const studio = true; // 123', hasItalic: false}
             ];
 
             const verifiedFontCache = new Set();
@@ -1811,10 +2009,10 @@
                 const workerUrls = (window.__CLEVERTENSAI_CDNS && window.__CLEVERTENSAI_CDNS.pdfWorker) || [];
                 for (const url of workerUrls) {
                     try {
-                        const resp = await fetch(url, { mode: 'cors' });
+                        const resp = await fetch(url, {mode: 'cors'});
                         if (resp.ok) {
                             const workerCode = await resp.text();
-                            const blob = new Blob([workerCode], { type: 'application/javascript' });
+                            const blob = new Blob([workerCode], {type: 'application/javascript'});
                             const blobUrl = URL.createObjectURL(blob);
                             if (lib.GlobalWorkerOptions) {
                                 lib.GlobalWorkerOptions.workerSrc = blobUrl;
@@ -1888,7 +2086,6 @@
 
                 selectedRef: null,
                 dragState: null,
-
                 activeDraw: null,
 
                 textDefaults: {
@@ -1909,10 +2106,8 @@
                 inlineEditor: null,
                 floatingEditPill: null,
 
-                lastTap: { time: 0, itemId: null, x: 0, y: 0 },
-
+                lastTap: {time: 0, itemId: null, x: 0, y: 0},
                 pendingImage: null,
-
                 pendingInsertIndex: 0,
                 activeDividerEl: null,
 
@@ -1933,10 +2128,16 @@
                 history: [],
                 historyIndex: -1,
                 hasUnsavedChanges: false,
-                previewZoom: 1.0,
-                previewBaseWidths: [],
 
-                // Copy / Paste studio clipboard state
+                // Interactive Document Preview State
+                previewOpen: false,
+                previewPageIndex: 0,
+                previewCompareMode: 'after', // 'after' | 'before' | 'split'
+                previewSplitPercent: 50,
+                previewZoom: 1.0,
+                previewBaseWidth: 680,
+                previewPan: null,
+
                 clipboardItem: null,
                 pasteRepeatCount: 0
             };
@@ -1965,14 +2166,6 @@
 
             function isMobile() {
                 return window.innerWidth < 768;
-            }
-
-            function isTouchDevice() {
-                return (
-                    (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) ||
-                    ('ontouchstart' in window) ||
-                    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
-                );
             }
 
             function clamp(val, min, max) {
@@ -2008,7 +2201,7 @@
                 if (state.pages.length === 0) return 595.28;
                 let maxW = 0;
                 for (const pg of state.pages) {
-                    const { w } = getPageEffectiveDims(pg);
+                    const {w} = getPageEffectiveDims(pg);
                     if (w > maxW) maxW = w;
                 }
                 return Math.max(200, maxW);
@@ -2095,7 +2288,33 @@
             }
 
             // =================================================================
-            // 2B. MOBILE RESPONSIVE AUTO-SCROLL ABOVE BOTTOM DRAWER & KEYBOARD
+            // 2B. SMOOTH INTERPOLATION FOR INK ERASER
+            // =================================================================
+            function buildInterpolatedPoints(points, minStep = 1.5) {
+                if (!Array.isArray(points) || points.length === 0) return [];
+                if (points.length === 1) {
+                    return [{x: points[0].x, y: points[0].y}];
+                }
+
+                const result = [{x: points[0].x, y: points[0].y}];
+                for (let i = 1; i < points.length; i++) {
+                    const prev = points[i - 1];
+                    const cur = points[i];
+                    const dist = Math.hypot(cur.x - prev.x, cur.y - prev.y);
+                    const steps = Math.max(1, Math.ceil(dist / Math.max(0.5, minStep)));
+                    for (let s = 1; s <= steps; s++) {
+                        const t = s / steps;
+                        result.push({
+                            x: prev.x + (cur.x - prev.x) * t,
+                            y: prev.y + (cur.y - prev.y) * t
+                        });
+                    }
+                }
+                return result;
+            }
+
+            // =================================================================
+            // 2D. MOBILE RESPONSIVE AUTO-SCROLL ABOVE BOTTOM DRAWER & KEYBOARD
             // =================================================================
             function updateWorkspaceMobileBottomPadding() {
                 const container = $('canvasPagesContainer');
@@ -2157,9 +2376,8 @@
                         const sheetRect = liveSheet.getBoundingClientRect();
                         const vpRect = vp.getBoundingClientRect();
 
-                        const itemScreenTop = sheetRect.top + (item.y * cssScale);
                         const itemScreenBottom = sheetRect.top + ((item.y + m.height) * cssScale);
-
+                        const itemScreenTop = sheetRect.top + (item.y * cssScale);
                         const obstructionTop = getMobileBottomObstructionTop();
                         const safeBottomMargin = 28;
                         const safeTopMargin = vpRect.top + 56;
@@ -2183,7 +2401,7 @@
             function ensureInlineEditorVisibleAboveViewport() {
                 if (!isMobile() || !state.inlineEditor) return;
                 const vp = $('pdfWorkspace');
-                const { wrapEl } = state.inlineEditor;
+                const {wrapEl} = state.inlineEditor;
                 if (!vp || !wrapEl) return;
 
                 requestAnimationFrame(() => {
@@ -2213,7 +2431,7 @@
             }
 
             // =================================================================
-            // 2C. CSS FONT LOADING VERIFICATION & LIVE FONT PICKER ENGINE
+            // 2E. CSS FONT LOADING VERIFICATION & LIVE FONT PICKER ENGINE
             // =================================================================
             function setFontVerifyBadgeStatus(status) {
                 const badge = $('fontVerifyBadge');
@@ -2526,49 +2744,6 @@
                 if (menu) menu.classList.add('hidden');
             }
 
-            function checkIncomingTransferFromConvert() {
-                try {
-                    const params = new URLSearchParams(window.location.search);
-                    if (params.get('transfer') !== '1') return;
-                    if (typeof indexedDB === 'undefined') return;
-
-                    const dbReq = indexedDB.open('CleverTensaiTransferDB', 1);
-
-                    dbReq.onupgradeneeded = (e) => {
-                        const db = e.target.result;
-                        if (!db.objectStoreNames.contains('pendingFiles')) {
-                            db.createObjectStore('pendingFiles');
-                        }
-                    };
-
-                    dbReq.onsuccess = (e) => {
-                        const db = e.target.result;
-                        if (!db.objectStoreNames.contains('pendingFiles')) return;
-
-                        const tx = db.transaction('pendingFiles', 'readwrite');
-                        const store = tx.objectStore('pendingFiles');
-                        const getReq = store.get('latest_pdf');
-
-                        getReq.onsuccess = () => {
-                            const record = getReq.result;
-                            if (record && record.bytes) {
-                                store.delete('latest_pdf');
-                                window.history.replaceState({}, document.title, window.location.pathname);
-
-                                const incomingFile = new File(
-                                    [record.bytes],
-                                    record.filename || 'converted.pdf',
-                                    { type: 'application/pdf' }
-                                );
-                                loadPdfFile(incomingFile);
-                            }
-                        };
-                    };
-                } catch (err) {
-                    console.error('Transfer check error:', err);
-                }
-            }
-
             // =================================================================
             // 4. INITIALIZATION & GLOBAL EVENTS
             // =================================================================
@@ -2627,11 +2802,12 @@
                     });
 
                     setupDesktopHandPan(workspace);
+
                     const previewBody = $('previewModalBody');
                     if (previewBody) {
                         previewBody.addEventListener('wheel', (e) => {
+                            if (!state.previewOpen) return;
                             if (!e.ctrlKey && !e.metaKey) return;
-                            if (!state.previewBaseWidths || state.previewBaseWidths.length === 0) return;
                             e.preventDefault();
 
                             const prevZoom = state.previewZoom || 1.0;
@@ -2651,24 +2827,33 @@
                             applyPreviewZoom(nextZoom);
                             previewBody.scrollLeft = Math.max(0, focalX * ratio - cursorX);
                             previewBody.scrollTop = Math.max(0, focalY * ratio - cursorY);
-                        }, { passive: false });
+                        }, {passive: false});
+
+                        previewBody.addEventListener('mousedown', (e) => {
+                            if (!state.previewOpen || e.button !== 0) return;
+                            if (e.target && e.target.closest('button, input, select')) return;
+                            state.previewPan = {
+                                startX: e.clientX,
+                                startY: e.clientY,
+                                scrollLeft: previewBody.scrollLeft,
+                                scrollTop: previewBody.scrollTop
+                            };
+                            previewBody.style.cursor = 'grabbing';
+                        });
+
+                        window.addEventListener('mousemove', (e) => {
+                            if (!state.previewPan) return;
+                            previewBody.scrollLeft = state.previewPan.scrollLeft - (e.clientX - state.previewPan.startX);
+                            previewBody.scrollTop = state.previewPan.scrollTop - (e.clientY - state.previewPan.startY);
+                        });
+
+                        window.addEventListener('mouseup', () => {
+                            if (!state.previewPan) return;
+                            state.previewPan = null;
+                            previewBody.style.cursor = '';
+                        });
                     }
 
-                    if ($('btnPreviewZoomOut')) {
-                        $('btnPreviewZoomOut').addEventListener('click', () => {
-                            applyPreviewZoom(clamp(+((state.previewZoom || 1.0) - 0.15).toFixed(2), 0.4, 2.5));
-                        });
-                    }
-                    if ($('btnPreviewZoomIn')) {
-                        $('btnPreviewZoomIn').addEventListener('click', () => {
-                            applyPreviewZoom(clamp(+((state.previewZoom || 1.0) + 0.15).toFixed(2), 0.4, 2.5));
-                        });
-                    }
-                    if ($('btnPreviewZoomFit')) {
-                        $('btnPreviewZoomFit').addEventListener('click', () => {
-                            fitPreviewModalZoom();
-                        });
-                    }
                     setupMobileTwoFingerGestures(workspace);
                 }
 
@@ -2728,8 +2913,6 @@
                     window.visualViewport.addEventListener('resize', onVisualViewportChange);
                     window.visualViewport.addEventListener('scroll', onVisualViewportChange);
                 }
-
-                checkIncomingTransferFromConvert();
             }
 
             // =================================================================
@@ -2777,6 +2960,7 @@
                     state.isSpaceHeld = false;
                     state.handPan = null;
                     state.mouseFreePan = null;
+                    state.previewPan = null;
                     stopFontStepHold();
                     vp.classList.remove('hand-pan-ready', 'hand-pan-active');
                 });
@@ -2885,11 +3069,12 @@
                         e.preventDefault();
                         vp.scrollLeft += e.deltaY;
                     }
-                }, { passive: false });
+                }, {passive: false});
             }
+
             function setupMobileTwoFingerGestures(vp) {
                 vp.addEventListener('touchstart', (e) => {
-                    if (!isTouchDevice()) return;
+                    if (!isMobile()) return;
                     state.programmaticScrollUntil = 0;
 
                     if (e.touches.length >= 2) {
@@ -2901,12 +3086,7 @@
                         const startMidX = (t1.clientX + t2.clientX) / 2;
                         const startMidY = (t1.clientY + t2.clientY) / 2;
 
-                        // ยกเลิกการวาดหรือการลากที่อาจเริ่มจากนิ้วแรกก่อนนิ้วที่สองแตะลงมา
-                        if (state.activeDraw) {
-                            const drawPageId = state.activeDraw.pageId;
-                            state.activeDraw = null;
-                            if (drawPageId) redrawPageOverlay(drawPageId);
-                        }
+                        state.activeDraw = null;
                         state.dragState = null;
 
                         const container = $('canvasPagesContainer');
@@ -2963,10 +3143,10 @@
                             };
                         }
                     }
-                }, { passive: false });
+                }, {passive: false});
 
                 vp.addEventListener('touchmove', (e) => {
-                    if (!isTouchDevice()) return;
+                    if (!isMobile()) return;
 
                     if (e.touches.length >= 2 && state.twoFinger) {
                         e.preventDefault();
@@ -3011,7 +3191,7 @@
                             vp.scrollTop = state.oneFingerPan.scrollTop - (t.clientY - state.oneFingerPan.startY);
                         }
                     }
-                }, { passive: false });
+                }, {passive: false});
 
                 const finishTwoFinger = (e) => {
                     state.oneFingerPan = null;
@@ -3048,9 +3228,10 @@
                     vp.scrollTop = targetScrollTop;
                 };
 
-                vp.addEventListener('touchend', finishTwoFinger, { passive: true });
-                vp.addEventListener('touchcancel', finishTwoFinger, { passive: true });
+                vp.addEventListener('touchend', finishTwoFinger, {passive: true});
+                vp.addEventListener('touchcancel', finishTwoFinger, {passive: true});
             }
+
             let arrowNudgeTimer = null;
 
             function setupKeyboardShortcuts() {
@@ -3059,6 +3240,24 @@
                     if (e.key === 'Escape' && navModal && !navModal.classList.contains('hidden')) {
                         navModal.classList.add('hidden');
                         return;
+                    }
+
+                    if (state.previewOpen) {
+                        if (e.key === 'Escape') {
+                            e.preventDefault();
+                            closeDocumentPreview();
+                            return;
+                        }
+                        if (e.key === 'ArrowLeft') {
+                            e.preventDefault();
+                            stepPreviewPage(-1);
+                            return;
+                        }
+                        if (e.key === 'ArrowRight') {
+                            e.preventDefault();
+                            stepPreviewPage(1);
+                            return;
+                        }
                     }
 
                     const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
@@ -3191,7 +3390,7 @@
                     const doc = await lib.PDFDocument.create();
                     doc.addPage([595.28, 841.89]);
                     const bytes = await doc.save();
-                    const file = new File([bytes], 'CLEVERTENSAI_Blank_A4.pdf', { type: 'application/pdf' });
+                    const file = new File([bytes], 'CLEVERTENSAI_Blank_A4.pdf', {type: 'application/pdf'});
                     await loadPdfFile(file);
                 } catch (err) {
                     console.error('Blank A4 creation error:', err);
@@ -3211,7 +3410,7 @@
 
                     const sourceId = uid('src');
                     state.pdfSources = {
-                        [sourceId]: { pdfjsDoc, bytes, name: file.name }
+                        [sourceId]: {pdfjsDoc, bytes, name: file.name}
                     };
                     state.fileName = file.name;
                     state.pages = [];
@@ -3221,7 +3420,7 @@
                     for (let i = 1; i <= pdfjsDoc.numPages; i++) {
                         const pg = await pdfjsDoc.getPage(i);
                         const baseRot = ((pg.rotate || 0) % 360 + 360) % 360;
-                        const vp = pg.getViewport({ scale: 1.0, rotation: baseRot });
+                        const vp = pg.getViewport({scale: 1.0, rotation: baseRot});
                         state.pages.push({
                             id: uid('pg'),
                             kind: 'pdf',
@@ -3279,7 +3478,7 @@
             }
 
             // =================================================================
-            // 7. TOOL RAIL, OPTIONS DRAWER & MOBILE DRAWER LOCK
+            // 7. TOOL RAIL, OPTIONS DRAWER & INK ERASER CONTROLS
             // =================================================================
             const TOOL_LABELS = {
                 select: 'SELECT STUDIO',
@@ -3287,7 +3486,7 @@
                 image: 'IMAGE INSERTION',
                 watermark: 'WATERMARK STUDIO',
                 draw: 'DRAW & HIGHLIGHTER',
-                eraser: 'PRECISION ERASER'
+                eraser: 'INK ERASER'
             };
 
             function onRailToolClick(tool) {
@@ -3368,6 +3567,7 @@
                     closeInlineEditor();
                     closeFontPickerDrawer();
                 }
+
                 state.tool = tool;
                 const titleEl = $('subToolTitle');
                 if (titleEl) titleEl.textContent = TOOL_LABELS[tool] || 'STUDIO';
@@ -3438,13 +3638,11 @@
                 else if (state.tool === 'draw') cur = 'none';
                 else if (state.tool === 'eraser') cur = 'none';
 
-                const lockTouchScroll = isTouchDevice() || (state.tool === 'draw' || state.tool === 'eraser');
-
                 document.querySelectorAll('.overlay-canvas').forEach(c => {
                     c.style.cursor = cur;
-                    c.style.touchAction = lockTouchScroll ? 'none' : 'auto';
                 });
             }
+
             function syncDrawCursorAppearance() {
                 const dot = $('drawCursor');
                 if (!dot) return;
@@ -3502,9 +3700,6 @@
                 if (inp && inp.value.toUpperCase() !== normalized) {
                     inp.value = normalized;
                 }
-
-                const railDot = $('railDrawColorDot');
-                if (railDot) railDot.style.backgroundColor = normalized;
 
                 const panelDot = $('panelDrawColorDot');
                 if (panelDot) panelDot.style.backgroundColor = normalized;
@@ -3564,17 +3759,6 @@
                 }
             }
 
-            function onEraserOriginalToggle(checked) {
-                const colorRow = $('eraserPaperColorRow');
-                const hint = $('eraserHintText');
-                if (colorRow) colorRow.classList.toggle('hidden', !checked);
-                if (hint) {
-                    hint.textContent = checked
-                        ? 'โหมดลบต้นฉบับเปิดอยู่: ถูทับข้อความหรือรูปภาพใน PDF เดิมเพื่อป้ายลบ (สามารถพิมพ์ข้อความใหม่ทับได้ทันที)'
-                        : 'ถูทับเฉพาะส่วนของเส้นวาดที่ต้องการลบออก โดยไม่กระทบพื้นหลัง PDF ข้อความ รูปภาพ หรือลายน้ำ';
-                }
-            }
-
             // =================================================================
             // 8. IMAGE STAGING & PLACEMENT
             // =================================================================
@@ -3585,7 +3769,7 @@
                     const img = new Image();
                     img.onload = () => {
                         imageCache.set(dataUrl, img);
-                        state.pendingImage = { dataUrl, name: file.name || 'image.png', img };
+                        state.pendingImage = {dataUrl, name: file.name || 'image.png', img};
                         const thumb = $('pendingImageThumb');
                         const nameEl = $('pendingImageName');
                         const card = $('pendingImageCard');
@@ -3608,7 +3792,7 @@
                 }
                 const pg = getActivePage();
                 if (!pg) return;
-                const { w, h } = getPageEffectiveDims(pg);
+                const {w, h} = getPageEffectiveDims(pg);
                 placeImageOnPage(pg.id, w / 2, h / 2);
             }
 
@@ -3617,7 +3801,7 @@
                 const pg = getPageById(pageId);
                 if (!pg) return;
 
-                const { dataUrl, img } = state.pendingImage;
+                const {dataUrl, img} = state.pendingImage;
                 const targetW = 160;
                 const targetH = Math.max(24, (img.height / Math.max(1, img.width)) * targetW);
 
@@ -3633,7 +3817,7 @@
                 };
 
                 pg.items.push(item);
-                state.selectedRef = { pageId: pg.id, itemId: item.id };
+                state.selectedRef = {pageId: pg.id, itemId: item.id};
                 state.pendingImage = null;
                 const card = $('pendingImageCard');
                 if (card) card.classList.add('hidden');
@@ -3647,7 +3831,7 @@
             }
 
             // =================================================================
-            // 9. WATERMARK STUDIO (3 POSITION MODES + REAL-TIME + MOBILE SAFE)
+            // 9. WATERMARK STUDIO & QUICK STAMPS
             // =================================================================
             const wmSettings = {
                 posMode: 'center',
@@ -3666,15 +3850,15 @@
                 });
                 const lineH = fontSize * 1.25;
                 const totalH = Math.max(lineH, lines.length * lineH);
-                return { lines, width: maxW, height: totalH, lineH };
+                return {lines, width: maxW, height: totalH, lineH};
             }
 
             function computeWatermarkPosition(page, item) {
-                const { w, h } = getPageEffectiveDims(page);
+                const {w, h} = getPageEffectiveDims(page);
                 const mode = item.posMode || wmSettings.posMode || 'center';
 
                 if (mode === 'center') {
-                    return { x: w / 2, y: h / 2 };
+                    return {x: w / 2, y: h / 2};
                 }
                 if (mode === 'corner') {
                     const m = measureWatermarkBox(item);
@@ -3833,7 +4017,7 @@
                     const overlap = itemBottom - (obstructionTop - 24);
                     if (overlap > 0) {
                         state.programmaticScrollUntil = Date.now() + 500;
-                        vp.scrollBy({ top: Math.round(overlap), behavior: 'smooth' });
+                        vp.scrollBy({top: Math.round(overlap), behavior: 'smooth'});
                     }
                 });
             }
@@ -3860,7 +4044,7 @@
                 targetPages.forEach(pg => {
                     let existing = pg.items.find(it => it.type === 'watermark');
                     if (!existing) {
-                        const { w, h } = getPageEffectiveDims(pg);
+                        const {w, h} = getPageEffectiveDims(pg);
                         existing = {
                             id: uid('wm'),
                             type: 'watermark',
@@ -3884,7 +4068,7 @@
                     existing.y = pos.y;
 
                     if (pg.id === state.activePageId) {
-                        state.selectedRef = { pageId: pg.id, itemId: existing.id };
+                        state.selectedRef = {pageId: pg.id, itemId: existing.id};
                         ensureWatermarkVisibleOnMobile(pg.id, existing);
                     }
                     redrawPageOverlay(pg.id);
@@ -3928,10 +4112,10 @@
                 if (!pg) return;
 
                 const presets = {
-                    ORIGINAL: { text: 'ต้นฉบับ / ORIGINAL', color: '#1D4ED8', bgColor: '#EFF6FF' },
-                    URGENT: { text: 'ด่วนที่สุด / URGENT', color: '#E11D48', bgColor: '#FFF1F2' },
-                    APPROVED: { text: 'อนุมัติแล้ว / APPROVED', color: '#047857', bgColor: '#ECFDF5' },
-                    VOID: { text: 'ยกเลิก / VOID', color: '#334155', bgColor: '#F1F5F9' }
+                    ORIGINAL: {text: 'ต้นฉบับ / ORIGINAL', color: '#1D4ED8', bgColor: '#EFF6FF'},
+                    URGENT: {text: 'ด่วนที่สุด / URGENT', color: '#E11D48', bgColor: '#FFF1F2'},
+                    APPROVED: {text: 'อนุมัติแล้ว / APPROVED', color: '#047857', bgColor: '#ECFDF5'},
+                    VOID: {text: 'ยกเลิก / VOID', color: '#334155', bgColor: '#F1F5F9'}
                 };
                 const cfg = presets[presetKey] || presets.ORIGINAL;
                 const fontFamily = 'Prompt';
@@ -3939,7 +4123,7 @@
 
                 await ensureFontLoadedAndVerified(fontFamily, 700, false, false);
 
-                const { w, h } = getPageEffectiveDims(pg);
+                const {w, h} = getPageEffectiveDims(pg);
                 const item = {
                     id: uid('stamp'),
                     type: 'text',
@@ -3967,7 +4151,7 @@
                 item.y = Math.max(24, (h - m.height) / 2);
 
                 pg.items.push(item);
-                state.selectedRef = { pageId: pg.id, itemId: item.id };
+                state.selectedRef = {pageId: pg.id, itemId: item.id};
                 pushHistorySnapshot();
 
                 selectTool('select', !(isMobile() && state.isMobileDrawerLockedHidden));
@@ -4067,7 +4251,7 @@
             function measureTextItem(page, item) {
                 measureCtx.font = buildTextFontString(item, 1.0);
                 const letterSpacing = Number(item.letterSpacing) || 0;
-                const { w: pageW } = getPageEffectiveDims(page);
+                const {w: pageW} = getPageEffectiveDims(page);
                 const maxAllowedW = Math.max(120, pageW - item.x - 20);
                 const minW = Math.max(48, item.fontSize * 1.4);
 
@@ -4088,7 +4272,7 @@
 
                 item.width = boxW;
                 item.height = boxH;
-                return { lines, width: boxW, height: boxH, lineH };
+                return {lines, width: boxW, height: boxH, lineH};
             }
 
             function setFontSizeValue(rawVal, commitHistory = true) {
@@ -4288,7 +4472,7 @@
 
                 measureTextItem(pg, item);
                 pg.items.push(item);
-                state.selectedRef = { pageId, itemId: item.id };
+                state.selectedRef = {pageId, itemId: item.id};
                 pushHistorySnapshot();
 
                 state.tool = 'select';
@@ -4323,7 +4507,7 @@
             function placeTextAtCenter() {
                 const pg = getActivePage();
                 if (!pg) return;
-                const { w, h } = getPageEffectiveDims(pg);
+                const {w, h} = getPageEffectiveDims(pg);
                 createAndOpenTextAt(pg.id, Math.max(36, w / 2 - 70), Math.max(36, h / 2 - 16));
             }
 
@@ -4345,13 +4529,13 @@
                     ? `${day} ${thaiMonths[monthIdx]} ${yearBE}`
                     : `${String(day).padStart(2, '0')}/${String(monthIdx + 1).padStart(2, '0')}/${yearBE}`;
 
-                const { w, h } = getPageEffectiveDims(pg);
+                const {w, h} = getPageEffectiveDims(pg);
                 createAndOpenTextAt(pg.id, Math.max(36, w / 2 - 70), Math.max(36, h / 2 - 16), dateStr);
             }
 
             function enterTextEditModeForItem(pageId, item) {
                 if (!item || item.type !== 'text') return;
-                state.selectedRef = { pageId, itemId: item.id };
+                state.selectedRef = {pageId, itemId: item.id};
 
                 if (state.tool !== 'select') {
                     state.tool = 'select';
@@ -4374,7 +4558,7 @@
 
             function syncInlineEditorStyle() {
                 if (!state.inlineEditor) return;
-                const { textareaEl, pageId, itemId } = state.inlineEditor;
+                const {textareaEl, pageId, itemId} = state.inlineEditor;
                 const pg = getPageById(pageId);
                 const item = pg ? pg.items.find(it => it.id === itemId) : null;
                 if (!pg || !item || !textareaEl) return;
@@ -4392,7 +4576,7 @@
                 textareaEl.style.textAlign = item.align || 'left';
                 textareaEl.style.background = item.hasBg ? (item.bgColor || '#FEF08A') : 'rgba(255, 255, 255, 0.98)';
 
-                const { width, height } = measureTextItem(pg, item);
+                const {width, height} = measureTextItem(pg, item);
                 textareaEl.style.width = `${Math.max(96, Math.ceil(width * cssScale + 24))}px`;
                 textareaEl.style.height = 'auto';
                 textareaEl.style.height = `${Math.max(Math.ceil(height * cssScale + 14), textareaEl.scrollHeight)}px`;
@@ -4498,7 +4682,7 @@
                     else if (fmt === 'slash_total') label = `${num} / ${total}`;
                     else if (fmt === 'dash') label = `- ${num} -`;
 
-                    const { w, h } = getPageEffectiveDims(pg);
+                    const {w, h} = getPageEffectiveDims(pg);
                     const marginX = 28;
                     const marginY = 24;
 
@@ -4633,7 +4817,7 @@
                 wrap.style.top = `${item.y * cssScale}px`;
                 wrap.addEventListener('pointerdown', (e) => e.stopPropagation());
                 wrap.addEventListener('mousedown', (e) => e.stopPropagation());
-                wrap.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+                wrap.addEventListener('touchstart', (e) => e.stopPropagation(), {passive: true});
 
                 const bar = document.createElement('div');
                 bar.className = 'flex items-center gap-2 mb-1 px-2.5 py-1 rounded-lg bg-slate-900 text-white font-mono text-[10px] shadow-lg whitespace-nowrap';
@@ -4686,19 +4870,19 @@
                 wrap.appendChild(ta);
                 sheet.appendChild(wrap);
 
-                state.inlineEditor = { wrapEl: wrap, textareaEl: ta, pageId, itemId: item.id };
+                state.inlineEditor = {wrapEl: wrap, textareaEl: ta, pageId, itemId: item.id};
                 autoResize();
-                ta.focus({ preventScroll: true });
-                ta.select();
                 ensureInlineEditorVisibleAboveViewport();
                 setTimeout(() => {
+                    ta.focus({preventScroll: true});
+                    ta.select();
                     ensureInlineEditorVisibleAboveViewport();
-                }, 80);
+                }, 30);
             }
 
             function closeInlineEditor() {
                 if (!state.inlineEditor) return;
-                const { wrapEl, pageId } = state.inlineEditor;
+                const {wrapEl, pageId} = state.inlineEditor;
                 if (wrapEl && wrapEl.parentNode) wrapEl.parentNode.removeChild(wrapEl);
                 state.inlineEditor = null;
                 redrawPageOverlay(pageId);
@@ -4836,7 +5020,7 @@
                 if (state.clipboardItem) {
                     state.pasteRepeatCount = (state.pasteRepeatCount || 0) + 1;
                     const offset = 18 * state.pasteRepeatCount;
-                    const { w, h } = getPageEffectiveDims(pg);
+                    const {w, h} = getPageEffectiveDims(pg);
 
                     const copy = JSON.parse(JSON.stringify(state.clipboardItem));
                     copy.id = uid(copy.type || 'obj');
@@ -4853,7 +5037,7 @@
                     copy.y = nextY + objH > h - 16 ? Math.max(16, (h - objH) / 2) : nextY;
 
                     pg.items.push(copy);
-                    state.selectedRef = { pageId: pg.id, itemId: copy.id };
+                    state.selectedRef = {pageId: pg.id, itemId: copy.id};
 
                     if (copy.type === 'text' && copy.fontFamily) {
                         await ensureFontLoadedAndVerified(copy.fontFamily, getEffectiveFontWeight(copy), !!copy.italic, false);
@@ -4875,7 +5059,7 @@
                     try {
                         const sysText = (await navigator.clipboard.readText() || '').trim();
                         if (sysText) {
-                            const { w, h } = getPageEffectiveDims(pg);
+                            const {w, h} = getPageEffectiveDims(pg);
                             await createAndOpenTextAt(pg.id, Math.max(36, w / 2 - 70), Math.max(36, h / 2 - 16), sysText);
                             return;
                         }
@@ -4898,7 +5082,7 @@
                 copy.x += 18;
                 copy.y += 18;
                 pg.items.push(copy);
-                state.selectedRef = { pageId: pg.id, itemId: copy.id };
+                state.selectedRef = {pageId: pg.id, itemId: copy.id};
 
                 pushHistorySnapshot();
                 syncSelectionPanel();
@@ -4912,7 +5096,7 @@
 
             function deleteSelectedObject() {
                 if (!state.selectedRef) return;
-                const { pageId, itemId } = state.selectedRef;
+                const {pageId, itemId} = state.selectedRef;
                 const pg = getPageById(pageId);
                 if (!pg) return;
 
@@ -4925,7 +5109,7 @@
             }
 
             // =================================================================
-            // 12. CANVAS COMPOSITOR (HiDPI ULTRA-SHARP + ISOLATED INK LAYER)
+            // 12. CANVAS COMPOSITOR (ITEMS + ISOLATED INK STROKES)
             // =================================================================
             function drawStrokeOnCtx(ctx, stroke, scale) {
                 if (!stroke.points || stroke.points.length < 2) return;
@@ -4934,7 +5118,7 @@
                 ctx.lineJoin = 'round';
 
                 const isShape = ['line', 'rect', 'rectFill', 'circle'].includes(stroke.style);
-                if (isShape && stroke.kind !== 'whiteout' && stroke.kind !== 'erase') {
+                if (isShape && stroke.kind !== 'erase') {
                     const p0 = stroke.points[0];
                     const p1 = stroke.points[stroke.points.length - 1];
                     const x0 = p0.x * scale;
@@ -4970,27 +5154,26 @@
                     return;
                 }
 
-                ctx.beginPath();
-                ctx.moveTo(stroke.points[0].x * scale, stroke.points[0].y * scale);
+                const interpPts = stroke.kind === 'erase'
+                    ? buildInterpolatedPoints(stroke.points, Math.max(0.75, stroke.size * 0.12))
+                    : stroke.points;
 
-                if (stroke.points.length === 2) {
-                    ctx.lineTo(stroke.points[1].x * scale, stroke.points[1].y * scale);
+                ctx.beginPath();
+                ctx.moveTo(interpPts[0].x * scale, interpPts[0].y * scale);
+
+                if (interpPts.length === 2) {
+                    ctx.lineTo(interpPts[1].x * scale, interpPts[1].y * scale);
                 } else {
-                    for (let i = 1; i < stroke.points.length - 1; i++) {
-                        const xc = ((stroke.points[i].x + stroke.points[i + 1].x) / 2) * scale;
-                        const yc = ((stroke.points[i].y + stroke.points[i + 1].y) / 2) * scale;
-                        ctx.quadraticCurveTo(stroke.points[i].x * scale, stroke.points[i].y * scale, xc, yc);
+                    for (let i = 1; i < interpPts.length - 1; i++) {
+                        const xc = ((interpPts[i].x + interpPts[i + 1].x) / 2) * scale;
+                        const yc = ((interpPts[i].y + interpPts[i + 1].y) / 2) * scale;
+                        ctx.quadraticCurveTo(interpPts[i].x * scale, interpPts[i].y * scale, xc, yc);
                     }
-                    const last = stroke.points[stroke.points.length - 1];
+                    const last = interpPts[interpPts.length - 1];
                     ctx.lineTo(last.x * scale, last.y * scale);
                 }
 
-                if (stroke.kind === 'whiteout') {
-                    ctx.globalCompositeOperation = 'source-over';
-                    ctx.strokeStyle = stroke.color || '#FFFFFF';
-                    ctx.globalAlpha = 1.0;
-                    ctx.lineWidth = stroke.size * scale;
-                } else if (stroke.kind === 'erase') {
+                if (stroke.kind === 'erase') {
                     ctx.globalCompositeOperation = 'destination-out';
                     ctx.strokeStyle = 'rgba(0,0,0,1)';
                     ctx.globalAlpha = 1.0;
@@ -5014,14 +5197,6 @@
             }
 
             function renderPageItemsAndInk(targetCtx, page, renderScale, skipItemId = null, liveStroke = null) {
-                const whiteouts = page.inkStrokes.filter(st => st.kind === 'whiteout');
-                if (liveStroke && liveStroke.kind === 'whiteout') {
-                    whiteouts.push(liveStroke);
-                }
-                for (const wo of whiteouts) {
-                    drawStrokeOnCtx(targetCtx, wo, renderScale);
-                }
-
                 for (const item of page.items) {
                     if (item.id === skipItemId) continue;
 
@@ -5061,7 +5236,7 @@
                             });
                         }
 
-                        const { lines, width, height, lineH } = measureTextItem(page, item);
+                        const {lines, width, height, lineH} = measureTextItem(page, item);
                         const align = item.align || 'left';
                         const letterSpacingScaled = (Number(item.letterSpacing) || 0) * renderScale;
 
@@ -5204,7 +5379,7 @@
                 ctx.setTransform(1, 0, 0, 1, 0, 0);
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-                const { w } = getPageEffectiveDims(pg);
+                const {w} = getPageEffectiveDims(pg);
                 const cssScale = state.zoom * BASE_RENDER_SCALE;
                 const dpr = canvas.width / Math.max(1, w * cssScale);
                 const renderScale = cssScale * dpr;
@@ -5253,10 +5428,10 @@
             function hitTestImageCornerHandle(item, x, y) {
                 if (!item || item.type !== 'image') return null;
                 const handles = [
-                    { name: 'tl', x: item.x, y: item.y },
-                    { name: 'tr', x: item.x + item.width, y: item.y },
-                    { name: 'bl', x: item.x, y: item.y + item.height },
-                    { name: 'br', x: item.x + item.width, y: item.y + item.height }
+                    {name: 'tl', x: item.x, y: item.y},
+                    {name: 'tr', x: item.x + item.width, y: item.y},
+                    {name: 'bl', x: item.x, y: item.y + item.height},
+                    {name: 'br', x: item.x + item.width, y: item.y + item.height}
                 ];
                 for (const h of handles) {
                     if (Math.hypot(x - h.x, y - h.y) <= 16) return h.name;
@@ -5288,7 +5463,7 @@
             }
 
             // =================================================================
-            // 14. CANVAS POINTER EVENTS (CLICK-TO-ADD, EDIT & CORNER FONT RESIZE)
+            // 14. CANVAS POINTER EVENTS (INK ERASER & INTERACTION)
             // =================================================================
             function getUnscaledPos(canvas, clientX, clientY) {
                 const rect = canvas.getBoundingClientRect();
@@ -5298,13 +5473,8 @@
                     y: (clientY - rect.top) / scale
                 };
             }
-            function attachCanvasPointerEvents(canvas, pageId) {
-                canvas.addEventListener('touchmove', (e) => {
-                    if ((state.tool === 'draw' || state.tool === 'eraser') && e.touches.length === 1) {
-                        e.preventDefault();
-                    }
-                }, { passive: false });
 
+            function attachCanvasPointerEvents(canvas, pageId) {
                 canvas.addEventListener('dblclick', (e) => {
                     if (state.twoFinger || state.isSpaceHeld || state.handPan || state.mouseFreePan) return;
                     const pg = getPageById(pageId);
@@ -5349,7 +5519,7 @@
                                         origH: curSel.height,
                                         aspect: curSel.height / Math.max(1, curSel.width)
                                     };
-                                    try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
+                                    try {canvas.setPointerCapture(e.pointerId);} catch (_) { }
                                     return;
                                 }
                             }
@@ -5366,7 +5536,7 @@
                                     origFontSize: curSel.fontSize,
                                     origDiag: Math.max(24, Math.hypot(m.width, m.height))
                                 };
-                                try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
+                                try {canvas.setPointerCapture(e.pointerId);} catch (_) { }
                                 return;
                             }
                         }
@@ -5385,14 +5555,14 @@
                             const now = Date.now();
                             const tapDist = Math.hypot(e.clientX - state.lastTap.x, e.clientY - state.lastTap.y);
                             if (hit.type === 'text' && state.lastTap.itemId === hit.id && (now - state.lastTap.time) <= 350 && tapDist < 15) {
-                                state.lastTap = { time: 0, itemId: null, x: 0, y: 0 };
+                                state.lastTap = {time: 0, itemId: null, x: 0, y: 0};
                                 state.dragState = null;
                                 enterTextEditModeForItem(pageId, hit);
                                 return;
                             }
-                            state.lastTap = { time: now, itemId: hit.id, x: e.clientX, y: e.clientY };
+                            state.lastTap = {time: now, itemId: hit.id, x: e.clientX, y: e.clientY};
 
-                            state.selectedRef = { pageId, itemId: hit.id };
+                            state.selectedRef = {pageId, itemId: hit.id};
                             state.dragState = {
                                 mode: 'move',
                                 pageId,
@@ -5403,7 +5573,7 @@
                                 offsetX: pos.x - hit.x,
                                 offsetY: pos.y - hit.y
                             };
-                            try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
+                            try {canvas.setPointerCapture(e.pointerId);} catch (_) { }
 
                             if (hit.type === 'text') {
                                 if (state.tool !== 'select') {
@@ -5447,9 +5617,7 @@
                     if (state.tool === 'draw') {
                         e.preventDefault();
                         closeInlineEditor();
-                        if (e.pointerType === 'mouse') {
-                            positionDrawCursor(e.clientX, e.clientY);
-                        }
+                        positionDrawCursor(e.clientX, e.clientY);
                         const strokeObj = {
                             id: uid('ink'),
                             kind: 'draw',
@@ -5457,48 +5625,33 @@
                             color: state.drawColor || ($('drawColor') && $('drawColor').value) || '#0F172A',
                             size: parseInt(($('drawSize') && $('drawSize').value) || '4', 10) || 4,
                             opacity: (parseInt(($('drawOpacity') && $('drawOpacity').value) || '100', 10) || 100) / 100,
-                            points: [{ x: pos.x, y: pos.y }]
+                            points: [{x: pos.x, y: pos.y}]
                         };
-                        state.activeDraw = { pageId, pointerId: e.pointerId, tool: 'draw', strokeObj };
-                        try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
+                        state.activeDraw = {pageId, pointerId: e.pointerId, tool: 'draw', strokeObj};
+                        try {canvas.setPointerCapture(e.pointerId);} catch (_) { }
                         return;
                     }
 
                     if (state.tool === 'eraser') {
                         e.preventDefault();
                         closeInlineEditor();
+
                         const scale = state.zoom * BASE_RENDER_SCALE;
                         const brushDia = (parseInt(($('eraserSize') && $('eraserSize').value) || '26', 10) || 26) / scale;
-                        const eraseOriginal = !!($('eraserOriginalToggle') && $('eraserOriginalToggle').checked);
-
-                        if (eraseOriginal) {
-                            const paperColor = ($('eraserPaperColor') && $('eraserPaperColor').value) || '#FFFFFF';
-                            const strokeObj = {
-                                id: uid('wo'),
-                                kind: 'whiteout',
-                                color: paperColor,
-                                size: brushDia,
-                                points: [{ x: pos.x, y: pos.y }, { x: pos.x + 0.4, y: pos.y + 0.4 }]
-                            };
-                            state.activeDraw = { pageId, pointerId: e.pointerId, tool: 'draw', strokeObj };
-                            try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
-                            redrawPageOverlay(pageId, null, strokeObj);
-                            return;
-                        }
 
                         if (state.eraserMode === 'partial') {
                             const strokeObj = {
                                 id: uid('ers'),
                                 kind: 'erase',
                                 size: brushDia,
-                                points: [{ x: pos.x, y: pos.y }, { x: pos.x + 0.4, y: pos.y + 0.4 }]
+                                points: [{x: pos.x, y: pos.y}, {x: pos.x + 0.35, y: pos.y + 0.35}]
                             };
-                            state.activeDraw = { pageId, pointerId: e.pointerId, tool: 'eraser', strokeObj };
-                            try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
+                            state.activeDraw = {pageId, pointerId: e.pointerId, tool: 'eraser', strokeObj};
+                            try {canvas.setPointerCapture(e.pointerId);} catch (_) { }
                             redrawPageOverlay(pageId, null, strokeObj);
                         } else {
-                            state.activeDraw = { pageId, pointerId: e.pointerId, tool: 'eraser_whole', changed: false };
-                            try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
+                            state.activeDraw = {pageId, pointerId: e.pointerId, tool: 'eraser_whole', changed: false};
+                            try {canvas.setPointerCapture(e.pointerId);} catch (_) { }
                             if (eraseWholeStrokeAt(pg, pos.x, pos.y, brushDia / 2)) {
                                 state.activeDraw.changed = true;
                                 redrawPageOverlay(pageId);
@@ -5521,7 +5674,7 @@
                         }
                     }
 
-                    if (state.tool === 'draw' && e.pointerType === 'mouse') {
+                    if (state.tool === 'draw') {
                         positionDrawCursor(e.clientX, e.clientY);
                     } else {
                         const drawDot = $('drawCursor');
@@ -5610,15 +5763,24 @@
                         return;
                     }
 
-                    if (state.activeDraw && state.activeDraw.pageId === pageId && state.activeDraw.pointerId === e.pointerId && (state.activeDraw.tool === 'draw' || state.activeDraw.tool === 'eraser')) {
-                        const st = state.activeDraw.strokeObj;
-                        const isShape = ['line', 'rect', 'rectFill', 'circle'].includes(st.style);
-                        if (isShape) {
-                            st.points[1] = { x: pos.x, y: pos.y };
-                        } else {
-                            st.points.push({ x: pos.x, y: pos.y });
+                    if (state.activeDraw && state.activeDraw.pageId === pageId && state.activeDraw.pointerId === e.pointerId) {
+                        if (state.activeDraw.tool === 'draw' || state.activeDraw.tool === 'eraser') {
+                            const st = state.activeDraw.strokeObj;
+                            const isShape = ['line', 'rect', 'rectFill', 'circle'].includes(st.style);
+                            if (isShape) {
+                                st.points[1] = {x: pos.x, y: pos.y};
+                            } else {
+                                st.points.push({x: pos.x, y: pos.y});
+                            }
+                            redrawPageOverlay(pageId, null, st);
+                        } else if (state.activeDraw.tool === 'eraser_whole') {
+                            const scale = state.zoom * BASE_RENDER_SCALE;
+                            const brushDia = (parseInt(($('eraserSize') && $('eraserSize').value) || '26', 10) || 26) / scale;
+                            if (eraseWholeStrokeAt(pg, pos.x, pos.y, brushDia / 2)) {
+                                state.activeDraw.changed = true;
+                                redrawPageOverlay(pageId);
+                            }
                         }
-                        redrawPageOverlay(pageId, null, st);
                     }
                 });
 
@@ -5642,14 +5804,14 @@
                             if (act.tool === 'draw') {
                                 if (act.strokeObj.points.length === 1) {
                                     act.strokeObj.points.push({
-                                        x: act.strokeObj.points[0].x + 0.5,
-                                        y: act.strokeObj.points[0].y + 0.5
+                                        x: act.strokeObj.points[0].x + 0.4,
+                                        y: act.strokeObj.points[0].y + 0.4
                                     });
                                 }
                                 pg.inkStrokes.push(act.strokeObj);
                                 pushHistorySnapshot();
                             } else if (act.tool === 'eraser') {
-                                if (pg.inkStrokes.some(s => s.kind === 'draw' || s.kind === 'whiteout')) {
+                                if (pg.inkStrokes.some(s => s.kind === 'draw')) {
                                     pg.inkStrokes.push(act.strokeObj);
                                     pushHistorySnapshot();
                                 }
@@ -5671,6 +5833,7 @@
                     if (drawDot) drawDot.style.display = 'none';
                 });
             }
+
             // =================================================================
             // 15. MAIN PAGE (HiDPI ULTRA-SHARP) & THUMBNAIL RENDERING
             // =================================================================
@@ -5702,7 +5865,7 @@
 
                 state.pages.forEach((pg, idx) => {
                     const pageNum = idx + 1;
-                    const { w, h } = getPageEffectiveDims(pg);
+                    const {w, h} = getPageEffectiveDims(pg);
                     const cssW = Math.max(1, Math.round(w * cssScale));
                     const cssH = Math.max(1, Math.round(h * cssScale));
                     const backW = Math.max(1, Math.round(w * cssScale * dpr));
@@ -5783,7 +5946,7 @@
                 const cssScale = state.zoom * BASE_RENDER_SCALE;
                 const dpr = getHiDpiRatio();
                 const renderScale = cssScale * dpr;
-                const { w, h } = getPageEffectiveDims(pg);
+                const {w, h} = getPageEffectiveDims(pg);
 
                 if (pg.kind === 'blank') {
                     const cssW = Math.max(1, Math.round(w * cssScale));
@@ -5810,8 +5973,8 @@
                 const pdfPage = await src.pdfjsDoc.getPage(pg.sourcePageIndex);
                 const totalRot = (((pdfPage.rotate || 0) + (pg.rotation || 0)) % 360 + 360) % 360;
 
-                const cssVp = pdfPage.getViewport({ scale: cssScale, rotation: totalRot });
-                const hiDpiVp = pdfPage.getViewport({ scale: renderScale, rotation: totalRot });
+                const cssVp = pdfPage.getViewport({scale: cssScale, rotation: totalRot});
+                const hiDpiVp = pdfPage.getViewport({scale: renderScale, rotation: totalRot});
 
                 const cssW = Math.max(1, Math.round(cssVp.width));
                 const cssH = Math.max(1, Math.round(cssVp.height));
@@ -5829,7 +5992,7 @@
                 ctx.setTransform(1, 0, 0, 1, 0, 0);
                 ctx.fillStyle = '#FFFFFF';
                 ctx.fillRect(0, 0, backW, backH);
-                await pdfPage.render({ canvasContext: ctx, viewport: hiDpiVp }).promise;
+                await pdfPage.render({canvasContext: ctx, viewport: hiDpiVp}).promise;
             }
 
             function getThumbCardDimensions(natW, natH) {
@@ -5864,8 +6027,8 @@
 
                 state.pages.forEach((pg, idx) => {
                     const pageNum = idx + 1;
-                    const { w, h } = getPageEffectiveDims(pg);
-                    const { boxW, boxH } = getThumbCardDimensions(w, h);
+                    const {w, h} = getPageEffectiveDims(pg);
+                    const {boxW, boxH} = getThumbCardDimensions(w, h);
 
                     const item = document.createElement('div');
                     item.id = `thumbItem_${pg.id}`;
@@ -5883,7 +6046,7 @@
                                 ${pg.isNew ? '<span class="px-1 py-0.5 rounded bg-amber-500 text-white font-mono text-[8px] font-bold">NEW</span>' : ''}
                                 <span id="thumbEditedBadge_${pg.id}" class="hidden px-1 py-0.5 rounded bg-[#E11D48] text-white font-mono text-[8px] font-bold">EDITED</span>
                             </div>
-                            <div class="${isTouchDevice() ? 'opacity-100' : 'opacity-100 md:opacity-0 md:group-hover:opacity-100'} absolute top-1 right-1 z-20 flex flex-wrap justify-end max-w-[115px] items-center gap-1 transition">
+                            <div class="opacity-100 md:opacity-0 md:group-hover:opacity-100 absolute top-1 right-1 z-20 flex flex-wrap justify-end max-w-[115px] items-center gap-1 transition">
                                 ${idx > 0 ? `
                                     <button type="button" onclick="event.stopPropagation(); movePageOrderById('${pg.id}', -1);"
                                         class="w-5 h-5 rounded bg-slate-900/85 hover:bg-emerald-500 text-white flex items-center justify-center text-[9px] cursor-pointer" title="ย้ายขึ้นด้านบน">
@@ -5936,8 +6099,8 @@
                 if (!pg || !frame || !baseCanvas || !overlayCanvas) return;
 
                 if (pg.kind === 'blank') {
-                    const { w, h } = getPageEffectiveDims(pg);
-                    const { boxW, boxH } = getThumbCardDimensions(w, h);
+                    const {w, h} = getPageEffectiveDims(pg);
+                    const {boxW, boxH} = getThumbCardDimensions(w, h);
                     frame.style.width = `${boxW}px`;
                     frame.style.height = `${boxH}px`;
                     frame.style.aspectRatio = `${w} / ${h}`;
@@ -5964,14 +6127,14 @@
                 const pdfPage = await src.pdfjsDoc.getPage(pg.sourcePageIndex);
                 const totalRot = (((pdfPage.rotate || 0) + (pg.rotation || 0)) % 360 + 360) % 360;
 
-                const vp1 = pdfPage.getViewport({ scale: 1.0, rotation: totalRot });
-                const { boxW, boxH } = getThumbCardDimensions(vp1.width, vp1.height);
+                const vp1 = pdfPage.getViewport({scale: 1.0, rotation: totalRot});
+                const {boxW, boxH} = getThumbCardDimensions(vp1.width, vp1.height);
                 frame.style.width = `${boxW}px`;
                 frame.style.height = `${boxH}px`;
                 frame.style.aspectRatio = `${vp1.width} / ${vp1.height}`;
 
                 const thumbScale = (boxW * 2) / Math.max(1, vp1.width);
-                const vp = pdfPage.getViewport({ scale: thumbScale, rotation: totalRot });
+                const vp = pdfPage.getViewport({scale: thumbScale, rotation: totalRot});
 
                 const cw = Math.max(40, Math.round(vp.width));
                 const ch = Math.max(40, Math.round(vp.height));
@@ -5986,7 +6149,7 @@
                 ctx.clearRect(0, 0, cw, ch);
                 ctx.fillStyle = '#FFFFFF';
                 ctx.fillRect(0, 0, cw, ch);
-                await pdfPage.render({ canvasContext: ctx, viewport: vp }).promise;
+                await pdfPage.render({canvasContext: ctx, viewport: vp}).promise;
 
                 renderThumbnailOverlay(pageId);
             }
@@ -5996,7 +6159,7 @@
                 const overlayCanvas = $(`thumbOverlay_${pageId}`);
                 if (!pg || !overlayCanvas || !overlayCanvas.width || !overlayCanvas.height) return;
 
-                const { w } = getPageEffectiveDims(pg);
+                const {w} = getPageEffectiveDims(pg);
                 const natW = parseFloat(overlayCanvas.dataset.natW) || Math.max(1, w);
                 const exactScale = overlayCanvas.width / natW;
 
@@ -6029,8 +6192,8 @@
                 const copy = JSON.parse(JSON.stringify(state.pages[idx]));
                 copy.id = uid('pg');
                 copy.isNew = true;
-                copy.items.forEach(it => { it.id = uid(it.type); });
-                copy.inkStrokes.forEach(st => { st.id = uid(st.kind); });
+                copy.items.forEach(it => {it.id = uid(it.type);});
+                copy.inkStrokes.forEach(st => {st.id = uid(st.kind);});
 
                 state.pages.splice(idx + 1, 0, copy);
                 state.activePageId = copy.id;
@@ -6150,13 +6313,13 @@
                         const bytes = await readFileAsUint8Array(file);
                         const extDoc = await openPdfDocumentSafely(bytes);
                         const sourceId = uid('src');
-                        state.pdfSources[sourceId] = { pdfjsDoc: extDoc, bytes, name: file.name };
+                        state.pdfSources[sourceId] = {pdfjsDoc: extDoc, bytes, name: file.name};
 
                         const newPages = [];
                         for (let i = 1; i <= extDoc.numPages; i++) {
                             const pg = await extDoc.getPage(i);
                             const baseRot = ((pg.rotate || 0) % 360 + 360) % 360;
-                            const vp = pg.getViewport({ scale: 1.0, rotation: baseRot });
+                            const vp = pg.getViewport({scale: 1.0, rotation: baseRot});
                             newPages.push({
                                 id: uid('pg'),
                                 kind: 'pdf',
@@ -6188,7 +6351,7 @@
                             imageCache.set(dataUrl, img);
                             const refIdx = Math.max(0, state.pendingInsertIndex - 1);
                             const refPg = state.pages[refIdx];
-                            const dims = refPg ? getPageEffectiveDims(refPg) : { w: 595.28, h: 841.89 };
+                            const dims = refPg ? getPageEffectiveDims(refPg) : {w: 595.28, h: 841.89};
 
                             const maxW = dims.w * 0.85;
                             const maxH = dims.h * 0.85;
@@ -6471,7 +6634,7 @@
 
                 const cssScale = state.zoom * BASE_RENDER_SCALE;
                 state.pages.forEach(pg => {
-                    const { w, h } = getPageEffectiveDims(pg);
+                    const {w, h} = getPageEffectiveDims(pg);
                     const sheet = $(`sheet_${pg.id}`);
                     if (sheet) {
                         sheet.style.width = `${Math.round(w * cssScale)}px`;
@@ -6547,8 +6710,230 @@
             }
 
             // =================================================================
-            // 19. DOCUMENT PREVIEW MODAL, PRINT, PDF & ALL-FORMAT IMAGE EXPORT
+            // 19. INTERACTIVE PREVIEW, PRINT, PDF & ALL-FORMAT IMAGE EXPORT
             // =================================================================
+            async function renderOriginalPageBaseCanvas(pg, scale) {
+                const c = document.createElement('canvas');
+                const ctx = c.getContext('2d');
+                const {w, h} = getPageEffectiveDims(pg);
+
+                if (pg.kind === 'blank') {
+                    c.width = Math.max(1, Math.round(w * scale));
+                    c.height = Math.max(1, Math.round(h * scale));
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, c.width, c.height);
+                    return c;
+                }
+
+                const src = state.pdfSources[pg.sourceId];
+                const pdfPage = await src.pdfjsDoc.getPage(pg.sourcePageIndex);
+                const totalRot = (((pdfPage.rotate || 0) + (pg.rotation || 0)) % 360 + 360) % 360;
+                const vp = pdfPage.getViewport({scale, rotation: totalRot});
+                c.width = Math.max(1, Math.round(vp.width));
+                c.height = Math.max(1, Math.round(vp.height));
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, c.width, c.height);
+                await pdfPage.render({canvasContext: ctx, viewport: vp}).promise;
+                return c;
+            }
+
+            async function renderCompositePageCanvas(pg, scale) {
+                const c = await renderOriginalPageBaseCanvas(pg, scale);
+                const ctx = c.getContext('2d');
+                renderPageItemsAndInk(ctx, pg, scale);
+                return c;
+            }
+
+            function syncPreviewPageSelectors() {
+                const total = state.pages.length;
+                const curIdx = clamp(state.previewPageIndex, 0, Math.max(0, total - 1));
+                state.previewPageIndex = curIdx;
+
+                const selEl = $('previewPageSelect');
+                const totEl = $('previewPageTotalLabel');
+                const prevBtn = $('btnPreviewPrevPage');
+                const nextBtn = $('btnPreviewNextPage');
+                const metaBadge = $('previewPageMetaBadge');
+
+                if (selEl) {
+                    selEl.innerHTML = '';
+                    state.pages.forEach((p, i) => {
+                        const opt = document.createElement('option');
+                        opt.value = String(i);
+                        opt.textContent = `${i + 1}${isPageEdited(p) ? ' (แก้ไขแล้ว)' : ''}`;
+                        if (i === curIdx) opt.selected = true;
+                        selEl.appendChild(opt);
+                    });
+                }
+                if (totEl) totEl.textContent = `/ ${total}`;
+                if (prevBtn) prevBtn.disabled = curIdx <= 0;
+                if (nextBtn) nextBtn.disabled = curIdx >= total - 1;
+
+                const pg = state.pages[curIdx];
+                if (metaBadge && pg) {
+                    const inkCount = pg.inkStrokes.filter(s => s.kind === 'draw').length;
+                    metaBadge.textContent = `เส้นวาด ${inkCount} • วัตถุ ${pg.items.length}`;
+                }
+
+                document.querySelectorAll('#previewPageStrip [data-preview-strip-idx]').forEach(btn => {
+                    const bIdx = parseInt(btn.getAttribute('data-preview-strip-idx'), 10);
+                    if (bIdx === curIdx) {
+                        btn.className = 'px-3 py-1.5 rounded-xl bg-[#E11D48] text-white font-mono text-[11px] font-bold shrink-0 cursor-pointer shadow-xs transition';
+                    } else {
+                        const edited = state.pages[bIdx] && isPageEdited(state.pages[bIdx]);
+                        btn.className = edited
+                            ? 'px-3 py-1.5 rounded-xl panel-surface border border-[#E11D48]/50 text-[#E11D48] font-mono text-[11px] font-semibold shrink-0 cursor-pointer hover:border-[#E11D48] transition'
+                            : 'px-3 py-1.5 rounded-xl panel-surface border hover:border-[#E11D48] font-mono text-[11px] font-medium shrink-0 cursor-pointer transition';
+                    }
+                });
+            }
+
+            function buildPreviewPageStrip() {
+                const strip = $('previewPageStrip');
+                if (!strip) return;
+                strip.innerHTML = '';
+
+                state.pages.forEach((pg, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.setAttribute('data-preview-strip-idx', String(idx));
+                    btn.onclick = () => selectPreviewPage(idx);
+                    btn.innerHTML = `<span>หน้า ${idx + 1}</span>${isPageEdited(pg) ? '<span class="ml-1 text-[9px]">•</span>' : ''}`;
+                    strip.appendChild(btn);
+                });
+            }
+
+            function updatePreviewCompareButtonsUI() {
+                const mode = state.previewCompareMode;
+                ['after', 'before', 'split'].forEach(m => {
+                    const btn = $(`cmpMode_${m}`);
+                    if (!btn) return;
+                    btn.className = m === mode
+                        ? 'px-2.5 py-1 rounded-lg bg-[#E11D48] text-white font-semibold cursor-pointer transition'
+                        : 'px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition';
+                });
+
+                const sliderWrap = $('previewSplitSliderWrap');
+                if (sliderWrap) {
+                    sliderWrap.classList.toggle('hidden', mode !== 'split');
+                    sliderWrap.classList.toggle('flex', mode === 'split');
+                }
+            }
+
+            async function renderInteractivePreviewStage() {
+                const body = $('previewModalBody');
+                if (!body || state.pages.length === 0) return;
+
+                const idx = clamp(state.previewPageIndex, 0, state.pages.length - 1);
+                const pg = state.pages[idx];
+                syncPreviewPageSelectors();
+                updatePreviewCompareButtonsUI();
+
+                body.innerHTML = `
+                    <div class="my-auto flex flex-col items-center gap-2 text-slate-500 dark:text-slate-400 font-mono text-xs">
+                        <i class="fa-solid fa-spinner fa-spin text-xl text-[#E11D48]"></i>
+                        <span>กำลังเตรียมมุมมองเปรียบเทียบหน้า ${idx + 1}...</span>
+                    </div>
+                `;
+
+                try {
+                    await ensureAllDocumentFontsLoaded();
+                    const {w, h} = getPageEffectiveDims(pg);
+                    const aspectRatio = `${w} / ${h}`;
+                    const renderScale = Math.min(3.0, Math.max(2.4, 1.5 * getHiDpiRatio()));
+
+                    const afterCanvas = await renderCompositePageCanvas(pg, renderScale);
+                    const afterUrl = afterCanvas.toDataURL('image/png');
+
+                    let beforeUrl = afterUrl;
+                    if (state.previewCompareMode === 'before' || state.previewCompareMode === 'split') {
+                        const beforeCanvas = await renderOriginalPageBaseCanvas(pg, renderScale);
+                        beforeUrl = beforeCanvas.toDataURL('image/png');
+                    }
+
+                    const bodyRect = body.getBoundingClientRect();
+                    const baseCardW = Math.min(760, Math.max(240, bodyRect.width - 48));
+                    state.previewBaseWidth = baseCardW;
+                    const targetW = Math.max(180, Math.round(baseCardW * (state.previewZoom || 1.0)));
+
+                    body.innerHTML = '';
+
+                    const stageWrap = document.createElement('div');
+                    stageWrap.className = 'flex flex-col items-center my-auto shrink-0';
+
+                    const topCaption = document.createElement('div');
+                    topCaption.className = 'w-full flex items-center justify-between gap-2 mb-2 px-1 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300';
+                    const modeCaption = state.previewCompareMode === 'before'
+                        ? '<span class="px-2 py-0.5 rounded bg-slate-700 text-white text-[10px]">ต้นฉบับเดิม (BEFORE)</span>'
+                        : state.previewCompareMode === 'split'
+                            ? '<span class="px-2 py-0.5 rounded bg-amber-600 text-white text-[10px]">ซ้าย: ต้นฉบับ • ขวา: หลังแก้ไข</span>'
+                            : '<span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px]">ผลลัพธ์หลังแก้ไข (AFTER)</span>';
+
+                    topCaption.innerHTML = `
+                        <span>หน้า ${idx + 1} / ${state.pages.length}</span>
+                        ${modeCaption}
+                    `;
+
+                    const frame = document.createElement('div');
+                    frame.id = 'previewActiveFrame';
+                    frame.className = 'relative bg-white rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 shrink-0';
+                    frame.style.width = `${targetW}px`;
+                    frame.style.aspectRatio = aspectRatio;
+                    frame.style.boxShadow = 'var(--paper-shadow)';
+
+                    if (state.previewCompareMode === 'before') {
+                        const img = document.createElement('img');
+                        img.src = beforeUrl;
+                        img.alt = `Original Page ${idx + 1}`;
+                        img.className = 'w-full h-full object-contain block pointer-events-none';
+                        frame.appendChild(img);
+                    } else if (state.previewCompareMode === 'split') {
+                        const pct = clamp(state.previewSplitPercent, 5, 95);
+
+                        const afterImg = document.createElement('img');
+                        afterImg.src = afterUrl;
+                        afterImg.alt = `Edited Page ${idx + 1}`;
+                        afterImg.className = 'absolute inset-0 w-full h-full object-contain block pointer-events-none';
+                        frame.appendChild(afterImg);
+
+                        const beforeClip = document.createElement('div');
+                        beforeClip.id = 'previewSplitBeforeClip';
+                        beforeClip.className = 'absolute inset-0 overflow-hidden pointer-events-none';
+                        beforeClip.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+
+                        const beforeImg = document.createElement('img');
+                        beforeImg.src = beforeUrl;
+                        beforeImg.alt = `Before Page ${idx + 1}`;
+                        beforeImg.className = 'w-full h-full object-contain block';
+                        beforeClip.appendChild(beforeImg);
+                        frame.appendChild(beforeClip);
+
+                        const divider = document.createElement('div');
+                        divider.id = 'previewSplitDivider';
+                        divider.className = 'absolute top-0 bottom-0 w-0.5 bg-[#E11D48] shadow-[0_0_8px_rgba(225,29,72,0.8)] pointer-events-none';
+                        divider.style.left = `${pct}%`;
+                        frame.appendChild(divider);
+                    } else {
+                        const img = document.createElement('img');
+                        img.src = afterUrl;
+                        img.alt = `Preview Page ${idx + 1}`;
+                        img.className = 'w-full h-full object-contain block pointer-events-none';
+                        frame.appendChild(img);
+                    }
+
+                    stageWrap.appendChild(topCaption);
+                    stageWrap.appendChild(frame);
+                    body.appendChild(stageWrap);
+                } catch (err) {
+                    console.error('Interactive preview render error:', err);
+                    body.innerHTML = `
+                        <div class="my-auto text-center font-mono text-xs text-rose-500">
+                            ไม่สามารถเรนเดอร์ตัวอย่างหน้านี้ได้
+                        </div>
+                    `;
+                }
+            }
+
             async function openDocumentPreview() {
                 if (state.pages.length === 0) return;
                 closeInlineEditor();
@@ -6557,71 +6942,50 @@
                 closeFontPickerDrawer();
 
                 const modal = $('documentPreviewModal');
-                const body = $('previewModalBody');
                 const badge = $('previewModalCountBadge');
-                if (!modal || !body) return;
+                if (!modal) return;
+
+                const activeIdx = Math.max(0, getPageIndexById(state.activePageId));
+                state.previewOpen = true;
+                state.previewPageIndex = activeIdx;
+                state.previewZoom = 1.0;
 
                 if (badge) badge.textContent = `${state.pages.length} หน้า`;
-                state.previewZoom = 1.0;
-                state.previewBaseWidths = [];
                 if ($('previewZoomLabel')) $('previewZoomLabel').textContent = '100%';
-                body.innerHTML = `
-                    <div class="my-auto flex flex-col items-center gap-2 text-slate-500 dark:text-slate-400 font-mono text-xs">
-                        <i class="fa-solid fa-spinner fa-spin text-xl text-[#E11D48]"></i>
-                        <span>กำลังเรนเดอร์ตัวอย่างเอกสารความคมชัดระดับต้นฉบับ...</span>
-                    </div>
-                `;
+                if ($('previewSplitSlider')) $('previewSplitSlider').value = String(state.previewSplitPercent);
+                if ($('previewSplitLabel')) $('previewSplitLabel').textContent = `${state.previewSplitPercent}%`;
+
+                buildPreviewPageStrip();
                 modal.classList.remove('hidden');
+                await renderInteractivePreviewStage();
+            }
 
-                try {
-                    await ensureAllDocumentFontsLoaded();
-                    const frag = document.createDocumentFragment();
-                    const total = state.pages.length;
-                    const previewScale = Math.min(3.0, Math.max(2.5, 1.5 * getHiDpiRatio()));
+            async function selectPreviewPage(newIdx) {
+                if (state.pages.length === 0) return;
+                state.previewPageIndex = clamp(parseInt(newIdx, 10) || 0, 0, state.pages.length - 1);
+                await renderInteractivePreviewStage();
+            }
 
-                    for (let i = 0; i < total; i++) {
-                        const pg = state.pages[i];
-                        const merged = await renderCompositePageCanvas(pg, previewScale);
+            async function stepPreviewPage(delta) {
+                await selectPreviewPage((state.previewPageIndex || 0) + delta);
+            }
 
-                        const card = document.createElement('div');
-                        card.className = 'w-full max-w-3xl flex flex-col items-center';
+            async function setPreviewCompareMode(mode) {
+                const valid = ['after', 'before', 'split'];
+                state.previewCompareMode = valid.includes(mode) ? mode : 'after';
+                await renderInteractivePreviewStage();
+            }
 
-                        const label = document.createElement('div');
-                        label.className = 'w-full flex items-center justify-between px-1 mb-1.5 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300';
-                        label.innerHTML = `
-                            <span>หน้า ${i + 1} / ${total}</span>
-                            ${isPageEdited(pg) ? '<span class="px-1.5 py-0.5 rounded bg-[#E11D48] text-white text-[9px]">EDITED</span>' : '<span class="text-[10px] text-slate-400">ORIGINAL HD</span>'}
-                        `;
+            function onPreviewSplitSliderChange(val) {
+                const pct = clamp(parseInt(val, 10) || 50, 5, 95);
+                state.previewSplitPercent = pct;
+                const lbl = $('previewSplitLabel');
+                if (lbl) lbl.textContent = `${pct}%`;
 
-                        const bodyRect = body.getBoundingClientRect();
-                        const baseCardW = Math.min(768, Math.max(240, bodyRect.width - 48));
-                        state.previewBaseWidths[i] = baseCardW;
-
-                        const frame = document.createElement('div');
-                        frame.setAttribute('data-preview-frame', '1');
-                        frame.className = 'bg-white rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0';
-                        frame.style.width = `${Math.round(baseCardW * (state.previewZoom || 1.0))}px`;
-                        frame.style.boxShadow = 'var(--paper-shadow)';
-
-                        const img = document.createElement('img');
-                        img.src = merged.toDataURL('image/png');
-                        img.alt = `Preview Page ${i + 1}`;
-                        img.className = 'w-full h-auto block select-none';
-
-                        frame.appendChild(img);
-                        card.appendChild(label);
-                        card.appendChild(frame);
-                        frag.appendChild(card);
-                    }
-
-                    body.innerHTML = '';
-                    body.appendChild(frag);
-                    body.scrollTop = 0;
-                } catch (err) {
-                    console.error('Document preview error:', err);
-                    closeDocumentPreview();
-                    showToast('เกิดข้อผิดพลาดในการสร้างตัวอย่างเอกสาร', 'error');
-                }
+                const clipEl = $('previewSplitBeforeClip');
+                const divEl = $('previewSplitDivider');
+                if (clipEl) clipEl.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+                if (divEl) divEl.style.left = `${pct}%`;
             }
 
             function applyPreviewZoom(nextZoom) {
@@ -6629,54 +6993,34 @@
                 const lbl = $('previewZoomLabel');
                 if (lbl) lbl.textContent = `${Math.round(state.previewZoom * 100)}%`;
 
-                const frames = document.querySelectorAll('#previewModalBody [data-preview-frame="1"]');
-                frames.forEach((frame, idx) => {
-                    const baseW = (state.previewBaseWidths && state.previewBaseWidths[idx]) || 680;
-                    const targetW = Math.max(180, Math.round(baseW * state.previewZoom));
-                    frame.style.width = `${targetW}px`;
-                    frame.style.maxWidth = 'none';
-                });
+                const frame = $('previewActiveFrame');
+                if (frame) {
+                    const baseW = state.previewBaseWidth || 680;
+                    frame.style.width = `${Math.max(180, Math.round(baseW * state.previewZoom))}px`;
+                }
+            }
+
+            function stepPreviewModalZoom(delta) {
+                applyPreviewZoom((state.previewZoom || 1.0) + delta);
             }
 
             function fitPreviewModalZoom() {
                 const body = $('previewModalBody');
-                const firstBaseW = (state.previewBaseWidths && state.previewBaseWidths[0]) || 680;
-                if (!body || !firstBaseW) return;
+                const baseW = state.previewBaseWidth || 680;
+                if (!body || !baseW) return;
                 const availW = Math.max(220, body.clientWidth - 48);
-                applyPreviewZoom(clamp(+(availW / firstBaseW).toFixed(2), 0.4, 2.5));
+                applyPreviewZoom(clamp(+(availW / baseW).toFixed(2), 0.4, 2.5));
             }
 
             function closeDocumentPreview() {
+                state.previewOpen = false;
+                state.previewPan = null;
                 const modal = $('documentPreviewModal');
                 const body = $('previewModalBody');
+                const strip = $('previewPageStrip');
                 if (modal) modal.classList.add('hidden');
                 if (body) body.innerHTML = '';
-            }
-
-            async function renderCompositePageCanvas(pg, scale) {
-                const c = document.createElement('canvas');
-                const ctx = c.getContext('2d');
-                const { w, h } = getPageEffectiveDims(pg);
-
-                if (pg.kind === 'blank') {
-                    c.width = Math.max(1, Math.round(w * scale));
-                    c.height = Math.max(1, Math.round(h * scale));
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.fillRect(0, 0, c.width, c.height);
-                } else {
-                    const src = state.pdfSources[pg.sourceId];
-                    const pdfPage = await src.pdfjsDoc.getPage(pg.sourcePageIndex);
-                    const totalRot = (((pdfPage.rotate || 0) + (pg.rotation || 0)) % 360 + 360) % 360;
-                    const vp = pdfPage.getViewport({ scale, rotation: totalRot });
-                    c.width = Math.max(1, Math.round(vp.width));
-                    c.height = Math.max(1, Math.round(vp.height));
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.fillRect(0, 0, c.width, c.height);
-                    await pdfPage.render({ canvasContext: ctx, viewport: vp }).promise;
-                }
-
-                renderPageItemsAndInk(ctx, pg, scale);
-                return c;
+                if (strip) strip.innerHTML = '';
             }
 
             function rotateCanvas90CCW(srcCanvas) {
@@ -6733,7 +7077,7 @@
                     const decodePromises = [];
 
                     for (const pg of state.pages) {
-                        const { w, h } = getPageEffectiveDims(pg);
+                        const {w, h} = getPageEffectiveDims(pg);
                         const isLandscape = w > h;
                         let pageCanvas = await renderCompositePageCanvas(pg, printScale);
 
@@ -6826,7 +7170,7 @@
                     if (pg.items.length === 0 && pg.inkStrokes.length === 0) continue;
 
                     const exportScale = 2.6;
-                    const { w, h } = getPageEffectiveDims(pg);
+                    const {w, h} = getPageEffectiveDims(pg);
                     const overlay = document.createElement('canvas');
                     overlay.width = Math.max(1, Math.round(w * exportScale));
                     overlay.height = Math.max(1, Math.round(h * exportScale));
@@ -6836,19 +7180,19 @@
                     const pngBytes = await fetch(overlay.toDataURL('image/png')).then(r => r.arrayBuffer());
                     const embeddedPng = await outDoc.embedPng(pngBytes);
 
-                    const { width: rawW, height: rawH } = targetPage.getSize();
+                    const {width: rawW, height: rawH} = targetPage.getSize();
                     const quarter = finalRot === 90 || finalRot === 270;
                     const drawW = quarter ? rawH : rawW;
                     const drawH = quarter ? rawW : rawH;
 
                     if (finalRot === 90) {
-                        targetPage.drawImage(embeddedPng, { x: rawW, y: 0, width: drawW, height: drawH, rotate: lib.degrees(90) });
+                        targetPage.drawImage(embeddedPng, {x: rawW, y: 0, width: drawW, height: drawH, rotate: lib.degrees(90)});
                     } else if (finalRot === 180) {
-                        targetPage.drawImage(embeddedPng, { x: rawW, y: rawH, width: drawW, height: drawH, rotate: lib.degrees(180) });
+                        targetPage.drawImage(embeddedPng, {x: rawW, y: rawH, width: drawW, height: drawH, rotate: lib.degrees(180)});
                     } else if (finalRot === 270) {
-                        targetPage.drawImage(embeddedPng, { x: 0, y: rawH, width: drawW, height: drawH, rotate: lib.degrees(270) });
+                        targetPage.drawImage(embeddedPng, {x: 0, y: rawH, width: drawW, height: drawH, rotate: lib.degrees(270)});
                     } else {
-                        targetPage.drawImage(embeddedPng, { x: 0, y: 0, width: rawW, height: rawH });
+                        targetPage.drawImage(embeddedPng, {x: 0, y: 0, width: rawW, height: rawH});
                     }
                 }
 
@@ -6864,7 +7208,7 @@
 
                 try {
                     const pdfBytes = await buildEditedPdfBytes();
-                    triggerBlobDownload(new Blob([pdfBytes], { type: 'application/pdf' }), `edited_${state.fileName}`);
+                    triggerBlobDownload(new Blob([pdfBytes], {type: 'application/pdf'}), `edited_${state.fileName}`);
                     state.hasUnsavedChanges = false;
                     showToast(`ส่งออก edited_${state.fileName} สำเร็จ`, 'success');
                 } catch (err) {
@@ -6921,7 +7265,7 @@
                     }
                 }
 
-                return new Blob([buffer], { type: 'image/bmp' });
+                return new Blob([buffer], {type: 'image/bmp'});
             }
 
             async function encodeCanvasToFormatBlob(canvas, format) {
@@ -7188,7 +7532,7 @@
             }
 
             function updateImageExportUI() {
-                const { mode, format, selectedIndices } = state.imageExport;
+                const {mode, format, selectedIndices} = state.imageExport;
                 const count = selectedIndices.length;
                 const extUpper = format.toUpperCase();
 
@@ -7278,7 +7622,7 @@
             }
 
             async function confirmImageExport() {
-                const { selectedIndices, format } = state.imageExport;
+                const {selectedIndices, format} = state.imageExport;
                 if (!selectedIndices || selectedIndices.length === 0) {
                     showToast('กรุณาเลือกอย่างน้อย 1 หน้า', 'error');
                     return;
@@ -7321,7 +7665,7 @@
                         zip.file(`${baseName}_page_${pageLabel}.${ext}`, blob);
                     }
 
-                    const zipBlob = await zip.generateAsync({ type: 'blob' });
+                    const zipBlob = await zip.generateAsync({type: 'blob'});
                     triggerBlobDownload(zipBlob, `${baseName}_${ext}_pages.zip`);
                     state.hasUnsavedChanges = false;
                     showToast(`ส่งออก ${baseName}_${ext}_pages.zip (${indicesToExport.length} หน้า) สำเร็จ`, 'success');
@@ -7366,6 +7710,13 @@
                 setOverviewFilter,
                 openDocumentPreview,
                 closeDocumentPreview,
+                selectPreviewPage,
+                stepPreviewPage,
+                setPreviewCompareMode,
+                onPreviewSplitSliderChange,
+                applyPreviewZoom,
+                stepPreviewModalZoom,
+                fitPreviewModalZoom,
                 triggerPrint,
                 exportPdfDocument,
                 exportPagesAsZip,
@@ -7436,7 +7787,6 @@
                 stepWatermarkSize,
                 syncWatermarkAngleUI,
                 setWatermarkAnglePreset,
-                onEraserOriginalToggle,
                 applyAutoPageNumbers,
                 clearAutoPageNumbers,
                 placeTodayDateText,
