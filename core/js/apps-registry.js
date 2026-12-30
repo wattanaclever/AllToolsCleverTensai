@@ -117,14 +117,14 @@
             title: "Background Studio Pro",
             subtitle: "BACKGROUND STUDIO",
             category: "DESIGN & LAB",
-            version: "v2.0",
-            description: "สตูดิโอลบพื้นหลังและไดคัทโลโก้ความคมชัดสูง ประมวลผลด้วย 2x Supersampled Worker AI ตัดเส้นเวกเตอร์ ทำขอบสติกเกอร์ และส่งออกไฟล์โปร่งใสทันที",
+            version: "v3.0",
+            description: "สตูดิโอลบพื้นหลังและไดคัทภาพด้วย 2x Supersampled Worker AI พร้อม Edge Choke เปลี่ยนพื้นหลังจริง (สี/Gradient/รูป) ปรับสีวัตถุ กรอบสัดส่วน 1:1/4:5 และ Batch AI ส่งออก .ZIP แบบ Pure CSS 100%",
             url: "BgRemoverStudio/BgRemoverStudio.html",
             previewType: "image",
             icon: "fa-solid fa-wand-magic-sparkles",
             accentHex: "#2DD4BF",
             accentRgb: "45, 212, 191",
-            tags: ["2x AI Cutout", "Logo Extract", "Sticker & Shadow"]
+            tags: ["2x AI & Edge Choke", "Replace BG & Polish", "Batch AI & ZIP"]
         }
     ];
 

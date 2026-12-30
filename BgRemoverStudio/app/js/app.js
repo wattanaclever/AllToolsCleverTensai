@@ -56,10 +56,15 @@
         hasAlphaCutout: false,
         sourceTransparentRatio: 0,
 
-        // เครื่องมือ: 'pan' | 'ai' | 'path' | 'selectmask' | 'brush' | 'eyedropper' | 'effects'
+        // เครื่องมือ: 'pan' | 'ai' | 'path' | 'selectmask' | 'brush' | 'eyedropper' | 'effects' | 'backdrop'
         tool: 'ai',
         aiMode: null, // null | 'auto' | 'advance'
+        aiEnginePref: 'auto', // 'auto' | 'neural' | 'graphic'
+        aiLastEngineUsed: null, // 'neural' | 'graphic' | 'fallback'
+        aiSelectionBehavior: 'inside', // 'inside' | 'inside_crop' | 'protect'
+        aiCombineWithMask: true,
         unmixRange: 40,
+        edgeChoke: 0,
         aiEdgeFeather: 0,
         isHolePunchActive: false,
 
@@ -72,6 +77,26 @@
             shadowY: 12,
             shadowOpacity: 45,
             shadowColor: '#000000'
+        },
+
+        // Real Exportable Replace Background & Subject Color Polish
+        replaceBg: {
+            mode: 'transparent', // transparent | solid | gradient | image
+            solidColor: '#FFFFFF',
+            grad1: '#E0F2FE',
+            grad2: '#FCE7F3',
+            gradAngle: 135,
+            image: null,
+            imageName: ''
+        },
+        colorPolish: {
+            brightness: 100,
+            contrast: 100,
+            saturation: 100
+        },
+        exportOpts: {
+            ratio: 'orig',
+            paddingPct: 8
         },
 
         previousToolBeforeQuickHand: null,
@@ -100,6 +125,7 @@
             tolerance: 45,
             feather: 0,
             hasAnyPaint: false,
+            visible: true,
             isPainting: false,
             lastPoint: null
         },
@@ -155,17 +181,20 @@
 
         text.textContent = msg;
         if (type === 'error') {
-            icon.className = 'fa-solid fa-triangle-exclamation text-rose-400';
+            icon.className = 'fa-solid fa-triangle-exclamation';
+            icon.style.color = '#FB7185';
         } else if (type === 'info') {
-            icon.className = 'fa-solid fa-circle-info text-sky-400';
+            icon.className = 'fa-solid fa-circle-info';
+            icon.style.color = '#38BDF8';
         } else {
-            icon.className = 'fa-solid fa-circle-check text-emerald-400';
+            icon.className = 'fa-solid fa-circle-check';
+            icon.style.color = '#2DD4BF';
         }
 
-        toast.classList.remove('opacity-0');
+        toast.classList.add('is-visible');
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
-            toast.classList.add('opacity-0');
+            toast.classList.remove('is-visible');
         }, 3000);
     }
 
@@ -185,29 +214,82 @@
 
         if (btnAuto && btnAdv) {
             if (state.aiMode === 'advance') {
-                btnAuto.className = 'w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white border border-slate-700/60 font-semibold text-xs flex items-center justify-between gap-2 shadow-sm transition cursor-pointer';
-                btnAdv.className = 'w-full py-2.5 px-3 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white ring-2 ring-[#E11D48]/35 font-semibold text-xs flex items-center justify-between gap-2 shadow-md transition cursor-pointer';
+                btnAuto.className = 'bg-btn-dual bg-btn-dark';
+                btnAdv.className = 'bg-btn-dual bg-btn-primary is-ring';
             } else if (state.aiMode === 'auto') {
-                btnAuto.className = 'w-full py-2.5 px-3 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white ring-2 ring-[#E11D48]/35 font-semibold text-xs flex items-center justify-between gap-2 shadow-md transition cursor-pointer';
-                btnAdv.className = 'w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white border border-slate-700/60 font-semibold text-xs flex items-center justify-between gap-2 shadow-sm transition cursor-pointer';
+                btnAuto.className = 'bg-btn-dual bg-btn-primary is-ring';
+                btnAdv.className = 'bg-btn-dual bg-btn-dark';
             } else {
-                btnAuto.className = 'w-full py-2.5 px-3 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-semibold text-xs flex items-center justify-between gap-2 shadow-md transition cursor-pointer';
-                btnAdv.className = 'w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white border border-slate-700/60 font-semibold text-xs flex items-center justify-between gap-2 shadow-sm transition cursor-pointer';
+                btnAuto.className = 'bg-btn-dual bg-btn-primary';
+                btnAdv.className = 'bg-btn-dual bg-btn-dark';
             }
         }
 
         if (badge) {
+            const engTag = state.aiLastEngineUsed === 'neural' ? ' • NEURAL AI'
+                : (state.aiLastEngineUsed === 'graphic' ? ' • LOGO 2X'
+                : (state.aiLastEngineUsed === 'fallback' ? ' • COLOR FALLBACK' : ''));
             if (state.aiMode === 'advance') {
-                badge.textContent = 'ADVANCE ACTIVE';
-                badge.className = 'px-1.5 py-0.5 rounded bg-[#E11D48]/15 text-[#E11D48] font-mono text-[9px] font-bold';
+                badge.textContent = 'ADVANCE' + engTag;
+                badge.className = 'bg-status-badge is-teal';
             } else if (state.aiMode === 'auto') {
-                badge.textContent = 'AUTO ACTIVE';
-                badge.className = 'px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono text-[9px] font-bold';
+                badge.textContent = 'AUTO' + engTag;
+                badge.className = 'bg-status-badge is-ok';
             } else {
                 badge.textContent = 'READY';
-                badge.className = 'px-1.5 py-0.5 rounded bg-slate-500/10 text-slate-600 dark:text-zinc-400 font-mono text-[9px] font-bold';
+                badge.className = 'bg-status-badge';
             }
         }
+    }
+
+    function setAiEnginePref(pref) {
+        state.aiEnginePref = (pref === 'neural' || pref === 'graphic') ? pref : 'auto';
+        ['auto', 'neural', 'graphic'].forEach(function (k) {
+            const btn = $('aiEngine_' + k);
+            if (btn) btn.classList.toggle('is-active', k === state.aiEnginePref);
+        });
+        clearStoredAiCaches();
+        const labels = {
+            auto: 'โหมดอัตโนมัติ: แยกภาพถ่าย (Neural AI) และโลโก้พื้นเรียบให้อัตโนมัติ',
+            neural: 'โหมดภาพถ่าย AI: บังคับใช้ Neural AI Model แยกวัตถุแม่นยำ',
+            graphic: 'โหมดโลโก้พื้นเรียบ: ใช้ 2x Supersampled Color Matting ความเร็วสูง'
+        };
+        showToast(labels[state.aiEnginePref], 'info');
+    }
+
+    function setAiSelectionBehavior(mode) {
+        const valid = (mode === 'inside_crop' || mode === 'protect') ? mode : 'inside';
+        state.aiSelectionBehavior = valid;
+        ['inside', 'inside_crop', 'protect'].forEach(function (k) {
+            const btn = $('aiSelMode_' + k);
+            if (btn) btn.classList.toggle('is-active', k === valid);
+        });
+        const desc = $('aiSelectionBehaviorDesc');
+        if (desc) {
+            const descMap = {
+                inside: 'AI จะโฟกัสลบพื้นหลังเฉพาะโซนที่ระบายเลือกไว้ โดยไม่แตะต้องส่วนนอกกรอบ',
+                inside_crop: 'AI จะโฟกัสตัดวัตถุในกรอบเลือก พร้อมลบพื้นที่นอกกรอบทิ้งทั้งหมดในคลิกเดียว',
+                protect: 'AI จะลบพื้นหลังทั้งภาพ แต่ล็อกปกป้องพื้นที่ที่ระบายเลือกไว้ 100% ไม่ให้ถูกลบ'
+            };
+            desc.textContent = descMap[valid];
+        }
+        clearStoredAiCaches();
+    }
+
+    function setAiCombineWithMask(checked) {
+        state.aiCombineWithMask = Boolean(checked);
+        clearStoredAiCaches();
+        showToast(
+            state.aiCombineWithMask
+                ? 'เปิดรวมกับรอยลบเดิม: AI จะไม่ดึงส่วนที่คุณเคยลบไปแล้วกลับมา'
+                : 'ปิดรวมกับรอยลบเดิม: AI จะคำนวณใหม่เต็มจากภาพต้นฉบับ',
+            'info'
+        );
+    }
+
+    function toggleSelectionVisibility() {
+        state.selectMask.visible = !state.selectMask.visible;
+        syncSelectionMaskOverlay();
     }
 
     // =================================================================
@@ -369,6 +451,7 @@
             hasAlphaCutout: (transparentPixels / Math.max(1, w * h)) > 0.05,
             aiMode: null,
             unmixRange: 40,
+            edgeChoke: 0,
             aiEdgeFeather: 0,
             aiBaseAlphaAuto: null,
             aiBoundaryMaskAuto: null,
@@ -384,6 +467,20 @@
                 shadowY: 12,
                 shadowOpacity: 45,
                 shadowColor: '#000000'
+            },
+            replaceBg: {
+                mode: 'transparent',
+                solidColor: '#FFFFFF',
+                grad1: '#E0F2FE',
+                grad2: '#FCE7F3',
+                gradAngle: 135,
+                image: null,
+                imageName: ''
+            },
+            colorPolish: {
+                brightness: 100,
+                contrast: 100,
+                saturation: 100
             },
             history: [],
             historyIndex: -1
@@ -404,6 +501,7 @@
         item.hasAlphaCutout = state.hasAlphaCutout;
         item.aiMode = state.aiMode;
         item.unmixRange = state.unmixRange;
+        item.edgeChoke = state.edgeChoke;
         item.aiEdgeFeather = state.aiEdgeFeather;
         item.aiBaseAlphaAuto = aiBaseAlphaAuto;
         item.aiBoundaryMaskAuto = aiBoundaryMaskAuto;
@@ -412,6 +510,8 @@
         item.aiLayerMaskAlpha = aiLayerMaskAlpha;
         item.detectedBgRgb = detectedBgRgb;
         item.effects = Object.assign({}, state.effects);
+        item.replaceBg = Object.assign({}, state.replaceBg);
+        item.colorPolish = Object.assign({}, state.colorPolish);
         item.history = state.history;
         item.historyIndex = state.historyIndex;
 
@@ -445,6 +545,7 @@
         state.sourceTransparentRatio = item.sourceTransparentRatio;
         state.aiMode = item.aiMode || null;
         state.unmixRange = item.unmixRange;
+        state.edgeChoke = item.edgeChoke || 0;
         state.aiEdgeFeather = item.aiEdgeFeather;
         aiBaseAlphaAuto = item.aiBaseAlphaAuto;
         aiBoundaryMaskAuto = item.aiBoundaryMaskAuto;
@@ -455,6 +556,8 @@
         aiDataWidth = (item.aiBaseAlphaAuto || item.aiBaseAlphaAdvance) ? item.width : 0;
         aiDataHeight = (item.aiBaseAlphaAuto || item.aiBaseAlphaAdvance) ? item.height : 0;
         state.effects = Object.assign({}, item.effects);
+        state.replaceBg = Object.assign({ mode: 'transparent', solidColor: '#FFFFFF', grad1: '#E0F2FE', grad2: '#FCE7F3', gradAngle: 135, image: null, imageName: '' }, item.replaceBg || {});
+        state.colorPolish = Object.assign({ brightness: 100, contrast: 100, saturation: 100 }, item.colorPolish || {});
         state.isHolePunchActive = false;
         updateHolePunchButtonUI();
         updateAiModeButtonsUI();
@@ -481,14 +584,22 @@
 
         syncCanvasDimensionsToDOM();
         syncEffectsUiControls();
+        syncReplaceBgAndPolishUI();
 
         $('uploadScreen').classList.add('hidden');
         $('studioWorkspace').classList.remove('hidden');
         $('floatingNavPill').classList.remove('hidden');
         $('filenameBadge').textContent = state.fileName;
+        if ($('exportFileNameInput')) {
+            $('exportFileNameInput').value = state.fileName.replace(/\.[^/.]+$/, '') || 'cutout';
+        }
 
         $('unmixRangeSlider').value = state.unmixRange;
         $('unmixRangeLabel').textContent = String(state.unmixRange);
+        if ($('edgeChokeSlider')) {
+            $('edgeChokeSlider').value = state.edgeChoke;
+            $('edgeChokeLabel').textContent = (state.edgeChoke > 0 ? '+' : '') + state.edgeChoke + 'px';
+        }
         $('aiEdgeFeatherSlider').value = state.aiEdgeFeather;
         $('aiEdgeFeatherLabel').textContent = state.aiEdgeFeather + 'px';
 
@@ -539,34 +650,31 @@
 
         $('batchQueueCounter').textContent = 'BATCH (' + batchQueue.length + ')';
         if ($('batchExportCountLabel')) {
-            $('batchExportCountLabel').textContent = 'ส่งออกทั้งหมดในคิว (' + batchQueue.length + ' ไฟล์ PNG)';
+            $('batchExportCountLabel').textContent = 'ส่งออกทั้งหมดเป็นไฟล์ .ZIP (' + batchQueue.length + ' ภาพ)';
         }
 
         container.innerHTML = '';
         batchQueue.forEach(function (item, idx) {
             const isActive = idx === activeBatchIndex;
             const wrap = document.createElement('div');
-            wrap.className = 'group relative h-8 pl-1 pr-2 rounded-lg flex items-center gap-1.5 cursor-pointer transition shrink-0 '
-                + (isActive
-                    ? 'border-2 border-[#E11D48] ring-2 ring-[#E11D48]/25 bg-[#E11D48]/10'
-                    : 'border border-slate-300 dark:border-zinc-700 opacity-80 hover:opacity-100');
-            wrap.onclick = function () {switchToBatchIndex(idx);};
+            wrap.className = 'bg-batch-item' + (isActive ? ' is-active' : '');
+            wrap.onclick = function () { switchToBatchIndex(idx); };
 
             const img = document.createElement('img');
             img.src = item.thumbUrl;
             img.alt = 'thumb';
-            img.className = 'w-6 h-6 rounded object-cover checkerboard-bg shrink-0';
+            img.className = 'bg-batch-thumb checkerboard-bg';
 
             const span = document.createElement('span');
-            span.className = 'font-mono text-[10px] font-semibold max-w-[90px] truncate';
+            span.className = 'bg-batch-name';
             span.textContent = item.fileName;
 
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
-            delBtn.className = 'w-4 h-4 rounded-full hover:bg-[#E11D48] hover:text-white text-[9px] flex items-center justify-center ml-0.5 cursor-pointer';
+            delBtn.className = 'bg-batch-del';
             delBtn.title = 'นำออกจากคิว';
             delBtn.textContent = '×';
-            delBtn.onclick = function (e) {removeBatchItem(e, idx);};
+            delBtn.onclick = function (e) { removeBatchItem(e, idx); };
 
             wrap.appendChild(img);
             wrap.appendChild(span);
@@ -886,6 +994,186 @@
         targetCtx.drawImage(cutoutCanvas, 0, 0);
     }
 
+    function applyMorphologicalChoke(alphaArr, w, h, chokePx) {
+        const steps = Math.abs(chokePx);
+        if (steps === 0) return alphaArr;
+        const isErode = chokePx < 0;
+        let cur = new Uint8ClampedArray(alphaArr);
+        let nxt = new Uint8ClampedArray(w * h);
+
+        for (let s = 0; s < steps; s++) {
+            for (let y = 0; y < h; y++) {
+                const row = y * w;
+                const yUp = y > 0 ? row - w : row;
+                const yDn = y < h - 1 ? row + w : row;
+                for (let x = 0; x < w; x++) {
+                    const c = cur[row + x];
+                    const l = x > 0 ? cur[row + x - 1] : c;
+                    const r = x < w - 1 ? cur[row + x + 1] : c;
+                    const u = cur[yUp + x];
+                    const d = cur[yDn + x];
+                    if (isErode) {
+                        nxt[row + x] = Math.min(c, l, r, u, d);
+                    } else {
+                        nxt[row + x] = Math.max(c, l, r, u, d);
+                    }
+                }
+            }
+            const tmp = cur;
+            cur = nxt;
+            nxt = tmp;
+        }
+        return cur;
+    }
+
+    function onEdgeChokeChange(val) {
+        state.edgeChoke = clamp(parseInt(val, 10) || 0, -3, 3);
+        if ($('edgeChokeLabel')) {
+            $('edgeChokeLabel').textContent = (state.edgeChoke > 0 ? '+' : '') + state.edgeChoke + 'px';
+        }
+        renderCompositeDisplay();
+    }
+
+    function setEyedropperContiguous(checked) {
+        state.eyedropper.contiguous = Boolean(checked);
+    }
+
+    function syncReplaceBgAndPolishUI() {
+        const rb = state.replaceBg;
+        ['transparent', 'solid', 'gradient', 'image'].forEach(function (m) {
+            const btn = $('repBgMode_' + m);
+            if (btn) btn.classList.toggle('is-active', rb.mode === m);
+        });
+        if ($('repBgSolidBox')) $('repBgSolidBox').classList.toggle('hidden', rb.mode !== 'solid');
+        if ($('repBgGradientBox')) $('repBgGradientBox').classList.toggle('hidden', rb.mode !== 'gradient');
+        if ($('repBgImageBox')) $('repBgImageBox').classList.toggle('hidden', rb.mode !== 'image');
+
+        if ($('repBgSolidHex')) $('repBgSolidHex').textContent = (rb.solidColor || '#FFFFFF').toUpperCase();
+        if ($('repBgSolidColorInput')) $('repBgSolidColorInput').value = rb.solidColor || '#FFFFFF';
+        if ($('repBgGrad1Input')) $('repBgGrad1Input').value = rb.grad1 || '#E0F2FE';
+        if ($('repBgGrad2Input')) $('repBgGrad2Input').value = rb.grad2 || '#FCE7F3';
+        if ($('repBgImageName')) $('repBgImageName').textContent = rb.imageName || 'ยังไม่ได้เลือกรูปพื้นหลัง';
+
+        const cp = state.colorPolish;
+        if ($('polishBrightSlider')) $('polishBrightSlider').value = cp.brightness;
+        if ($('polishBrightLabel')) $('polishBrightLabel').textContent = cp.brightness + '%';
+        if ($('polishContrastSlider')) $('polishContrastSlider').value = cp.contrast;
+        if ($('polishContrastLabel')) $('polishContrastLabel').textContent = cp.contrast + '%';
+        if ($('polishSatSlider')) $('polishSatSlider').value = cp.saturation;
+        if ($('polishSatLabel')) $('polishSatLabel').textContent = cp.saturation + '%';
+    }
+
+    function setReplaceBgMode(mode) {
+        state.replaceBg.mode = mode || 'transparent';
+        syncReplaceBgAndPolishUI();
+        renderCompositeDisplay();
+    }
+
+    function setReplaceBgSolid(hex) {
+        state.replaceBg.mode = 'solid';
+        state.replaceBg.solidColor = hex || '#FFFFFF';
+        syncReplaceBgAndPolishUI();
+        renderCompositeDisplay();
+    }
+
+    function setReplaceBgGradient(c1, c2, angle) {
+        state.replaceBg.mode = 'gradient';
+        state.replaceBg.grad1 = c1 || '#E0F2FE';
+        state.replaceBg.grad2 = c2 || '#FCE7F3';
+        state.replaceBg.gradAngle = typeof angle === 'number' ? angle : 135;
+        syncReplaceBgAndPolishUI();
+        renderCompositeDisplay();
+    }
+
+    function onReplaceBgGradInput() {
+        state.replaceBg.mode = 'gradient';
+        state.replaceBg.grad1 = $('repBgGrad1Input').value;
+        state.replaceBg.grad2 = $('repBgGrad2Input').value;
+        renderCompositeDisplay();
+    }
+
+    async function handleBgReplaceImageUpload(e) {
+        const file = e.target && e.target.files ? e.target.files[0] : null;
+        if (!file) return;
+        try {
+            const img = await loadImageFromBlob(file);
+            state.replaceBg.mode = 'image';
+            state.replaceBg.image = img;
+            state.replaceBg.imageName = file.name;
+            syncReplaceBgAndPolishUI();
+            renderCompositeDisplay();
+            showToast('เปลี่ยนภาพพื้นหลังสำเร็จ: ' + file.name, 'success');
+        } catch (_) {
+            showToast('ไม่สามารถอ่านไฟล์ภาพพื้นหลังได้', 'error');
+        } finally {
+            e.target.value = '';
+        }
+    }
+
+    function onColorPolishChange(prop, val) {
+        const n = parseInt(val, 10);
+        if (prop === 'brightness') state.colorPolish.brightness = clamp(isNaN(n) ? 100 : n, 60, 150);
+        if (prop === 'contrast') state.colorPolish.contrast = clamp(isNaN(n) ? 100 : n, 60, 150);
+        if (prop === 'saturation') state.colorPolish.saturation = clamp(isNaN(n) ? 100 : n, 0, 180);
+        syncReplaceBgAndPolishUI();
+        renderCompositeDisplay();
+    }
+
+    function resetReplaceBackgroundAndColor() {
+        state.replaceBg = {
+            mode: 'transparent',
+            solidColor: '#FFFFFF',
+            grad1: '#E0F2FE',
+            grad2: '#FCE7F3',
+            gradAngle: 135,
+            image: null,
+            imageName: ''
+        };
+        state.colorPolish = { brightness: 100, contrast: 100, saturation: 100 };
+        syncReplaceBgAndPolishUI();
+        renderCompositeDisplay();
+        showToast('รีเซ็ตพื้นหลังและการปรับสีแล้ว', 'info');
+    }
+
+    function drawReplaceBackgroundOnCtx(ctx, w, h, forceSolidHex) {
+        const rb = state.replaceBg;
+        if (rb.mode === 'solid') {
+            ctx.fillStyle = rb.solidColor || '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            return true;
+        }
+        if (rb.mode === 'gradient') {
+            const rad = ((rb.gradAngle || 135) * Math.PI) / 180;
+            const cx = w / 2, cy = h / 2;
+            const r = Math.hypot(w, h) / 2;
+            const grad = ctx.createLinearGradient(
+                cx - Math.cos(rad) * r, cy - Math.sin(rad) * r,
+                cx + Math.cos(rad) * r, cy + Math.sin(rad) * r
+            );
+            grad.addColorStop(0, rb.grad1 || '#E0F2FE');
+            grad.addColorStop(1, rb.grad2 || '#FCE7F3');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+            return true;
+        }
+        if (rb.mode === 'image' && rb.image) {
+            const img = rb.image;
+            const iw = img.naturalWidth || img.width || 1;
+            const ih = img.naturalHeight || img.height || 1;
+            const scale = Math.max(w / iw, h / ih);
+            const dw = iw * scale;
+            const dh = ih * scale;
+            ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+            return true;
+        }
+        if (forceSolidHex) {
+            ctx.fillStyle = forceSolidHex;
+            ctx.fillRect(0, 0, w, h);
+            return true;
+        }
+        return false;
+    }
+
     function composeCurrentMaskToWorkCanvas() {
         const w = state.width;
         const h = state.height;
@@ -894,17 +1182,20 @@
         workCtx.globalCompositeOperation = 'source-over';
         workCtx.clearRect(0, 0, w, h);
 
-        if (state.aiEdgeFeather > 0 && aiLayerMaskAlpha && aiLayerMaskAlpha.length === w * h) {
-            const currentAlpha = extractAlphaChannelFromMask();
-            const blurredAi = blurAlphaChannel(aiLayerMaskAlpha, w, h, state.aiEdgeFeather);
-            const finalAlpha = new Uint8ClampedArray(w * h);
+        const needsAlphaPipeline = (state.aiEdgeFeather > 0 && aiLayerMaskAlpha && aiLayerMaskAlpha.length === w * h) || state.edgeChoke !== 0;
 
-            for (let p = 0; p < w * h; p++) {
-                if (currentAlpha[p] === aiLayerMaskAlpha[p]) {
-                    finalAlpha[p] = blurredAi[p];
-                } else {
-                    finalAlpha[p] = currentAlpha[p];
+        if (needsAlphaPipeline) {
+            let finalAlpha = extractAlphaChannelFromMask();
+            if (state.aiEdgeFeather > 0 && aiLayerMaskAlpha && aiLayerMaskAlpha.length === w * h) {
+                const blurredAi = blurAlphaChannel(aiLayerMaskAlpha, w, h, state.aiEdgeFeather);
+                const merged = new Uint8ClampedArray(w * h);
+                for (let p = 0; p < w * h; p++) {
+                    merged[p] = (finalAlpha[p] === aiLayerMaskAlpha[p]) ? blurredAi[p] : finalAlpha[p];
                 }
+                finalAlpha = merged;
+            }
+            if (state.edgeChoke !== 0) {
+                finalAlpha = applyMorphologicalChoke(finalAlpha, w, h, state.edgeChoke);
             }
 
             const mImg = workCtx.createImageData(w, h);
@@ -920,7 +1211,16 @@
         }
 
         workCtx.globalCompositeOperation = 'source-in';
-        workCtx.drawImage(getActiveRgbCanvas(), 0, 0);
+        const cp = state.colorPolish;
+        const hasPolish = cp.brightness !== 100 || cp.contrast !== 100 || cp.saturation !== 100;
+        if (hasPolish) {
+            workCtx.save();
+            workCtx.filter = 'brightness(' + cp.brightness + '%) contrast(' + cp.contrast + '%) saturate(' + cp.saturation + '%)';
+            workCtx.drawImage(getActiveRgbCanvas(), 0, 0);
+            workCtx.restore();
+        } else {
+            workCtx.drawImage(getActiveRgbCanvas(), 0, 0);
+        }
         workCtx.globalCompositeOperation = 'source-over';
 
         if (state.effects.outlineWidth > 0 || (state.effects.shadowBlur > 0 && state.effects.shadowOpacity > 0)) {
@@ -965,6 +1265,7 @@
             return;
         }
 
+        drawReplaceBackgroundOnCtx(ctx, state.width, state.height, null);
         composeCurrentMaskToWorkCanvas();
         ctx.drawImage(workCanvas, 0, 0);
     }
@@ -972,10 +1273,7 @@
     function setHoldCompare(active) {
         state.holdCompareOriginal = active;
         const btn = $('btnHoldCompare');
-        if (btn) {
-            btn.classList.toggle('bg-[#E11D48]', active);
-            btn.classList.toggle('text-white', active);
-        }
+        if (btn) btn.classList.toggle('is-active', active);
         renderCompositeDisplay();
     }
 
@@ -1002,9 +1300,7 @@
 
         ['checker', 'white', 'black', 'green', 'custom'].forEach(function (m) {
             const el = $('bgMode_' + m);
-            if (!el) return;
-            el.classList.toggle('border-2', m === mode);
-            el.classList.toggle('border-[#E11D48]', m === mode);
+            if (el) el.classList.toggle('is-active', m === mode);
         });
     }
 
@@ -1045,12 +1341,9 @@
     }
 
     // =================================================================
-    // 7. DUAL-MODE 2X SUPERSAMPLED AI EXTRACTION (AUTO VS ADVANCE)
+    // 7. DUAL-MODE 2X SUPERSAMPLED AI EXTRACTION (AUTO VS ADVANCE + SELECTION-AWARE)
     // =================================================================
-    function detectUniformOuterBackground() {
-        const w = state.width;
-        const h = state.height;
-        const orig = cachedOriginalData;
+    function analyzeUniformBorderFromData(orig, w, h) {
         const borderColors = [];
         const step = Math.max(1, Math.floor(Math.min(w, h) / 48));
         let opaqueBorder = 0;
@@ -1075,7 +1368,7 @@
         }
 
         if (opaqueBorder / Math.max(1, totalBorder) < 0.25) {
-            return {isGraphic: true, bgColors: [[255, 255, 255]], primaryBg: [255, 255, 255]};
+            return {isGraphic: true, borderNoise: 0, dominantRatio: 1, bgColors: [[255, 255, 255]], primaryBg: [255, 255, 255]};
         }
 
         const clusters = [];
@@ -1100,11 +1393,280 @@
         const topBgColors = clusters.slice(0, 6).map(function (c) {return [c.r, c.g, c.b];});
         const primaryBg = topBgColors.length > 0 ? topBgColors[0] : [255, 255, 255];
 
+        let noiseSum = 0;
+        let noiseCount = 0;
+        for (let x = 1; x < w - 1; x += step) {
+            const i0 = x * 4, i1 = (x + 1) * 4;
+            noiseSum += (Math.abs(orig[i0] - orig[i1]) + Math.abs(orig[i0 + 1] - orig[i1 + 1]) + Math.abs(orig[i0 + 2] - orig[i1 + 2])) / 3;
+            noiseCount++;
+            const b0 = ((h - 1) * w + x) * 4, b1 = ((h - 1) * w + x + 1) * 4;
+            noiseSum += (Math.abs(orig[b0] - orig[b1]) + Math.abs(orig[b0 + 1] - orig[b1 + 1]) + Math.abs(orig[b0 + 2] - orig[b1 + 2])) / 3;
+            noiseCount++;
+        }
+        const borderNoise = noiseCount > 0 ? (noiseSum / noiseCount) : 99;
+
         return {
-            isGraphic: dominantRatio >= 0.68,
+            isGraphic: dominantRatio >= 0.84 && borderNoise <= 3.8,
+            borderNoise: borderNoise,
+            dominantRatio: dominantRatio,
             bgColors: topBgColors,
             primaryBg: primaryBg
         };
+    }
+
+    function detectUniformOuterBackground() {
+        return analyzeUniformBorderFromData(cachedOriginalData, state.width, state.height);
+    }
+
+    function getFeatheredSelectionInfo() {
+        const w = state.width;
+        const h = state.height;
+        const len = w * h;
+        const selData = selectionMaskCtx.getImageData(0, 0, w, h).data;
+        const rawAlpha = new Uint8ClampedArray(len);
+        let minX = w, minY = h, maxX = -1, maxY = -1, count = 0;
+        for (let y = 0; y < h; y++) {
+            const row = y * w;
+            for (let x = 0; x < w; x++) {
+                const p = row + x;
+                const a = selData[p * 4 + 3];
+                rawAlpha[p] = a;
+                if (a > 12) {
+                    count++;
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                }
+            }
+        }
+        const alpha = (count > 0 && state.selectMask.feather > 0)
+            ? blurAlphaChannel(rawAlpha, w, h, state.selectMask.feather)
+            : rawAlpha;
+        return { alpha: alpha, minX: minX, minY: minY, maxX: maxX, maxY: maxY, count: count };
+    }
+
+    function computeFloodFillOnBuffer(orig, w, h, bgColors, toleranceDist, includeInteriorHoles) {
+        const len = w * h;
+        const isBg = new Uint8Array(len);
+        const maxColorDist = toleranceDist || 56;
+        const numColors = bgColors.length;
+
+        const matchesBgColor = function (pIdx) {
+            const i = pIdx * 4;
+            if (orig[i + 3] < 20) return true;
+            if (numColors === 0) return false;
+            const r = orig[i];
+            const g = orig[i + 1];
+            const b = orig[i + 2];
+            for (let c = 0; c < numColors; c++) {
+                const bg = bgColors[c];
+                if (Math.abs(r - bg[0]) + Math.abs(g - bg[1]) + Math.abs(b - bg[2]) <= maxColorDist) {
+                    return true;
+                }
+            }
+            return false;
+        };
+
+        if (numColors > 0) {
+            const queue = new Int32Array(len);
+            let head = 0;
+            let tail = 0;
+            const pushSeed = function (x, y) {
+                const p = y * w + x;
+                if (!isBg[p] && matchesBgColor(p)) {
+                    isBg[p] = 1;
+                    queue[tail++] = p;
+                }
+            };
+            for (let x = 0; x < w; x++) {
+                pushSeed(x, 0);
+                pushSeed(x, h - 1);
+            }
+            for (let y = 0; y < h; y++) {
+                pushSeed(0, y);
+                pushSeed(w - 1, y);
+            }
+            while (head < tail) {
+                const curr = queue[head++];
+                const cx = curr % w;
+                const cy = (curr / w) | 0;
+                if (cx > 0) pushSeed(cx - 1, cy);
+                if (cx + 1 < w) pushSeed(cx + 1, cy);
+                if (cy > 0) pushSeed(cx, cy - 1);
+                if (cy + 1 < h) pushSeed(cx, cy + 1);
+            }
+        } else {
+            for (let p = 0; p < len; p++) {
+                if (orig[p * 4 + 3] < 20) isBg[p] = 1;
+            }
+        }
+
+        if (includeInteriorHoles && numColors > 0) {
+            const bg0 = bgColors[0];
+            for (let y = 1; y < h - 1; y++) {
+                const row = y * w;
+                for (let x = 1; x < w - 1; x++) {
+                    const p = row + x;
+                    if (isBg[p]) continue;
+                    const i = p * 4;
+                    const distToBg = Math.abs(orig[i] - bg0[0]) + Math.abs(orig[i + 1] - bg0[1]) + Math.abs(orig[i + 2] - bg0[2]);
+                    if (distToBg <= maxColorDist) {
+                        isBg[p] = 1;
+                    }
+                }
+            }
+        }
+
+        let boundary = new Uint8Array(len);
+        for (let y = 1; y < h - 1; y++) {
+            const row = y * w;
+            for (let x = 1; x < w - 1; x++) {
+                const p = row + x;
+                if (isBg[p]) continue;
+                if (isBg[p - 1] || isBg[p + 1] || isBg[p - w] || isBg[p + w] ||
+                    isBg[p - w - 1] || isBg[p - w + 1] || isBg[p + w - 1] || isBg[p + w + 1]) {
+                    boundary[p] = 1;
+                }
+            }
+        }
+        for (let step = 0; step < 2; step++) {
+            const nextB = new Uint8Array(boundary);
+            for (let y = 1; y < h - 1; y++) {
+                const row = y * w;
+                for (let x = 1; x < w - 1; x++) {
+                    const p = row + x;
+                    if (isBg[p] || boundary[p]) continue;
+                    if (boundary[p - 1] || boundary[p + 1] || boundary[p - w] || boundary[p + w]) {
+                        nextB[p] = 1;
+                    }
+                }
+            }
+            boundary = nextB;
+        }
+
+        const outAlpha = new Uint8ClampedArray(len);
+        for (let p = 0; p < len; p++) {
+            outAlpha[p] = isBg[p] ? 0 : orig[p * 4 + 3];
+        }
+        return { alpha: outAlpha, boundary: boundary };
+    }
+
+    function combineAiMaskWithInteriorHolesOnBuffer(orig, w, h, aiAlpha, bgColors, toleranceDist) {
+        const len = w * h;
+        const maxColorDist = toleranceDist || 56;
+        const bg0 = (bgColors && bgColors.length > 0) ? bgColors[0] : [255, 255, 255];
+        const outAlpha = new Uint8ClampedArray(aiAlpha);
+        const isBg = new Uint8Array(len);
+        for (let p = 0; p < len; p++) {
+            if (outAlpha[p] < 20) isBg[p] = 1;
+        }
+        for (let y = 1; y < h - 1; y++) {
+            const row = y * w;
+            for (let x = 1; x < w - 1; x++) {
+                const p = row + x;
+                if (isBg[p]) continue;
+                const i = p * 4;
+                const distToBg = Math.abs(orig[i] - bg0[0]) + Math.abs(orig[i + 1] - bg0[1]) + Math.abs(orig[i + 2] - bg0[2]);
+                if (distToBg <= maxColorDist) {
+                    isBg[p] = 1;
+                    outAlpha[p] = 0;
+                }
+            }
+        }
+        let boundary = new Uint8Array(len);
+        for (let y = 1; y < h - 1; y++) {
+            const row = y * w;
+            for (let x = 1; x < w - 1; x++) {
+                const p = row + x;
+                if (isBg[p]) continue;
+                if (isBg[p - 1] || isBg[p + 1] || isBg[p - w] || isBg[p + w]) {
+                    boundary[p] = 1;
+                }
+            }
+        }
+        for (let step = 0; step < 2; step++) {
+            const nextB = new Uint8Array(boundary);
+            for (let y = 1; y < h - 1; y++) {
+                const row = y * w;
+                for (let x = 1; x < w - 1; x++) {
+                    const p = row + x;
+                    if (isBg[p] || boundary[p]) continue;
+                    if (boundary[p - 1] || boundary[p + 1] || boundary[p - w] || boundary[p + w]) {
+                        nextB[p] = 1;
+                    }
+                }
+            }
+            boundary = nextB;
+        }
+        return { alpha: outAlpha, boundary: boundary };
+    }
+
+    // Remove tiny isolated foreground specks/dust left by color flood-fill (e.g. wood grain dots)
+    function removeTinyMaskIslands(alphaArr, w, h, minIslandRatio) {
+        const len = w * h;
+        const minArea = Math.max(24, Math.round(len * (minIslandRatio || 0.0005)));
+        const visited = new Uint8Array(len);
+        const queue = new Int32Array(len);
+        const comp = [];
+        const out = new Uint8ClampedArray(alphaArr);
+
+        for (let start = 0; start < len; start++) {
+            if (visited[start] || out[start] < 24) continue;
+            let head = 0, tail = 0;
+            comp.length = 0;
+            visited[start] = 1;
+            queue[tail++] = start;
+
+            while (head < tail) {
+                const curr = queue[head++];
+                comp.push(curr);
+                const cx = curr % w;
+                const cy = (curr / w) | 0;
+                if (cx > 0 && !visited[curr - 1] && out[curr - 1] >= 24) { visited[curr - 1] = 1; queue[tail++] = curr - 1; }
+                if (cx + 1 < w && !visited[curr + 1] && out[curr + 1] >= 24) { visited[curr + 1] = 1; queue[tail++] = curr + 1; }
+                if (cy > 0 && !visited[curr - w] && out[curr - w] >= 24) { visited[curr - w] = 1; queue[tail++] = curr - w; }
+                if (cy + 1 < h && !visited[curr + w] && out[curr + w] >= 24) { visited[curr + w] = 1; queue[tail++] = curr + w; }
+            }
+
+            if (comp.length < minArea) {
+                for (let k = 0; k < comp.length; k++) {
+                    out[comp[k]] = 0;
+                }
+            }
+        }
+        return out;
+    }
+
+    let cachedImglyRemoveBg = null;
+
+    async function loadImglyRemoveBackground(onProgress) {
+        if (typeof cachedImglyRemoveBg === 'function') return cachedImglyRemoveBg;
+        const mirrors = [
+            'https://esm.sh/@imgly/background-removal@1.4.5',
+            'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm',
+            'https://unpkg.com/@imgly/background-removal@1.4.5/dist/browser.mjs'
+        ];
+        let lastErr = null;
+        for (let i = 0; i < mirrors.length; i++) {
+            try {
+                if (onProgress) onProgress('กำลังเชื่อมต่อ AI Model (เซิร์ฟเวอร์ ' + (i + 1) + '/' + mirrors.length + ')...', 28 + i * 4);
+                const mod = await Promise.race([
+                    import(mirrors[i]),
+                    new Promise(function (_, reject) {
+                        setTimeout(function () { reject(new Error('AI_CDN_TIMEOUT')); }, 25000);
+                    })
+                ]);
+                const fn = mod.removeBackground || (mod.default && mod.default.removeBackground);
+                if (typeof fn === 'function') {
+                    cachedImglyRemoveBg = fn;
+                    return fn;
+                }
+            } catch (err) {
+                lastErr = err;
+            }
+        }
+        throw lastErr || new Error('AI_CDN_UNAVAILABLE');
     }
 
     // แยกการคำนวณระหว่าง Auto (includeInteriorHoles = false) และ Advance (includeInteriorHoles = true)
@@ -1473,7 +2035,6 @@
     async function runAiAutoCutout(requestedMode) {
         if (state.width === 0) return;
         const mode = requestedMode === 'advance' ? 'advance' : 'auto';
-        clearAllPaths(true);
 
         state.aiMode = mode;
         updateAiModeButtonsUI();
@@ -1514,68 +2075,199 @@
             const w = state.width;
             const h = state.height;
             const len = w * h;
-            const analysis = detectUniformOuterBackground();
+            const prevMaskAlpha = extractAlphaChannelFromMask();
+            const shouldCombinePrev = Boolean(state.aiCombineWithMask && state.hasAlphaCutout);
+            const selInfo = state.selectMask.hasAnyPaint ? getFeatheredSelectionInfo() : null;
+            const hasSel = Boolean(selInfo && selInfo.count > 0);
+            const selBehavior = hasSel ? state.aiSelectionBehavior : 'none';
+            const isRoiMode = hasSel && (selBehavior === 'inside' || selBehavior === 'inside_crop');
+
+            // เตรียมภาพต้นทาง (เต็มภาพ หรือครอปเฉพาะกรอบที่เลือกแบบมีระยะเผื่อขอบ ROI Focus)
+            let workCanvasSrc = originalCanvas;
+            let workOrigData = cachedOriginalData;
+            let cropX = 0, cropY = 0, cropW = w, cropH = h;
+
+            if (isRoiMode) {
+                const roiW = selInfo.maxX - selInfo.minX + 1;
+                const roiH = selInfo.maxY - selInfo.minY + 1;
+                const pad = Math.round(clamp(Math.min(roiW, roiH) * 0.16, 20, 96));
+                cropX = Math.max(0, selInfo.minX - pad);
+                cropY = Math.max(0, selInfo.minY - pad);
+                cropW = Math.min(w - cropX, (selInfo.maxX + pad) - cropX + 1);
+                cropH = Math.min(h - cropY, (selInfo.maxY + pad) - cropY + 1);
+
+                const roiC = document.createElement('canvas');
+                roiC.width = cropW;
+                roiC.height = cropH;
+                const rCtx = roiC.getContext('2d', { willReadFrequently: true });
+                rCtx.drawImage(originalCanvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+                workCanvasSrc = roiC;
+                workOrigData = rCtx.getImageData(0, 0, cropW, cropH).data;
+                updateProgress('โฟกัส AI เฉพาะพื้นที่เลือก (' + cropW + ' × ' + cropH + ' px)...', 22);
+            }
+
+            const workLen = cropW * cropH;
+            const analysis = analyzeUniformBorderFromData(workOrigData, cropW, cropH);
             detectedBgRgb = analysis.primaryBg;
 
-            // คำนวณเตรียมไว้พร้อมกันทั้ง 2 โหมด (Auto = รอบนอก, Advance = รอบนอก + เจาะรูด้านใน)
-            const autoRes = computeExteriorFloodFillWithBoundary(analysis.bgColors, 56, false);
-            const advRes = computeExteriorFloodFillWithBoundary(analysis.bgColors, 56, true);
+            const autoRes = computeFloodFillOnBuffer(workOrigData, cropW, cropH, analysis.bgColors, 56, false);
+            const advRes = computeFloodFillOnBuffer(workOrigData, cropW, cropH, analysis.bgColors, 56, true);
 
-            let finalAutoAlpha = autoRes.alpha;
-            let finalAutoBound = autoRes.boundary;
-            let finalAdvAlpha = advRes.alpha;
-            let finalAdvBound = advRes.boundary;
+            let roiAutoAlpha = autoRes.alpha;
+            let roiAutoBound = autoRes.boundary;
+            let roiAdvAlpha = advRes.alpha;
+            let roiAdvBound = advRes.boundary;
 
-            if (!analysis.isGraphic && state.sourceTransparentRatio < 0.25) {
+            const shouldRunNeural =
+                state.aiEnginePref === 'neural' ||
+                (state.aiEnginePref === 'auto' && !analysis.isGraphic && state.sourceTransparentRatio < 0.25);
+
+            let usedEngine = 'graphic';
+            let neuralErrorMsg = '';
+
+            if (shouldRunNeural) {
                 try {
-                    updateProgress('กำลังโหลด AI Model แยกวัตถุ...', 35);
+                    const removeBackground = await loadImglyRemoveBackground(updateProgress);
+                    updateProgress(
+                        isRoiMode
+                            ? 'Neural AI กำลังวิเคราะห์เฉพาะในพื้นที่เลือก...'
+                            : 'กำลังดาวน์โหลดและประมวลผล Neural AI (ครั้งแรกอาจใช้เวลา 10–30 วิ)...',
+                        40
+                    );
                     const imgBlob = await new Promise(function (resolve) {
-                        originalCanvas.toBlob(resolve, 'image/png');
+                        workCanvasSrc.toBlob(resolve, 'image/png');
                     });
-                    const mod = await Promise.race([
-                        import('https://esm.sh/@imgly/background-removal@1.4.5'),
+                    const resultBlob = await Promise.race([
+                        removeBackground(imgBlob, {
+                            progress: function (key, current, total) {
+                                if (total > 0) {
+                                    const pct = Math.min(82, Math.round(42 + (current / total) * 40));
+                                    const phase = String(key || '').includes('fetch') ? 'กำลังดาวน์โหลด AI Model...' : 'AI กำลังแยกวัตถุและเส้นขอบ...';
+                                    updateProgress(phase, pct);
+                                }
+                            }
+                        }),
                         new Promise(function (_, reject) {
-                            setTimeout(function () {reject(new Error('AI_CDN_TIMEOUT'));}, 8000);
+                            setTimeout(function () { reject(new Error('AI_INFER_TIMEOUT')); }, 90000);
                         })
                     ]);
-                    const removeBackground = mod.removeBackground || (mod.default && mod.default.removeBackground);
-                    if (typeof removeBackground === 'function') {
-                        const resultBlob = await Promise.race([
-                            removeBackground(imgBlob, {
-                                progress: function (key, current, total) {
-                                    if (total > 0) {
-                                        const pct = Math.min(82, Math.round(40 + (current / total) * 42));
-                                        updateProgress('AI กำลังประมวลผลพิกเซล...', pct);
-                                    }
-                                }
-                            }),
-                            new Promise(function (_, reject) {
-                                setTimeout(function () {reject(new Error('AI_INFER_TIMEOUT'));}, 18000);
-                            })
-                        ]);
-                        const resImg = await loadImageFromBlob(resultBlob);
-                        const tempC = document.createElement('canvas');
-                        tempC.width = w;
-                        tempC.height = h;
-                        const tCtx = tempC.getContext('2d');
-                        tCtx.drawImage(resImg, 0, 0, w, h);
-                        const aiData = tCtx.getImageData(0, 0, w, h).data;
-                        const aiAlpha = new Uint8ClampedArray(len);
-                        for (let p = 0, i = 3; p < len; p++, i += 4) {
-                            aiAlpha[p] = aiData[i];
-                        }
-
-                        finalAutoAlpha = aiAlpha;
-                        finalAutoBound = new Uint8Array(len);
-
-                        const combinedAdv = combineAiMaskWithInteriorHoles(aiAlpha, analysis.bgColors, 56);
-                        finalAdvAlpha = combinedAdv.alpha;
-                        finalAdvBound = combinedAdv.boundary;
+                    const resImg = await loadImageFromBlob(resultBlob);
+                    const tempC = document.createElement('canvas');
+                    tempC.width = cropW;
+                    tempC.height = cropH;
+                    const tCtx = tempC.getContext('2d');
+                    tCtx.drawImage(resImg, 0, 0, cropW, cropH);
+                    const aiData = tCtx.getImageData(0, 0, cropW, cropH).data;
+                    const aiAlpha = new Uint8ClampedArray(workLen);
+                    for (let p = 0, i = 3; p < workLen; p++, i += 4) {
+                        aiAlpha[p] = aiData[i];
                     }
-                } catch (_) {
-                    // ใช้ผลลัพธ์จาก Smart Flood-Fill + 2x Supersampled Alpha Matting ต่อทันที
+
+                    roiAutoAlpha = aiAlpha;
+                    roiAutoBound = new Uint8Array(workLen);
+
+                    const combinedAdv = combineAiMaskWithInteriorHolesOnBuffer(workOrigData, cropW, cropH, aiAlpha, analysis.bgColors, 56);
+                    roiAdvAlpha = combinedAdv.alpha;
+                    roiAdvBound = combinedAdv.boundary;
+                    usedEngine = 'neural';
+                } catch (aiErr) {
+                    console.warn('Neural AI fallback to Color Matting:', aiErr);
+                    usedEngine = 'fallback';
+                    neuralErrorMsg = (aiErr && aiErr.message) ? aiErr.message : 'CDN blocked/offline';
+                    roiAutoAlpha = removeTinyMaskIslands(roiAutoAlpha, cropW, cropH, 0.0006);
+                    roiAdvAlpha = removeTinyMaskIslands(roiAdvAlpha, cropW, cropH, 0.0006);
+                }
+            } else {
+                roiAutoAlpha = removeTinyMaskIslands(roiAutoAlpha, cropW, cropH, 0.00015);
+                roiAdvAlpha = removeTinyMaskIslands(roiAdvAlpha, cropW, cropH, 0.00015);
+            }
+
+            // ประกอบผลลัพธ์กลับเข้ากับภาพเต็ม + กฎเชื่อมพื้นที่เลือก (Global Selection & Combine Mask)
+            let finalAutoAlpha = new Uint8ClampedArray(len);
+            let finalAutoBound = new Uint8Array(len);
+            let finalAdvAlpha = new Uint8ClampedArray(len);
+            let finalAdvBound = new Uint8Array(len);
+
+            if (isRoiMode) {
+                const fullRoiAuto = new Uint8ClampedArray(len);
+                const fullRoiAutoBound = new Uint8Array(len);
+                const fullRoiAdv = new Uint8ClampedArray(len);
+                const fullRoiAdvBound = new Uint8Array(len);
+
+                for (let ry = 0; ry < cropH; ry++) {
+                    const dstRow = (cropY + ry) * w + cropX;
+                    const srcRow = ry * cropW;
+                    for (let rx = 0; rx < cropW; rx++) {
+                        const dp = dstRow + rx;
+                        const sp = srcRow + rx;
+                        fullRoiAuto[dp] = roiAutoAlpha[sp];
+                        fullRoiAutoBound[dp] = roiAutoBound[sp];
+                        fullRoiAdv[dp] = roiAdvAlpha[sp];
+                        fullRoiAdvBound[dp] = roiAdvBound[sp];
+                    }
+                }
+
+                const selAlpha = selInfo.alpha;
+                for (let p = 0; p < len; p++) {
+                    const s = selAlpha[p] / 255;
+                    if (s <= 0) {
+                        if (selBehavior === 'inside_crop') {
+                            finalAutoAlpha[p] = 0;
+                            finalAdvAlpha[p] = 0;
+                        } else {
+                            finalAutoAlpha[p] = prevMaskAlpha[p];
+                            finalAdvAlpha[p] = prevMaskAlpha[p];
+                        }
+                        finalAutoBound[p] = 0;
+                        finalAdvBound[p] = 0;
+                    } else {
+                        const tAuto = shouldCombinePrev ? Math.min(prevMaskAlpha[p], fullRoiAuto[p]) : fullRoiAuto[p];
+                        const tAdv = shouldCombinePrev ? Math.min(prevMaskAlpha[p], fullRoiAdv[p]) : fullRoiAdv[p];
+                        if (selBehavior === 'inside_crop') {
+                            finalAutoAlpha[p] = Math.round(tAuto * s);
+                            finalAdvAlpha[p] = Math.round(tAdv * s);
+                        } else {
+                            finalAutoAlpha[p] = Math.round(prevMaskAlpha[p] * (1 - s) + tAuto * s);
+                            finalAdvAlpha[p] = Math.round(prevMaskAlpha[p] * (1 - s) + tAdv * s);
+                        }
+                        finalAutoBound[p] = fullRoiAutoBound[p];
+                        finalAdvBound[p] = fullRoiAdvBound[p];
+                    }
+                }
+            } else {
+                finalAutoAlpha.set(roiAutoAlpha);
+                finalAutoBound.set(roiAutoBound);
+                finalAdvAlpha.set(roiAdvAlpha);
+                finalAdvBound.set(roiAdvBound);
+
+                if (shouldCombinePrev) {
+                    for (let p = 0; p < len; p++) {
+                        if (prevMaskAlpha[p] < finalAutoAlpha[p]) {
+                            finalAutoAlpha[p] = prevMaskAlpha[p];
+                            if (prevMaskAlpha[p] === 0) finalAutoBound[p] = 0;
+                        }
+                        if (prevMaskAlpha[p] < finalAdvAlpha[p]) {
+                            finalAdvAlpha[p] = prevMaskAlpha[p];
+                            if (prevMaskAlpha[p] === 0) finalAdvBound[p] = 0;
+                        }
+                    }
+                }
+
+                if (hasSel && selBehavior === 'protect') {
+                    const selAlpha = selInfo.alpha;
+                    for (let p = 0; p < len; p++) {
+                        if (selAlpha[p] > 0) {
+                            finalAutoAlpha[p] = Math.max(finalAutoAlpha[p], selAlpha[p]);
+                            finalAdvAlpha[p] = Math.max(finalAdvAlpha[p], selAlpha[p]);
+                            finalAutoBound[p] = 0;
+                            finalAdvBound[p] = 0;
+                        }
+                    }
                 }
             }
+
+            state.aiLastEngineUsed = usedEngine;
+            updateAiModeButtonsUI();
 
             updateProgress('Web Worker กำลังสกัดขอบ 2x Supersampling...', 85);
             aiBaseAlphaAuto = finalAutoAlpha;
@@ -1590,12 +2282,24 @@
             });
 
             updateProgress('เสร็จสมบูรณ์!', 100);
-            showToast(
-                mode === 'advance'
-                    ? 'Advance: ลบพื้นหลังและเจาะรูด้านในโลโก้เรียบร้อย'
-                    : 'Auto: ลบพื้นหลังรอบนอกเรียบร้อย (เก็บสีขาวด้านใน)',
-                'success'
-            );
+            const scopeNote = hasSel
+                ? (selBehavior === 'inside' ? ' (เฉพาะในกรอบเลือก)'
+                    : (selBehavior === 'inside_crop' ? ' (ในกรอบเลือก + ตัดนอกกรอบ)' : ' (ล็อกเก็บพื้นที่เลือกไว้)'))
+                : '';
+
+            if (usedEngine === 'fallback') {
+                showToast('โหลด Neural AI ไม่ได้ (' + neuralErrorMsg + ') — ใช้ Color Matting' + scopeNote, 'error');
+            } else if (usedEngine === 'neural') {
+                showToast(
+                    (mode === 'advance' ? 'Neural AI (Advance)' : 'Neural AI (Auto)') + scopeNote + ' เรียบร้อย',
+                    'success'
+                );
+            } else {
+                showToast(
+                    (mode === 'advance' ? 'Logo 2x (Advance)' : 'Logo 2x (Auto)') + scopeNote + ' เรียบร้อย',
+                    'success'
+                );
+            }
         } catch (err) {
             console.error('AI Cutout Error:', err);
             showToast('เกิดข้อผิดพลาดในการลบพื้นหลัง', 'error');
@@ -1636,13 +2340,10 @@
         const btn = $('btnHolePunchToggle');
         const txt = $('btnHolePunchText');
         if (!btn || !txt) return;
-        if (state.isHolePunchActive) {
-            btn.classList.add('border-[#E11D48]', 'bg-[#E11D48]/10', 'text-[#E11D48]');
-            txt.textContent = '🎯 กำลังเปิดเจาะรู (คลิกในช่องว่างบนภาพ)';
-        } else {
-            btn.classList.remove('border-[#E11D48]', 'bg-[#E11D48]/10', 'text-[#E11D48]');
-            txt.textContent = '🎯 เจาะรูเฉพาะจุด (1-Click Hole Punch)';
-        }
+        btn.classList.toggle('bg-btn-outline-active', state.isHolePunchActive);
+        txt.textContent = state.isHolePunchActive
+            ? 'กำลังเปิดเจาะรู (คลิกในช่องว่างบนภาพ)'
+            : 'เจาะรูเฉพาะจุด (1-Click Hole Punch)';
     }
 
     function toggleHolePunchMode() {
@@ -1672,6 +2373,12 @@
             return;
         }
 
+        const selData = state.selectMask.hasAnyPaint ? selectionMaskCtx.getImageData(0, 0, w, h).data : null;
+        if (selData && selData[startIdx * 4 + 3] < 20) {
+            showToast('กรุณาคลิกเจาะรูภายในกรอบพื้นที่เลือก (หรือกด Ctrl+D เพื่อยกเลิกกรอบ)', 'info');
+            return;
+        }
+
         const sr = orig[startIdx * 4];
         const sg = orig[startIdx * 4 + 1];
         const sb = orig[startIdx * 4 + 2];
@@ -1691,6 +2398,7 @@
 
             const checkNeighbor = function (nIdx) {
                 if (regionMask[nIdx] || alphaArr[nIdx] < 30) return;
+                if (selData && selData[nIdx * 4 + 3] < 20) return;
                 const ni = nIdx * 4;
                 const dist = Math.abs(orig[ni] - sr) + Math.abs(orig[ni + 1] - sg) + Math.abs(orig[ni + 2] - sb);
                 if (dist <= 115) {
@@ -1910,15 +2618,9 @@
         const badge = $('pathScopeBadge');
 
         if (btnS && btnM) {
-            if (state.path.scope === 'single') {
-                btnS.className = 'py-1.5 px-2 rounded-lg bg-[#E11D48] text-white font-semibold text-[11px] flex items-center justify-center gap-1 shadow-xs transition cursor-pointer';
-                btnM.className = 'py-1.5 px-2 rounded-lg text-slate-600 dark:text-zinc-300 font-semibold text-[11px] flex items-center justify-center gap-1 transition cursor-pointer';
-                if (badge) badge.textContent = '1 วงต่อรอบ';
-            } else {
-                btnM.className = 'py-1.5 px-2 rounded-lg bg-[#E11D48] text-white font-semibold text-[11px] flex items-center justify-center gap-1 shadow-xs transition cursor-pointer';
-                btnS.className = 'py-1.5 px-2 rounded-lg text-slate-600 dark:text-zinc-300 font-semibold text-[11px] flex items-center justify-center gap-1 transition cursor-pointer';
-                if (badge) badge.textContent = 'รวมหลายวงได้';
-            }
+            btnS.classList.toggle('is-active', state.path.scope === 'single');
+            btnM.classList.toggle('is-active', state.path.scope === 'multi');
+            if (badge) badge.textContent = state.path.scope === 'single' ? '1 วงต่อรอบ' : 'รวมหลายวงได้';
         }
 
         if (state.path.scope === 'single' && state.path.paths.length > 1) {
@@ -1935,12 +2637,7 @@
         state.path.mode = mode;
         ['freehand', 'magnetic', 'polygonal'].forEach(function (m) {
             const btn = $('pathMode_' + m);
-            if (!btn) return;
-            if (m === mode) {
-                btn.className = 'py-1.5 px-1 rounded-xl bg-[#E11D48] text-white font-semibold text-[11px] flex flex-col items-center gap-0.5 shadow-xs transition cursor-pointer';
-            } else {
-                btn.className = 'py-1.5 px-1 rounded-xl text-slate-600 dark:text-zinc-300 font-semibold text-[11px] flex flex-col items-center gap-0.5 transition cursor-pointer';
-            }
+            if (btn) btn.classList.toggle('is-active', m === mode);
         });
 
         if (state.path.draftPoints.length > 0) {
@@ -1954,11 +2651,11 @@
         const hintBox = $('pathModeHintBox');
         if (hintBox) {
             if (mode === 'freehand') {
-                hintBox.innerHTML = '<p><span class="inline-block w-2 h-2 rounded-full bg-[#E11D48] mr-1.5"></span><strong>เส้นอิสระ:</strong> ลากเส้นลื่นๆ เป็นวงกลมหรือรูปทรงโค้ง ระบบจะจัดจุดดัดโค้งสมมาตรให้อัตโนมัติ</p>';
+                hintBox.innerHTML = '<p style="margin:0"><strong>เส้นอิสระ:</strong> ลากเส้นลื่น ๆ รอบวัตถุ ระบบจะจัดจุดดัดโค้งสมมาตรให้อัตโนมัติ</p>';
             } else if (mode === 'magnetic') {
-                hintBox.innerHTML = '<p><span class="inline-block w-2 h-2 rounded-full bg-[#E11D48] mr-1.5"></span><strong>แม่เหล็ก:</strong> คลิกวางจุดแรกแล้วลากเลาะตามขอบวัตถุ เส้นจะดูดติดขอบคมอัตโนมัติ (กด <strong>Backspace</strong> ถอยจุดได้)</p>';
+                hintBox.innerHTML = '<p style="margin:0"><strong>แม่เหล็ก:</strong> คลิกวางจุดแรกแล้วลากเลาะตามขอบวัตถุ เส้นจะดูดติดขอบคมอัตโนมัติ (กด <strong>Backspace</strong> ถอยจุดได้)</p>';
             } else {
-                hintBox.innerHTML = '<p><span class="inline-block w-2 h-2 rounded-full bg-[#E11D48] mr-1.5"></span><strong>เส้นตรง:</strong> คลิกวางจุดทีละมุมตามขอบวัตถุ คลิกจุดเริ่มต้นสีเขียวหรือกดปุ่ม <strong>ปิดเส้น</strong> เพื่อยืนยัน</p>';
+                hintBox.innerHTML = '<p style="margin:0"><strong>เส้นตรง:</strong> คลิกวางจุดทีละมุมตามขอบวัตถุ คลิกจุดเริ่มต้นหรือกดปุ่ม <strong>ปิดเส้น</strong> เพื่อยืนยัน</p>';
             }
         }
     }
@@ -2348,18 +3045,13 @@
             const showMultiPill = state.tool === 'path' && state.path.scope === 'multi' && closedCount > 0;
             multiPill.classList.toggle('hidden', !showMultiPill);
             if (showMultiPill) {
-                $('multiPathSummaryLabel').textContent = '📌 ' + closedCount + ' เส้นเลือก:';
+                $('multiPathSummaryLabel').textContent = closedCount + ' เส้นเลือก:';
                 const container = $('multiPathTagsContainer');
-                const iconMap = {freehand: '✏️', magnetic: '🧲', polygonal: '📐'};
                 container.innerHTML = state.path.paths.map(function (p, idx) {
-                    const activeCls = idx === state.path.activePathIndex
-                        ? 'bg-[#E11D48] text-white border-[#E11D48]'
-                        : 'panel-subtle border hover:border-[#E11D48]';
-                    return '<div class="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold transition ' + activeCls + '">'
-                        + '<button type="button" onclick="selectMultiPathItem(' + idx + ')" class="cursor-pointer pr-1">'
-                        + (iconMap[p.toolType] || '✒️') + ' #' + (idx + 1)
-                        + '</button>'
-                        + '<button type="button" onclick="removeMultiPathItem(' + idx + ')" class="opacity-75 hover:opacity-100 pl-1 border-l border-current/25 cursor-pointer" title="ลบเส้นนี้">×</button>'
+                    const activeCls = idx === state.path.activePathIndex ? ' is-active' : '';
+                    return '<div class="multi-path-tag' + activeCls + '">'
+                        + '<button type="button" onclick="selectMultiPathItem(' + idx + ')" style="cursor:pointer">#' + (idx + 1) + '</button>'
+                        + '<button type="button" onclick="removeMultiPathItem(' + idx + ')" style="opacity:0.75;cursor:pointer;padding-left:4px" title="ลบเส้นนี้">×</button>'
                         + '</div>';
                 }).join('');
             }
@@ -2572,6 +3264,59 @@
         showToast(msgMap[action] || 'ดำเนินการสำเร็จ', 'success');
     }
 
+    function convertPathsToSelection(mode) {
+        if (state.path.paths.length === 0) {
+            showToast('กรุณาปิดเส้นตัดก่อนแปลงเป็นพื้นที่เลือก', 'info');
+            return;
+        }
+        if (mode !== 'add') {
+            selectionMaskCtx.clearRect(0, 0, state.width, state.height);
+        }
+        selectionMaskCtx.save();
+        selectionMaskCtx.globalCompositeOperation = 'source-over';
+        selectionMaskCtx.fillStyle = '#E11D48';
+        for (let k = 0; k < state.path.paths.length; k++) {
+            const pathObj = state.path.paths[k];
+            if (pathObj.points.length < 3) continue;
+            tracePathOnContext(selectionMaskCtx, pathObj.points, true, null);
+            selectionMaskCtx.fill();
+        }
+        selectionMaskCtx.restore();
+
+        state.selectMask.hasAnyPaint = true;
+        state.selectMask.visible = true;
+        clearAllPaths(true);
+        clearStoredAiCaches();
+        syncSelectionMaskOverlay();
+        showToast('แปลงเส้นตัดเป็นพื้นที่เลือกแล้ว — สลับไปใช้ AI ลบต่อ / ยางลบ / ดูดสี ในกรอบนี้ได้เลย', 'success');
+    }
+
+    function loadCurrentMaskAsSelection() {
+        if (state.width === 0) return;
+        const w = state.width;
+        const h = state.height;
+        const mData = maskCtx.getImageData(0, 0, w, h).data;
+        const selImg = selectionMaskCtx.createImageData(w, h);
+        const sData = selImg.data;
+        let any = false;
+        for (let i = 0; i < mData.length; i += 4) {
+            const a = mData[i + 3];
+            if (a > 20) {
+                sData[i] = 225;
+                sData[i + 1] = 29;
+                sData[i + 2] = 72;
+                sData[i + 3] = a;
+                any = true;
+            }
+        }
+        selectionMaskCtx.putImageData(selImg, 0, 0);
+        state.selectMask.hasAnyPaint = any;
+        state.selectMask.visible = true;
+        clearStoredAiCaches();
+        syncSelectionMaskOverlay();
+        showToast(any ? 'ดึงขอบวัตถุปัจจุบันเป็นพื้นที่เลือกเรียบร้อย' : 'ไม่พบพื้นที่วัตถุที่ทึบในภาพ', any ? 'success' : 'info');
+    }
+
     // =================================================================
     // 10. QUICK MASK SELECTION BRUSH & SMART OBJECT TAP
     // =================================================================
@@ -2580,12 +3325,7 @@
         const modes = ['smart', 'add', 'sub'];
         modes.forEach(function (m) {
             const btn = $('selBrushMode_' + m);
-            if (!btn) return;
-            if (m === mode) {
-                btn.className = 'py-1.5 px-1 rounded-xl bg-[#E11D48] text-white font-semibold text-[10px] flex flex-col items-center gap-0.5 shadow-xs transition cursor-pointer';
-            } else {
-                btn.className = 'py-1.5 px-1 rounded-xl text-slate-600 dark:text-zinc-300 font-semibold text-[10px] flex flex-col items-center gap-0.5 transition cursor-pointer';
-            }
+            if (btn) btn.classList.toggle('is-active', m === mode);
         });
 
         $('selSmartToleranceBox').classList.toggle('hidden', mode !== 'smart');
@@ -2714,8 +3454,10 @@
 
         selectionMaskCtx.putImageData(selImg, 0, 0);
         state.selectMask.hasAnyPaint = true;
+        state.selectMask.visible = true;
+        clearStoredAiCaches();
         syncSelectionMaskOverlay();
-        showToast('เลือกวัตถุเรียบร้อย (แตะเพิ่มส่วนอื่นหรือกดสั่งตัดได้ทันที)', 'info');
+        showToast('เลือกวัตถุเรียบร้อย — กดสั่งตัดทันที หรือสลับไปใช้ AI ลบต่อ / ยางลบ / ดูดสี ได้เลย', 'info');
     }
 
     function stampSelectionMaskSegment(p1, p2) {
@@ -2739,6 +3481,8 @@
         selectionMaskCtx.restore();
 
         state.selectMask.hasAnyPaint = true;
+        state.selectMask.visible = true;
+        clearStoredAiCaches();
         syncSelectionMaskOverlay();
     }
 
@@ -2759,6 +3503,7 @@
 
         selectionMaskCtx.putImageData(imgData, 0, 0);
         state.selectMask.hasAnyPaint = anyAlpha;
+        clearStoredAiCaches();
         syncSelectionMaskOverlay();
         showToast('กลับด้านพื้นที่เลือกเรียบร้อย (Inverted)', 'info');
     }
@@ -2766,21 +3511,59 @@
     function syncSelectionMaskOverlay() {
         const overlay = $('selectionMaskOverlayCanvas');
         const floatMenu = $('floatingSelectionMenu');
-        if (!overlay || state.width === 0) return;
+        const globalBar = $('globalSelectionBar');
+        const globalHint = $('globalSelectionHint');
+        const btnSendAi = $('btnSelSendToAi');
+        const aiSelBox = $('aiSelectionContextBox');
+        const brushLock = $('brushSelectionLockNotice');
+        const eyLock = $('eyedropperSelectionLockNotice');
+        const visIcon = $('selVisIcon');
+        const visLabel = $('selVisLabel');
 
-        const ctx = overlay.getContext('2d');
-        ctx.clearRect(0, 0, state.width, state.height);
+        const hasSel = Boolean(state.selectMask.hasAnyPaint && state.width > 0);
 
-        if (state.selectMask.hasAnyPaint) {
-            ctx.save();
-            ctx.globalAlpha = 0.45;
-            ctx.drawImage(selectionMaskCanvas, 0, 0);
-            ctx.restore();
+        if (overlay && state.width > 0) {
+            const ctx = overlay.getContext('2d');
+            ctx.clearRect(0, 0, state.width, state.height);
+            if (hasSel && state.selectMask.visible) {
+                ctx.save();
+                ctx.globalAlpha = state.tool === 'selectmask' ? 0.44 : 0.28;
+                ctx.drawImage(selectionMaskCanvas, 0, 0);
+                ctx.restore();
+            }
         }
 
         if (floatMenu) {
-            const showFloat = state.selectMask.hasAnyPaint && state.tool === 'selectmask';
-            floatMenu.classList.toggle('hidden', !showFloat);
+            floatMenu.classList.toggle('hidden', !(hasSel && state.tool === 'selectmask'));
+        }
+        if (globalBar) {
+            globalBar.classList.toggle('hidden', !hasSel);
+        }
+        if (btnSendAi) {
+            btnSendAi.classList.toggle('hidden', state.tool === 'ai');
+        }
+        if (aiSelBox) {
+            aiSelBox.classList.toggle('hidden', !hasSel);
+        }
+        if (brushLock) {
+            brushLock.classList.toggle('hidden', !hasSel);
+        }
+        if (eyLock) {
+            eyLock.classList.toggle('hidden', !hasSel);
+        }
+        if (visIcon && visLabel) {
+            visIcon.className = state.selectMask.visible ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+            visLabel.textContent = state.selectMask.visible ? 'ซ่อนสีแดง' : 'แสดงสีแดง';
+        }
+        if (globalHint && hasSel) {
+            const hintMap = {
+                ai: 'AI พร้อมทำงานเชื่อมกับกรอบนี้ (เลือกโหมดเฉพาะในกรอบ / ตัดนอก / กันเก็บไว้ ที่แผงขวา)',
+                brush: 'ยางลบ / พู่กันกู้คืน จะระบายได้เฉพาะภายในกรอบนี้เท่านั้น',
+                eyedropper: 'ดูดสีจะลบเฉพาะสีภายในกรอบนี้ ไม่กระทบส่วนอื่นของภาพ',
+                selectmask: 'ระบายเพิ่ม/ลดได้ หรือสลับไปใช้ AI ลบต่อ / ยางลบ / ดูดสี ได้เลยไม่หาย',
+                path: 'ลากเส้นตัดเพิ่มแล้วกด "รวมเข้าพื้นที่เลือก" เพื่อต่อกรอบได้'
+            };
+            globalHint.textContent = hintMap[state.tool] || 'AI / ยางลบ / ดูดสี จะทำงานร่วมกับกรอบนี้';
         }
     }
 
@@ -2788,8 +3571,10 @@
         if (state.width === 0) return;
         selectionMaskCtx.clearRect(0, 0, state.width, state.height);
         state.selectMask.hasAnyPaint = false;
+        state.selectMask.visible = true;
+        clearStoredAiCaches();
         syncSelectionMaskOverlay();
-        if (showNotify) showToast('ล้างพื้นที่ที่เลือกเรียบร้อย', 'info');
+        if (showNotify) showToast('ยกเลิกกรอบพื้นที่เลือกแล้ว', 'info');
     }
 
     function blurAlphaChannel(srcAlpha, w, h, radius) {
@@ -2894,13 +3679,8 @@
         const hint = $('brushHintText');
 
         if (btnErase && btnRestore) {
-            if (state.brush.mode === 'erase') {
-                btnErase.className = 'py-2 px-2 rounded-xl bg-[#E11D48] text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer';
-                btnRestore.className = 'py-2 px-2 rounded-xl text-slate-600 dark:text-zinc-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer';
-            } else {
-                btnRestore.className = 'py-2 px-2 rounded-xl bg-emerald-600 text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer';
-                btnErase.className = 'py-2 px-2 rounded-xl text-slate-600 dark:text-zinc-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer';
-            }
+            btnErase.classList.toggle('is-active', state.brush.mode === 'erase');
+            btnRestore.classList.toggle('is-active-emerald', state.brush.mode === 'restore');
         }
 
         if (hint) {
@@ -2952,6 +3732,12 @@
         if ($('eyedropperHexLabel')) $('eyedropperHexLabel').textContent = hex;
 
         const alphaArr = extractAlphaChannelFromMask();
+        const selData = state.selectMask.hasAnyPaint ? selectionMaskCtx.getImageData(0, 0, w, h).data : null;
+        if (selData && selData[startIdx * 4 + 3] < 20) {
+            showToast('กรุณาคลิกดูดสีภายในกรอบพื้นที่เลือก (หรือกด Ctrl+D เพื่อยกเลิกกรอบ)', 'info');
+            return;
+        }
+
         const maxColorDist = state.eyedropper.tolerance * 2.5;
         const targetMask = new Uint8Array(len);
 
@@ -2969,6 +3755,7 @@
 
                 const checkNeighbor = function (nIdx) {
                     if (targetMask[nIdx] || alphaArr[nIdx] < 10) return;
+                    if (selData && selData[nIdx * 4 + 3] < 20) return;
                     const ni = nIdx * 4;
                     const dist = Math.abs(orig[ni] - sr) + Math.abs(orig[ni + 1] - sg) + Math.abs(orig[ni + 2] - sb);
                     if (dist <= maxColorDist) {
@@ -2985,6 +3772,7 @@
         } else {
             for (let p = 0, i = 0; p < len; p++, i += 4) {
                 if (alphaArr[p] < 10) continue;
+                if (selData && selData[i + 3] < 20) continue;
                 const dist = Math.abs(orig[i] - sr) + Math.abs(orig[i + 1] - sg) + Math.abs(orig[i + 2] - sb);
                 if (dist <= maxColorDist) {
                     targetMask[p] = 1;
@@ -3000,6 +3788,7 @@
                 for (let x = 1; x < w - 1; x++) {
                     const p = row + x;
                     if (expandedMask[p]) continue;
+                    if (selData && selData[p * 4 + 3] < 20) continue;
                     if (expandedMask[p - 1] || expandedMask[p + 1] || expandedMask[p - w] || expandedMask[p + w]) {
                         nextExp[p] = 1;
                     }
@@ -3048,7 +3837,7 @@
         restoreAlphaChannelToMask(alphaArr);
         pushMaskSnapshot(true);
         renderCompositeDisplay();
-        showToast('ลบสี ' + hex + ' เรียบร้อย', 'success');
+        showToast('ลบสี ' + hex + (selData ? ' เฉพาะในพื้นที่เลือก' : '') + ' เรียบร้อย', 'success');
     }
 
     function stampBrushSegment(p1, p2) {
@@ -3059,32 +3848,64 @@
         const step = Math.max(1, radius * 0.22);
         const steps = Math.max(1, Math.ceil(dist / step));
 
-        maskCtx.save();
-        maskCtx.globalCompositeOperation = state.brush.mode === 'erase' ? 'destination-out' : 'source-over';
+        const drawDots = function (targetCtx) {
+            for (let s = 0; s <= steps; s++) {
+                const t = s / steps;
+                const x = p1.x + (p2.x - p1.x) * t;
+                const y = p1.y + (p2.y - p1.y) * t;
+
+                if (hardness >= 0.96) {
+                    targetCtx.fillStyle = '#FFFFFF';
+                    targetCtx.beginPath();
+                    targetCtx.arc(x, y, radius, 0, Math.PI * 2);
+                    targetCtx.fill();
+                } else {
+                    const grad = targetCtx.createRadialGradient(x, y, radius * hardness * 0.85, x, y, radius);
+                    grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+                    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                    targetCtx.fillStyle = grad;
+                    targetCtx.beginPath();
+                    targetCtx.arc(x, y, radius, 0, Math.PI * 2);
+                    targetCtx.fill();
+                }
+            }
+        };
+
         if (state.brush.mode === 'erase') state.hasAlphaCutout = true;
 
-        for (let s = 0; s <= steps; s++) {
-            const t = s / steps;
-            const x = p1.x + (p2.x - p1.x) * t;
-            const y = p1.y + (p2.y - p1.y) * t;
+        if (state.selectMask.hasAnyPaint) {
+            // Fast dirty-rect clipped brushing (60 FPS even on 4K images!)
+            const bx = clamp(Math.floor(Math.min(p1.x, p2.x) - radius - 4), 0, state.width);
+            const by = clamp(Math.floor(Math.min(p1.y, p2.y) - radius - 4), 0, state.height);
+            const bx2 = clamp(Math.ceil(Math.max(p1.x, p2.x) + radius + 4), 0, state.width);
+            const by2 = clamp(Math.ceil(Math.max(p1.y, p2.y) + radius + 4), 0, state.height);
+            const bw = bx2 - bx;
+            const bh = by2 - by;
+            if (bw > 0 && bh > 0) {
+                if (tempStrokeCanvas.width !== state.width || tempStrokeCanvas.height !== state.height) {
+                    tempStrokeCanvas.width = state.width;
+                    tempStrokeCanvas.height = state.height;
+                }
+                tempStrokeCtx.save();
+                tempStrokeCtx.clearRect(bx, by, bw, bh);
+                tempStrokeCtx.globalCompositeOperation = 'source-over';
+                drawDots(tempStrokeCtx);
+                tempStrokeCtx.globalCompositeOperation = 'destination-in';
+                tempStrokeCtx.drawImage(selectionMaskCanvas, bx, by, bw, bh, bx, by, bw, bh);
+                tempStrokeCtx.restore();
 
-            if (hardness >= 0.96) {
-                maskCtx.fillStyle = '#FFFFFF';
-                maskCtx.beginPath();
-                maskCtx.arc(x, y, radius, 0, Math.PI * 2);
-                maskCtx.fill();
-            } else {
-                const grad = maskCtx.createRadialGradient(x, y, radius * hardness * 0.85, x, y, radius);
-                grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-                grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-                maskCtx.fillStyle = grad;
-                maskCtx.beginPath();
-                maskCtx.arc(x, y, radius, 0, Math.PI * 2);
-                maskCtx.fill();
+                maskCtx.save();
+                maskCtx.globalCompositeOperation = state.brush.mode === 'erase' ? 'destination-out' : 'source-over';
+                maskCtx.drawImage(tempStrokeCanvas, bx, by, bw, bh, bx, by, bw, bh);
+                maskCtx.restore();
             }
+        } else {
+            maskCtx.save();
+            maskCtx.globalCompositeOperation = state.brush.mode === 'erase' ? 'destination-out' : 'source-over';
+            drawDots(maskCtx);
+            maskCtx.restore();
         }
 
-        maskCtx.restore();
         clearStoredAiCaches();
         state.aiMode = null;
         updateAiModeButtonsUI();
@@ -3189,6 +4010,11 @@
                 if (state.width > 0 && window.getSelection().toString() === '') {
                     e.preventDefault();
                     copyCutoutToClipboard();
+                }
+            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+                if (state.selectMask.hasAnyPaint) {
+                    e.preventDefault();
+                    clearSelectionMaskOverlay(true);
                 }
             } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
                 e.preventDefault();
@@ -3711,13 +4537,14 @@
     // 13. ACTIVE WORK GUARD & TOOL SWITCHING
     // =================================================================
     const TOOL_TITLES = {
-        pan: 'PAN & VIEW',
-        ai: '2X WORKER AI ENGINE',
-        path: 'PATH & CURVE RESHAPE',
-        selectmask: 'QUICK MASK & SMART TAP',
-        brush: 'ERASE & RESTORE BRUSH',
-        eyedropper: 'EYEDROPPER COLOR KEY',
-        effects: 'STICKER STROKE & SHADOW'
+        pan: 'เลื่อนดูและซูมภาพ',
+        ai: 'AI ลบพื้นหลังอัตโนมัติ',
+        path: 'ตัดเส้นเวกเตอร์และดัดโค้ง',
+        selectmask: 'จิ้มเลือกวัตถุและระบายพื้นที่',
+        brush: 'ยางลบและพู่กันกู้คืน',
+        eyedropper: 'ดูดสีลบเฉพาะสี',
+        effects: 'ขอบสติกเกอร์และเงาตกกระทบ',
+        backdrop: 'เปลี่ยนพื้นหลังและปรับสีวัตถุ'
     };
 
     function hasPendingWorkInCurrentTool() {
@@ -3736,12 +4563,10 @@
             return;
         }
 
-        const pendingMsg = hasPendingWorkInCurrentTool();
-        if (pendingMsg) {
-            state.pendingToolSwitch = targetTool;
-            $('workGuardDesc').textContent = pendingMsg;
-            $('workGuardModal').classList.remove('hidden');
-            return;
+        // Seamless Interoperability: NEVER discard Global Selection or closed paths!
+        // Only clear an incomplete unclosed draft stroke if leaving Path mid-draw.
+        if (state.tool === 'path' && state.path.draftPoints.length > 0) {
+            cancelActiveDraftPath(true);
         }
 
         applyToolSwitch(targetTool, true);
@@ -3769,7 +4594,7 @@
             updateHolePunchButtonUI();
         }
 
-        ['pan', 'ai', 'path', 'selectmask', 'brush', 'eyedropper', 'effects'].forEach(function (t) {
+        ['pan', 'ai', 'path', 'selectmask', 'brush', 'eyedropper', 'effects', 'backdrop'].forEach(function (t) {
             const btn = $('rail_' + t);
             if (btn) btn.classList.toggle('active', t === tool);
             const pnl = $('panel_' + t);
@@ -3778,8 +4603,7 @@
 
         const pillHand = $('pillHandBtn');
         if (pillHand) {
-            pillHand.classList.toggle('bg-[#E11D48]', tool === 'pan');
-            pillHand.classList.toggle('text-white', tool === 'pan');
+            pillHand.classList.toggle('is-active', tool === 'pan');
         }
 
         syncPathUiState();
@@ -3825,8 +4649,8 @@
         const pop = $('subToolPopover');
         if (!pop) return;
         pop.classList.remove('hidden');
-        pop.classList.add('flex');
         state.isSubToolOpen = true;
+        if ($('drawerToggleLabel')) $('drawerToggleLabel').textContent = 'ซ่อนแผงตั้งค่า';
         updateMobileUnhidePill();
     }
 
@@ -3835,8 +4659,8 @@
         const pop = $('subToolPopover');
         if (!pop) return;
         pop.classList.add('hidden');
-        pop.classList.remove('flex');
         state.isSubToolOpen = false;
+        if ($('drawerToggleLabel')) $('drawerToggleLabel').textContent = 'แสดงแผงตั้งค่า';
         updateMobileUnhidePill();
     }
 
@@ -3975,6 +4799,8 @@
             rgbId: rgbId,
             savedPaths: null,
             effects: Object.assign({}, state.effects),
+            colorPolish: Object.assign({}, state.colorPolish),
+            edgeChoke: state.edgeChoke,
             aiEdgeFeather: state.aiEdgeFeather,
             aiMode: state.aiMode
         };
@@ -3999,6 +4825,15 @@
         if (entry.effects) {
             state.effects = Object.assign({}, entry.effects);
             syncEffectsUiControls();
+        }
+        if (entry.colorPolish) {
+            state.colorPolish = Object.assign({}, entry.colorPolish);
+            syncReplaceBgAndPolishUI();
+        }
+        if (typeof entry.edgeChoke === 'number') {
+            state.edgeChoke = entry.edgeChoke;
+            if ($('edgeChokeSlider')) $('edgeChokeSlider').value = state.edgeChoke;
+            if ($('edgeChokeLabel')) $('edgeChokeLabel').textContent = (state.edgeChoke > 0 ? '+' : '') + state.edgeChoke + 'px';
         }
         if (typeof entry.aiEdgeFeather === 'number') {
             state.aiEdgeFeather = entry.aiEdgeFeather;
@@ -4108,12 +4943,8 @@
         const btnSplit = $('cmpMode_split');
         const btnSide = $('cmpMode_side');
         if (btnSplit && btnSide) {
-            btnSplit.className = compareViewMode === 'split'
-                ? 'px-2.5 py-1 rounded-lg bg-[#E11D48] text-white cursor-pointer transition'
-                : 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-zinc-300 cursor-pointer transition';
-            btnSide.className = compareViewMode === 'side'
-                ? 'px-2.5 py-1 rounded-lg bg-[#E11D48] text-white cursor-pointer transition'
-                : 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-zinc-300 cursor-pointer transition';
+            btnSplit.classList.toggle('is-active', compareViewMode === 'split');
+            btnSide.classList.toggle('is-active', compareViewMode === 'side');
         }
         applyCompareDisplayDimensions();
     }
@@ -4122,10 +4953,7 @@
         compareZoomMode = zMode;
         ['fit', '100', '200'].forEach(function (m) {
             const btn = $('cmpZoom_' + m);
-            if (!btn) return;
-            btn.className = m === zMode
-                ? 'px-2 py-1 rounded-lg bg-[#E11D48] text-white cursor-pointer transition'
-                : 'px-2 py-1 rounded-lg text-slate-600 dark:text-zinc-300 cursor-pointer transition';
+            if (btn) btn.classList.toggle('is-active', m === zMode);
         });
         applyCompareDisplayDimensions();
     }
@@ -4144,9 +4972,7 @@
 
         ['checker', 'black', 'white', 'green'].forEach(function (m) {
             const sw = $('cmpBg_' + m);
-            if (!sw) return;
-            sw.classList.toggle('border-2', m === bg);
-            sw.classList.toggle('border-[#E11D48]', m === bg);
+            if (sw) sw.classList.toggle('is-active', m === bg);
         });
     }
 
@@ -4171,11 +4997,13 @@
 
         const aCtx = afterCanvas.getContext('2d');
         aCtx.clearRect(0, 0, state.width, state.height);
+        drawReplaceBackgroundOnCtx(aCtx, state.width, state.height, null);
         aCtx.drawImage(cleanCutout, 0, 0);
 
         if (sideAfter) {
             const saCtx = sideAfter.getContext('2d');
             saCtx.clearRect(0, 0, state.width, state.height);
+            drawReplaceBackgroundOnCtx(saCtx, state.width, state.height, null);
             saCtx.drawImage(cleanCutout, 0, 0);
         }
 
@@ -4223,13 +5051,58 @@
         };
     }
 
+    function onExportCanvasSettingChange() {
+        const ratioEl = $('exportRatioSelect');
+        const padEl = $('exportPaddingSlider');
+        if (ratioEl) state.exportOpts.ratio = ratioEl.value || 'orig';
+        if (padEl) {
+            state.exportOpts.paddingPct = clamp(parseInt(padEl.value, 10) || 0, 0, 25);
+            if ($('exportPaddingLabel')) $('exportPaddingLabel').textContent = state.exportOpts.paddingPct + '%';
+        }
+    }
+
+    function buildFinalExportCanvas(format, bgFillMode) {
+        const ratio = ($('exportRatioSelect') && $('exportRatioSelect').value) || 'orig';
+        const padPct = ($('exportPaddingSlider') ? (parseInt($('exportPaddingSlider').value, 10) || 0) : 0) / 100;
+        const autoTrim = ($('autoTrimExportCheckbox') && $('autoTrimExportCheckbox').checked) || ratio !== 'orig';
+
+        const subjectCanvas = buildFinalCutoutCanvas(autoTrim);
+        const forceSolid = (format === 'jpg' || bgFillMode === 'solid') ? '#FFFFFF' : null;
+
+        let outW = subjectCanvas.width;
+        let outH = subjectCanvas.height;
+        if (ratio === '1:1') { outW = 1080; outH = 1080; }
+        else if (ratio === '4:5') { outW = 1080; outH = 1350; }
+        else if (ratio === '16:9') { outW = 1920; outH = 1080; }
+
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = outW;
+        outCanvas.height = outH;
+        const outCtx = outCanvas.getContext('2d');
+
+        drawReplaceBackgroundOnCtx(outCtx, outW, outH, forceSolid);
+
+        if (ratio === 'orig') {
+            outCtx.drawImage(subjectCanvas, 0, 0);
+        } else {
+            const availW = Math.max(16, outW * (1 - padPct * 2));
+            const availH = Math.max(16, outH * (1 - padPct * 2));
+            const scale = Math.min(availW / Math.max(1, subjectCanvas.width), availH / Math.max(1, subjectCanvas.height));
+            const dw = subjectCanvas.width * scale;
+            const dh = subjectCanvas.height * scale;
+            outCtx.imageSmoothingEnabled = true;
+            outCtx.imageSmoothingQuality = 'high';
+            outCtx.drawImage(subjectCanvas, (outW - dw) / 2, (outH - dh) / 2, dw, dh);
+        }
+        return outCanvas;
+    }
+
     async function copyCutoutToClipboard() {
         if (state.width === 0) return;
         try {
-            const autoTrim = $('autoTrimExportCheckbox') && $('autoTrimExportCheckbox').checked;
-            const cleanCutout = buildFinalCutoutCanvas(autoTrim);
+            const outCanvas = buildFinalExportCanvas('png', 'auto');
             const blob = await new Promise(function (resolve) {
-                cleanCutout.toBlob(resolve, 'image/png');
+                outCanvas.toBlob(resolve, 'image/png');
             });
             if (!blob) throw new Error('BLOB_FAILED');
 
@@ -4237,7 +5110,7 @@
                 await navigator.clipboard.write([
                     new ClipboardItem({'image/png': blob})
                 ]);
-                showToast('คัดลอกภาพโปร่งใสลง Clipboard แล้ว (กด Ctrl+V วางได้เลย)', 'success');
+                showToast('คัดลอกภาพลง Clipboard แล้ว (กด Ctrl+V วางได้เลย)', 'success');
             } else {
                 throw new Error('CLIPBOARD_UNSUPPORTED');
             }
@@ -4246,96 +5119,169 @@
         }
     }
 
-    function exportCutoutImage(format, bgFill) {
+    function exportCutoutImage(format, bgFillMode) {
         if (state.width === 0) return;
 
         const fmt = format || 'png';
-        const fill = bgFill || 'transparent';
-        const autoTrim = $('autoTrimExportCheckbox') && $('autoTrimExportCheckbox').checked;
-        const cleanCutout = buildFinalCutoutCanvas(autoTrim);
-
-        const outCanvas = document.createElement('canvas');
-        outCanvas.width = cleanCutout.width;
-        outCanvas.height = cleanCutout.height;
-        const outCtx = outCanvas.getContext('2d');
-
-        if (fill !== 'transparent' || fmt === 'jpg') {
-            outCtx.fillStyle = fill === 'transparent' ? '#FFFFFF' : fill;
-            outCtx.fillRect(0, 0, outCanvas.width, outCanvas.height);
-        }
-
-        outCtx.drawImage(cleanCutout, 0, 0);
-
-        const mimeMap = {
-            png: 'image/png',
-            jpg: 'image/jpeg',
-            webp: 'image/webp'
-        };
+        const outCanvas = buildFinalExportCanvas(fmt, bgFillMode);
+        const mimeMap = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' };
         const mime = mimeMap[fmt] || 'image/png';
-        const quality = fmt === 'png' ? undefined : 0.95;
+        const qVal = $('exportQualitySlider') ? clamp((parseInt($('exportQualitySlider').value, 10) || 95) / 100, 0.5, 1) : 0.95;
+        const quality = fmt === 'png' ? undefined : qVal;
 
         outCanvas.toBlob(function (blob) {
             if (!blob) return;
-            const baseName = state.fileName.replace(/\.[^/.]+$/, '') || 'image';
-            const trimTag = autoTrim ? '_trimmed' : '';
-            const outName = baseName + '_transparent' + trimTag + '.' + fmt;
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = outName;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(function () {URL.revokeObjectURL(url);}, 4000);
+            const customRaw = $('exportFileNameInput') ? $('exportFileNameInput').value.trim() : '';
+            const fallbackBase = state.fileName.replace(/\.[^/.]+$/, '') || 'image';
+            const cleanBase = (customRaw || (fallbackBase + '_cutout')).replace(/[<>:"/\\|?*\x00-\x1F]/g, '_');
+            const outName = cleanBase + '.' + fmt;
+            if (window.CleverCore && window.CleverCore.utils && window.CleverCore.utils.downloadBlob) {
+                window.CleverCore.utils.downloadBlob(blob, outName);
+            } else {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = outName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+            }
             showToast('ดาวน์โหลด ' + outName + ' สำเร็จ (' + outCanvas.width + '×' + outCanvas.height + 'px)', 'success');
         }, mime, quality);
     }
 
-    async function exportAllBatchImages() {
+    async function runBatchAiAll(mode) {
         if (batchQueue.length === 0) return;
         const origIdx = activeBatchIndex;
-        showToast('กำลังส่งออกไฟล์ทั้งหมด ' + batchQueue.length + ' รูป...', 'info');
+        const btnA = $('btnBatchRunAuto');
+        const btnB = $('btnBatchRunAdvance');
+        if (btnA) btnA.disabled = true;
+        if (btnB) btnB.disabled = true;
 
-        for (let i = 0; i < batchQueue.length; i++) {
-            switchToBatchIndex(i);
-            await new Promise(function (r) {setTimeout(r, 120);});
-            exportCutoutImage('png', 'transparent');
-            await new Promise(function (r) {setTimeout(r, 220);});
+        try {
+            for (let i = 0; i < batchQueue.length; i++) {
+                switchToBatchIndex(i);
+                showToast('AI กำลังประมวลผลภาพ ' + (i + 1) + ' / ' + batchQueue.length + '...', 'info');
+                await runAiAutoCutout(mode === 'advance' ? 'advance' : 'auto');
+                saveCurrentSessionToBatchItem(batchQueue[i]);
+            }
+            if (origIdx >= 0 && origIdx < batchQueue.length) {
+                switchToBatchIndex(origIdx);
+            }
+            showToast('ลบพื้นหลังครบทั้ง ' + batchQueue.length + ' ภาพเรียบร้อยแล้ว!', 'success');
+        } finally {
+            if (btnA) btnA.disabled = false;
+            if (btnB) btnB.disabled = false;
+        }
+    }
+
+    async function exportAllBatchZip(format) {
+        if (batchQueue.length === 0) return;
+        const fmt = format || 'png';
+        const mimeMap = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' };
+        const mime = mimeMap[fmt] || 'image/png';
+        const qVal = $('exportQualitySlider') ? clamp((parseInt($('exportQualitySlider').value, 10) || 95) / 100, 0.5, 1) : 0.95;
+        const quality = fmt === 'png' ? undefined : qVal;
+        const origIdx = activeBatchIndex;
+
+        if (window.CleverCore && window.CleverCore.utils) {
+            window.CleverCore.utils.setLoading(true, 'กำลังรวมไฟล์ภาพทั้งหมด ' + batchQueue.length + ' ภาพเป็น .ZIP...');
         }
 
-        if (origIdx >= 0 && origIdx < batchQueue.length) {
-            switchToBatchIndex(origIdx);
+        try {
+            if (window.CleverCore && window.CleverCore.cdn) {
+                await window.CleverCore.cdn.ensureJSZip();
+            }
+            const zip = new window.JSZip();
+            const usedNames = new Set();
+
+            for (let i = 0; i < batchQueue.length; i++) {
+                switchToBatchIndex(i);
+                const outCanvas = buildFinalExportCanvas(fmt, fmt === 'jpg' ? 'solid' : 'auto');
+                const blob = await new Promise(function (resolve) {
+                    outCanvas.toBlob(resolve, mime, quality);
+                });
+                if (!blob) continue;
+
+                const base = (batchQueue[i].fileName.replace(/\.[^/.]+$/, '') || ('image_' + (i + 1))).replace(/[<>:"/\\|?*\x00-\x1F]/g, '_') + '_cutout';
+                let fname = base + '.' + fmt;
+                let suffix = 2;
+                while (usedNames.has(fname.toLowerCase())) {
+                    fname = base + '_' + suffix + '.' + fmt;
+                    suffix++;
+                }
+                usedNames.add(fname.toLowerCase());
+                zip.file(fname, blob);
+            }
+
+            if (origIdx >= 0 && origIdx < batchQueue.length) {
+                switchToBatchIndex(origIdx);
+            }
+
+            const zipBlob = await zip.generateAsync({
+                type: 'blob',
+                mimeType: 'application/zip',
+                compression: 'DEFLATE',
+                compressionOptions: { level: 6 }
+            });
+            const dateStr = new Date().toISOString().slice(0, 10);
+            const zipName = 'CLEVERTENSAI_Cutout_Batch_' + batchQueue.length + '_' + dateStr + '.zip';
+            if (window.CleverCore && window.CleverCore.utils && window.CleverCore.utils.downloadBlob) {
+                window.CleverCore.utils.downloadBlob(zipBlob, zipName);
+            }
+            showToast('ดาวน์โหลด ' + zipName + ' (' + batchQueue.length + ' ภาพ) สำเร็จแล้ว', 'success');
+        } catch (err) {
+            console.error('Batch ZIP Error:', err);
+            showToast('ไม่สามารถสร้างไฟล์ .ZIP ได้: ' + (err.message || 'Unknown error'), 'error');
+        } finally {
+            if (window.CleverCore && window.CleverCore.utils) {
+                window.CleverCore.utils.setLoading(false);
+            }
         }
-        showToast('ส่งออกครบทั้ง ' + batchQueue.length + ' ไฟล์เรียบร้อย!', 'success');
     }
 
     // =================================================================
-    // 17. INITIALIZATION
+    // 17. INITIALIZATION (With Global Drag-and-Drop Overlay)
     // =================================================================
     function init() {
         const dropZone = $('dropZone');
+        const globalOverlay = $('globalDropOverlay');
+        let dragDepth = 0;
+
         if (dropZone) {
-            ['dragenter', 'dragover'].forEach(function (evt) {
-                dropZone.addEventListener(evt, function (e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    dropZone.classList.add('border-[#E11D48]', 'bg-[#E11D48]/5');
-                });
-            });
-
-            ['dragleave', 'drop'].forEach(function (evt) {
-                dropZone.addEventListener(evt, function (e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    dropZone.classList.remove('border-[#E11D48]', 'bg-[#E11D48]/5');
-                });
-            });
-
-            dropZone.addEventListener('drop', function (e) {
-                const files = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
-                if (files.length > 0) loadMultipleImageFiles(files);
+            dropZone.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerImageImport(); }
             });
         }
+
+        window.addEventListener('dragenter', function (e) {
+            if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+                dragDepth++;
+                if (dropZone) dropZone.classList.add('is-dragover');
+                if (globalOverlay && !$('studioWorkspace').classList.contains('hidden')) {
+                    globalOverlay.classList.remove('hidden');
+                }
+            }
+        });
+        window.addEventListener('dragover', function (e) {
+            e.preventDefault();
+        });
+        window.addEventListener('dragleave', function () {
+            dragDepth = Math.max(0, dragDepth - 1);
+            if (dragDepth === 0) {
+                if (dropZone) dropZone.classList.remove('is-dragover');
+                if (globalOverlay) globalOverlay.classList.add('hidden');
+            }
+        });
+        window.addEventListener('drop', function (e) {
+            e.preventDefault();
+            dragDepth = 0;
+            if (dropZone) dropZone.classList.remove('is-dragover');
+            if (globalOverlay) globalOverlay.classList.add('hidden');
+            const files = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+            if (files.length > 0) loadMultipleImageFiles(files);
+        });
 
         window.addEventListener('click', function (e) {
             const expWrap = $('exportDropdownWrap');
@@ -4353,6 +5299,7 @@
     }
 
     Object.assign(window, {
+        $: $,
         toggleTheme: toggleTheme,
         toggleExportMenu: toggleExportMenu,
         closeExportMenu: closeExportMenu,
@@ -4365,8 +5312,16 @@
         removeBatchItem: removeBatchItem,
         resetMaskToFullOriginal: resetMaskToFullOriginal,
         runAiAutoCutout: runAiAutoCutout,
+        setAiEnginePref: setAiEnginePref,
+        setAiSelectionBehavior: setAiSelectionBehavior,
+        setAiCombineWithMask: setAiCombineWithMask,
+        toggleSelectionVisibility: toggleSelectionVisibility,
+        convertPathsToSelection: convertPathsToSelection,
+        loadCurrentMaskAsSelection: loadCurrentMaskAsSelection,
+        runBatchAiAll: runBatchAiAll,
         onUnmixRangeChange: onUnmixRangeChange,
         onUnmixRangeCommit: onUnmixRangeCommit,
+        onEdgeChokeChange: onEdgeChokeChange,
         onAiEdgeFeatherChange: onAiEdgeFeatherChange,
         toggleHolePunchMode: toggleHolePunchMode,
         upscaleLogo2x: upscaleLogo2x,
@@ -4389,9 +5344,18 @@
         setBrushMode: setBrushMode,
         onBrushSettingChange: onBrushSettingChange,
         onEyedropperTolChange: onEyedropperTolChange,
+        setEyedropperContiguous: setEyedropperContiguous,
         onEffectChange: onEffectChange,
         applyEffectPreset: applyEffectPreset,
         resetStickerEffects: resetStickerEffects,
+        setReplaceBgMode: setReplaceBgMode,
+        setReplaceBgSolid: setReplaceBgSolid,
+        setReplaceBgGradient: setReplaceBgGradient,
+        onReplaceBgGradInput: onReplaceBgGradInput,
+        handleBgReplaceImageUpload: handleBgReplaceImageUpload,
+        onColorPolishChange: onColorPolishChange,
+        resetReplaceBackgroundAndColor: resetReplaceBackgroundAndColor,
+        onExportCanvasSettingChange: onExportCanvasSettingChange,
         setPreviewBackdrop: setPreviewBackdrop,
         setHoldCompare: setHoldCompare,
         requestToolSwitch: requestToolSwitch,
@@ -4405,7 +5369,7 @@
         fitImageToViewport: fitImageToViewport,
         performUndo: performUndo,
         performRedo: performRedo,
-        openCompareModal: openCompareModal,
+        pushMaskSnapshot: pushMaskSnapshot,
         openCompareModal: openCompareModal,
         closeCompareModal: closeCompareModal,
         updateCompareSplit: updateCompareSplit,
@@ -4414,7 +5378,8 @@
         setCompareBackdrop: setCompareBackdrop,
         copyCutoutToClipboard: copyCutoutToClipboard,
         exportCutoutImage: exportCutoutImage,
-        exportAllBatchImages: exportAllBatchImages
+        exportAllBatchZip: exportAllBatchZip,
+        exportAllBatchImages: exportAllBatchZip
     });
 
     if (document.readyState === 'loading') {

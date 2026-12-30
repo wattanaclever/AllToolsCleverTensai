@@ -4,289 +4,211 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Background Studio Pro - CLEVERTENSAI Image Cutout Suite</title>
+    <title>CLEVERTENSAI — Background Studio Pro v3.1</title>
 
+    <!-- Prevent Light/Dark FOUC (Unified Core Theme) -->
     <script src="../core/js/theme.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
 
+    <!-- Google Fonts: Space Grotesk, Prompt & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+    <!-- FontAwesome 6.4.0 Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
         crossorigin="anonymous">
 
-    <script>
-        try {
-            if (typeof tailwind !== 'undefined') {
-                tailwind.config = {
-                    darkMode: 'class',
-                    future: { hoverOnlyWhenSupported: true },
-                    theme: {
-                        extend: {
-                            fontFamily: {
-                                sans: ['"Space Grotesk"', '"Prompt"', '"Anuphan"', 'sans-serif'],
-                                mono: ['"JetBrains Mono"', 'monospace'],
-                                thai: ['"Anuphan"', '"Prompt"', 'sans-serif']
-                            },
-                            colors: {
-                                crimson: { 400: '#FB7185', 500: '#E11D48', 600: '#BE123C', 700: '#9F1239' }
-                            }
-                        }
-                    }
-                };
-            }
-        } catch (_) { }
-    </script>
-
+    <!-- Pure CSS Studio Entrypoint (imports ../core/css/main.css + studio.css) -->
     <link rel="stylesheet" href="./app/css/main.css">
 </head>
 
-<body class="layout-studio bg-studio-page h-[100dvh] flex flex-col overflow-hidden font-sans antialiased selection:bg-[#E11D48] selection:text-white">
-    <div id="navbar-container" class="shrink-0"></div>
+<body class="layout-studio bg-studio-page">
+    <!-- Global Flagship Navbar (mounted by ../core/js/navbar.js) -->
+    <div id="navbar-container"></div>
 
+    <!-- Hidden File Inputs -->
     <input type="file" id="imageFileInput" accept="image/png,image/jpeg,image/webp,image/*" multiple
-        onchange="handleFileInputChange(event)" class="hidden">
+        onchange="handleFileInputChange(event)" class="sr-only">
+    <input type="file" id="bgReplaceImageInput" accept="image/png,image/jpeg,image/webp,image/*"
+        onchange="handleBgReplaceImageUpload(event)" class="sr-only">
 
     <!-- ===================================================================== -->
-    <!-- 1. UPLOAD & SAMPLE LANDING SCREEN                                     -->
+    <!-- 1. CLEAN MINIMAL LUXURY LANDING DROPZONE                              -->
     <!-- ===================================================================== -->
-    <main id="uploadScreen" class="stage-bg flex-1 overflow-y-auto flex flex-col justify-between p-4 sm:p-8">
-        <div class="max-w-3xl w-full mx-auto my-auto">
-            <div class="text-center mb-7">
-                <div class="inline-flex items-center gap-2 mb-3">
-                    <span
-                        class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full panel-surface border text-[11px] font-mono font-semibold tracking-wide shadow-sm">
-                        <span class="w-2 h-2 rounded-full bg-[#E11D48]"></span>
-                        <span>CLEVERTENSAI — BACKGROUND STUDIO PRO</span>
-                    </span>
-                    
-                </div>
-
-                <h1 class="text-2xl sm:text-4xl font-bold tracking-tight">
-                    ลบพื้นหลัง &amp; ไดคัทโลโก้ <span class="text-[#E11D48]">คมชัดโปร่งใส</span>
-                </h1>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-2 max-w-xl mx-auto leading-relaxed">
-                    ประมวลผลด้วย <strong>Web Worker ความเร็วสูง</strong> • แยกโหมด <strong>Auto ลบพื้นรอบนอก</strong>
-                    และ <strong>Advance เจาะรูในโลโก้</strong>, <strong>ทำขอบสติกเกอร์ &amp; เงา</strong>,
-                    <strong>Batch หลายไฟล์</strong> และคัดลอกลง Clipboard ได้ทันที
-                </p>
-            </div>
-
-            <!-- Scoped Dropzone -->
-            <div id="dropZone" onclick="triggerImageImport(event)"
-                class="panel-surface rounded-3xl p-8 sm:p-14 text-center border-2 border-dashed border-[#E11D48]/45 hover:border-[#E11D48] transition-all cursor-pointer shadow-xl group relative">
-                <div
-                    class="w-16 h-16 rounded-2xl bg-[#E11D48]/10 border border-[#E11D48]/25 text-[#E11D48] group-hover:bg-[#E11D48] group-hover:text-white flex items-center justify-center text-2xl mx-auto mb-5 transition-all">
+    <main id="uploadScreen" class="stage-bg bg-landing-screen">
+        <div class="bg-landing-center">
+            <div id="dropZone" class="bg-dropzone-card" onclick="triggerImageImport(event)" role="button" tabindex="0">
+                <div class="bg-landing-emblem">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                 </div>
-
-                <div class="font-mono text-[11px] font-semibold tracking-[0.18em] text-[#E11D48] uppercase mb-1.5">
-                    DROP IMAGES (SINGLE OR BATCH), CLICK TO BROWSE, OR PRESS CTRL+V
-                </div>
-                <h2 class="text-lg sm:text-2xl font-bold mb-2">
-                    ลากไฟล์รูปภาพมาวาง (เลือกได้หลายไฟล์พร้อมกัน) หรือคลิกเพื่อเลือกไฟล์
-                </h2>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mb-7">
-                    รองรับ PNG, JPG, WEBP • ความละเอียดเต็มต้นฉบับ ไม่ลดคุณภาพ
+                <div class="bg-landing-eyebrow">BACKGROUND STUDIO PRO &middot; 2X WORKER ENGINE</div>
+                <h1 class="bg-landing-title">ลบพื้นหลัง &amp; ไดคัทภาพคมชัดระดับสตูดิโอ</h1>
+                <p class="bg-landing-sub">
+                    ลากรูปภาพมาวางที่นี่ (เลือกได้หลายไฟล์พร้อมกัน) หรือกด <strong>Ctrl+V</strong> เพื่อวางจาก Clipboard
+                    รองรับ AI ลบพื้นรอบนอก/เจาะรูในโลโก้, เปลี่ยนพื้นหลังจริง, ตัดเส้นเวกเตอร์, ทำขอบสติกเกอร์ และส่งออก Batch .ZIP
                 </p>
 
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-                    <button type="button" onclick="event.stopPropagation(); triggerImageImport();"
-                        class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg transition cursor-pointer">
-                        <i class="fa-solid fa-folder-open"></i>
-                        <span>เลือกรูปภาพจากเครื่อง</span>
-                    </button>
+                <button type="button" onclick="event.stopPropagation(); triggerImageImport();" class="btn btn-tool btn-lg">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <span>เลือกรูปภาพจากเครื่อง (เดี่ยว / หลายไฟล์)</span>
+                </button>
 
-                    <button type="button" onclick="event.stopPropagation(); loadDemoSampleImage('logo');"
-                        class="w-full sm:w-auto px-5 py-3 rounded-2xl panel-subtle border hover:border-[#E11D48] font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
-                        <i class="fa-solid fa-shapes text-[#E11D48]"></i>
-                        <span>ตัวอย่างโลโก้ (Logo Sample)</span>
-                    </button>
-
-                    <button type="button" onclick="event.stopPropagation(); loadDemoSampleImage('photo');"
-                        class="w-full sm:w-auto px-4 py-3 rounded-2xl panel-subtle border hover:border-[#E11D48] font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
-                        <i class="fa-solid fa-camera text-[#E11D48]"></i>
-                        <span>ภาพตัวอย่างวัตถุ (Multi-Object)</span>
-                    </button>
+                <div class="bg-landing-caps">
+                    <span class="bg-cap-chip"><i class="fa-solid fa-wand-magic-sparkles"></i> 2x Worker AI + Edge Choke</span>
+                    <span class="bg-cap-chip"><i class="fa-solid fa-image"></i> เปลี่ยนพื้นหลังจริง</span>
+                    <span class="bg-cap-chip"><i class="fa-solid fa-pen-nib"></i> ตัดเส้นเวกเตอร์ &amp; จิ้มเลือกวัตถุ</span>
+                    <span class="bg-cap-chip"><i class="fa-solid fa-crop-simple"></i> กรอบสัดส่วน 1:1 / 4:5</span>
+                    <span class="bg-cap-chip"><i class="fa-solid fa-file-zipper"></i> Batch AI &amp; .ZIP</span>
                 </div>
             </div>
         </div>
 
-        <footer class="text-center font-mono text-[11px] text-slate-500 pt-6">
-            &copy; 2026 CLEVERTENSAI — Background Cutout Studio Pro. All rights reserved.
+        <footer class="bg-landing-footer">
+            &copy; 2026 Clever Tensai. All rights reserved.
         </footer>
     </main>
 
     <!-- ===================================================================== -->
-    <!-- 2. STUDIO WORKSPACE                                                   -->
+    <!-- 2. UNIFIED MINIMAL LUXURY ATELIER WORKSPACE                           -->
     <!-- ===================================================================== -->
-    <section id="studioWorkspace" class="hidden flex-1 flex flex-col min-h-0 overflow-hidden">
+    <section id="studioWorkspace" class="bg-workspace hidden">
 
-        <!-- Sleek Studio Sub-Header -->
-        <header
-            class="h-11 panel-surface border-b px-2 sm:px-3.5 flex items-center justify-between gap-1.5 shrink-0 z-30">
-            <!-- Left: Undo/Redo, Filename & Dimensions -->
-            <div class="flex items-center gap-1.5 min-w-0">
-                <div class="flex items-center panel-subtle border rounded-xl p-0.5 shrink-0">
-                    <button type="button" id="btnUndo" onclick="performUndo()" disabled
-                        class="px-2 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-35 disabled:pointer-events-none text-xs font-mono font-semibold flex items-center gap-1 cursor-pointer"
-                        title="ย้อนกลับ (Ctrl+Z)">
-                        <i class="fa-solid fa-rotate-left text-[#E11D48]"></i>
-                        <span class="hidden lg:inline">Undo</span>
+        <!-- Row 1: Frosted Studio Action Header (Every Button Has Icon + Clear Thai Label!) -->
+        <header class="bg-subbar">
+            <div class="bg-subbar-left">
+                <div class="bg-btn-group">
+                    <button type="button" id="btnUndo" onclick="performUndo()" disabled class="btn btn-ghost btn-sm" title="ย้อนกลับ (Ctrl+Z)">
+                        <i class="fa-solid fa-rotate-left" style="color:var(--tool-accent)"></i>
+                        <span>ย้อนกลับ</span>
                     </button>
-                    <button type="button" id="btnRedo" onclick="performRedo()" disabled
-                        class="px-2 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-35 disabled:pointer-events-none text-xs font-mono font-semibold flex items-center gap-1 cursor-pointer"
-                        title="ทำซ้ำ (Ctrl+Y)">
-                        <i class="fa-solid fa-rotate-right text-[#E11D48]"></i>
-                        <span class="hidden lg:inline">Redo</span>
+                    <button type="button" id="btnRedo" onclick="performRedo()" disabled class="btn btn-ghost btn-sm" title="ทำซ้ำ (Ctrl+Y)">
+                        <i class="fa-solid fa-rotate-right" style="color:var(--tool-accent)"></i>
+                        <span>ทำซ้ำ</span>
                     </button>
                 </div>
 
-                <div
-                    class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl panel-subtle border max-w-[160px] lg:max-w-[220px]">
-                    <i class="fa-regular fa-image text-[#E11D48] text-xs shrink-0"></i>
-                    <span id="filenameBadge" class="font-mono text-[11px] font-semibold truncate">image.png</span>
+                <div class="bg-file-pill">
+                    <i class="fa-regular fa-image"></i>
+                    <span id="filenameBadge" class="truncate">image.png</span>
                 </div>
 
-                <span id="dimensionsBadge"
-                    class="hidden md:inline-flex font-mono text-[10px] px-2 py-1 rounded-xl bg-[#E11D48]/10 text-[#E11D48] font-bold shrink-0">
-                    0 × 0 PX
-                </span>
+                <span id="dimensionsBadge" class="bg-dim-badge num-tabular">0 × 0 PX</span>
             </div>
 
-            <!-- Right: Shortcuts, Theme, Import/Add Batch, Compare Modal, Copy & Export Dropdown -->
-            <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                <button type="button" onclick="openShortcutsModal()"
-                    class="w-8 h-8 rounded-xl panel-subtle border hover:border-[#E11D48] flex items-center justify-center transition cursor-pointer font-mono text-xs font-bold text-slate-600 dark:text-zinc-300"
-                    title="คีย์ลัดทั้งหมด (กดปุ่ม ?)">
-                    ?
+            <div class="bg-subbar-right">
+                <button type="button" onclick="openShortcutsModal()" class="btn btn-secondary btn-sm" title="ดูคีย์ลัดทั้งหมด (กด ?)">
+                    <i class="fa-solid fa-keyboard" style="color:var(--tool-accent)"></i>
+                    <span>คีย์ลัด</span>
                 </button>
 
-                
-
-                <button type="button" onclick="triggerImageImport()"
-                    class="px-2.5 py-1.5 rounded-xl panel-subtle border hover:border-[#E11D48] text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
-                    title="เพิ่มรูปภาพเข้าคิว หรือนำเข้าภาพใหม่">
-                    <i class="fa-solid fa-folder-plus text-[#E11D48]"></i>
-                    <span class="hidden md:inline">เพิ่มรูป</span>
+                <button type="button" onclick="triggerImageImport()" class="btn btn-secondary btn-sm" title="เพิ่มรูปภาพเข้าคิว หรือนำเข้าภาพใหม่">
+                    <i class="fa-solid fa-folder-plus" style="color:var(--tool-accent)"></i>
+                    <span>เพิ่มรูป</span>
                 </button>
 
-                <button type="button" onclick="copyCutoutToClipboard()"
-                    class="px-2.5 py-1.5 rounded-xl panel-subtle border hover:border-[#E11D48] text-xs font-mono font-semibold flex items-center gap-1.5 transition cursor-pointer"
-                    title="คัดลอกภาพโปร่งใสลง Clipboard (Ctrl+C)">
-                    <i class="fa-regular fa-copy text-[#E11D48]"></i>
-                    <span class="hidden lg:inline">คัดลอก</span>
+                <button type="button" onclick="copyCutoutToClipboard()" class="btn btn-secondary btn-sm" title="คัดลอกภาพลง Clipboard (Ctrl+C)">
+                    <i class="fa-regular fa-copy" style="color:var(--tool-accent)"></i>
+                    <span>คัดลอกภาพ</span>
                 </button>
 
-                <button type="button" onclick="openCompareModal()"
-                    class="px-2.5 py-1.5 rounded-xl panel-subtle border hover:border-[#E11D48] text-xs font-mono font-semibold flex items-center gap-1.5 transition cursor-pointer"
-                    title="เปรียบเทียบก่อน-หลัง (Before / After Slider)">
-                    <i class="fa-solid fa-table-columns text-[#E11D48]"></i>
-                    <span class="hidden sm:inline">Preview</span>
+                <button type="button" onclick="openCompareModal()" class="btn btn-secondary btn-sm" title="เปรียบเทียบก่อน-หลัง (Before / After)">
+                    <i class="fa-solid fa-table-columns" style="color:var(--tool-accent)"></i>
+                    <span>เทียบก่อน-หลัง</span>
                 </button>
 
-                <!-- Export Dropdown -->
-                <div class="relative shrink-0" id="exportDropdownWrap">
-                    <button type="button" onclick="toggleExportMenu(event)"
-                        class="px-3 py-1.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-mono font-semibold flex items-center gap-1.5 shadow-md transition cursor-pointer whitespace-nowrap">
+                <!-- Smart Export Dropdown -->
+                <div class="bg-export-wrap" id="exportDropdownWrap">
+                    <button type="button" onclick="toggleExportMenu(event)" class="btn btn-tool btn-sm">
                         <i class="fa-solid fa-download"></i>
-                        <span>ส่งออก</span>
-                        <i class="fa-solid fa-chevron-down text-[9px] opacity-90"></i>
+                        <span>ส่งออกภาพ</span>
+                        <i class="fa-solid fa-chevron-down" style="font-size:9px;opacity:0.85"></i>
                     </button>
 
-                    <div id="exportDropdownMenu"
-                        class="hidden absolute right-0 mt-1.5 w-[345px] max-w-[calc(100vw-1.5rem)] z-50 bg-white/95 dark:bg-zinc-900/95 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-zinc-800 rounded-2xl shadow-2xl p-2.5 text-xs">
+                    <div id="exportDropdownMenu" class="bg-export-menu hidden" onclick="event.stopPropagation()">
+                        <div class="panel-box" style="padding:11px 12px;gap:9px">
+                            <div class="field-group">
+                                <label class="field-label" for="exportFileNameInput">ชื่อไฟล์ส่งออก</label>
+                                <input type="text" id="exportFileNameInput" class="field-input mono" placeholder="ชื่อไฟล์ต้นฉบับ">
+                            </div>
 
-                        <!-- Auto-Crop / Trim Transparent Edges Option -->
-                        <label onclick="event.stopPropagation()"
-                            class="flex items-center justify-between gap-3 px-3 py-2.5 mb-2 rounded-xl bg-slate-100/90 dark:bg-zinc-800/90 border border-slate-200/80 dark:border-zinc-700/80 cursor-pointer">
-                            <div class="flex items-start gap-2.5 min-w-0">
-                                <i class="fa-solid fa-crop-simple text-[#E11D48] mt-0.5 shrink-0"></i>
-                                <div class="flex flex-col min-w-0">
-                                    <span
-                                        class="font-semibold text-[11px] text-slate-900 dark:text-white leading-tight">
-                                        Auto-Trim ขอบโปร่งใสส่วนเกิน
-                                    </span>
-                                    <span class="text-[10px] text-slate-500 dark:text-zinc-400 mt-0.5 leading-snug">
-                                        ครอปภาพให้พอดีขอบวัตถุ (รวมขอบสติกเกอร์และเงา)
-                                    </span>
+                            <div class="grid-2">
+                                <div class="field-group">
+                                    <label class="field-label" for="exportRatioSelect">ขนาดกรอบส่งออก</label>
+                                    <select id="exportRatioSelect" class="field-select" onchange="onExportCanvasSettingChange()">
+                                        <option value="orig" selected>ขนาดต้นฉบับ</option>
+                                        <option value="1:1">1:1 (1080×1080)</option>
+                                        <option value="4:5">4:5 (1080×1350)</option>
+                                        <option value="16:9">16:9 (1920×1080)</option>
+                                    </select>
+                                </div>
+                                <div class="field-group">
+                                    <label class="field-label" for="exportPaddingSlider">
+                                        <span>เว้นขอบ</span>
+                                        <span id="exportPaddingLabel" class="mono" style="color:var(--tool-accent)">8%</span>
+                                    </label>
+                                    <input type="range" id="exportPaddingSlider" class="field-range" min="0" max="25" value="8"
+                                        oninput="onExportCanvasSettingChange()">
                                 </div>
                             </div>
-                            <input type="checkbox" id="autoTrimExportCheckbox"
-                                class="w-4 h-4 accent-[#E11D48] rounded shrink-0 cursor-pointer">
-                        </label>
 
-                        <button type="button" onclick="closeExportMenu(); copyCutoutToClipboard();"
-                            class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 font-semibold flex items-center gap-3 cursor-pointer transition">
-                            <div
-                                class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
-                                <i class="fa-regular fa-copy text-sm"></i>
-                            </div>
-                            <div class="flex flex-col min-w-0">
-                                <span class="text-xs font-bold truncate">คัดลอกภาพโปร่งใส (Ctrl+C)</span>
-                                <span class="text-[10px] font-normal text-slate-500 dark:text-zinc-400">นำไปวางใน Canva
-                                    / Photoshop / Line ได้ทันที</span>
-                            </div>
-                        </button>
-
-                        <div class="my-1.5 border-t border-slate-200 dark:border-zinc-800"></div>
-
-                        <button type="button" onclick="closeExportMenu(); exportCutoutImage('png', 'transparent');"
-                            class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 font-semibold flex items-center gap-3 cursor-pointer transition">
-                            <div
-                                class="w-8 h-8 rounded-xl bg-[#E11D48]/10 text-[#E11D48] flex items-center justify-center shrink-0">
-                                <i class="fa-solid fa-chess-board text-sm"></i>
-                            </div>
-                            <div class="flex flex-col min-w-0">
-                                <span class="text-xs font-bold truncate">PNG พื้นหลังโปร่งใส (Full Resolution)</span>
-                                <span
-                                    class="text-[10px] font-normal text-slate-500 dark:text-zinc-400">ความละเอียดเต็มต้นฉบับ
-                                    (Transparent)</span>
-                            </div>
-                        </button>
-
-                        <button type="button" onclick="closeExportMenu(); exportCutoutImage('jpg', '#FFFFFF');"
-                            class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 font-semibold flex items-center gap-3 cursor-pointer transition">
-                            <div
-                                class="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-500 flex items-center justify-center shrink-0">
-                                <i class="fa-solid fa-file-image text-sm"></i>
-                            </div>
-                            <div class="flex flex-col min-w-0">
-                                <span class="text-xs font-bold truncate">JPG พื้นหลังสีขาว (#FFFFFF)</span>
-                                <span
-                                    class="text-[10px] font-normal text-slate-500 dark:text-zinc-400">เหมาะสำหรับรูปสินค้า
-                                    E-Commerce</span>
-                            </div>
-                        </button>
-
-                        <button type="button" onclick="closeExportMenu(); exportCutoutImage('webp', 'transparent');"
-                            class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 font-semibold flex items-center gap-3 cursor-pointer transition">
-                            <div
-                                class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
-                                <i class="fa-solid fa-bolt text-sm"></i>
-                            </div>
-                            <div class="flex flex-col min-w-0">
-                                <span class="text-xs font-bold truncate">WEBP โปร่งใส (ไฟล์เบาโหลดไว)</span>
-                                <span
-                                    class="text-[10px] font-normal text-slate-500 dark:text-zinc-400">เหมาะสำหรับใช้งานบนเว็บไซต์</span>
-                            </div>
-                        </button>
-
-                        <!-- Batch Export All Button (Shown when 2+ images in queue) -->
-                        <div id="batchExportMenuSection" class="hidden">
-                            <div class="my-1.5 border-t border-slate-200 dark:border-zinc-800"></div>
-                            <button type="button" onclick="closeExportMenu(); exportAllBatchImages();"
-                                class="w-full text-left px-3 py-2 rounded-xl bg-[#E11D48]/10 hover:bg-[#E11D48]/20 text-[#E11D48] font-bold flex items-center gap-3 cursor-pointer transition">
-                                <div
-                                    class="w-8 h-8 rounded-xl bg-[#E11D48] text-white flex items-center justify-center shrink-0">
-                                    <i class="fa-solid fa-layer-group text-sm"></i>
+                            <div class="grid-2" style="align-items:center">
+                                <label class="lux-switch-row" style="font-size:11px">
+                                    <span>Auto-Trim ขอบเกิน</span>
+                                    <span class="lux-switch">
+                                        <input type="checkbox" id="autoTrimExportCheckbox">
+                                        <span class="lux-switch-track"></span>
+                                    </span>
+                                </label>
+                                <div class="slider-row" style="gap:3px">
+                                    <div class="slider-head" style="font-size:10.5px">
+                                        <span>คุณภาพไฟล์</span>
+                                        <span id="exportQualityLabel" class="slider-val">95%</span>
+                                    </div>
+                                    <input type="range" id="exportQualitySlider" class="field-range" min="60" max="100" value="95"
+                                        oninput="$('exportQualityLabel').textContent = this.value + '%'">
                                 </div>
-                                <div class="flex flex-col min-w-0">
-                                    <span id="batchExportCountLabel"
-                                        class="text-xs font-bold truncate">ส่งออกทั้งหมดในคิว (PNG)</span>
-                                    <span
-                                        class="text-[10px] font-normal opacity-80">ดาวน์โหลดไฟล์โปร่งใสครบทุกรูปอัตโนมัติ</span>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="closeExportMenu(); copyCutoutToClipboard();" class="bg-export-action">
+                            <span class="bg-export-icon" style="background:rgba(5,150,105,0.12);color:var(--color-success)"><i class="fa-regular fa-copy"></i></span>
+                            <div style="min-width:0">
+                                <div style="font-weight:700">คัดลอกภาพลง Clipboard (Ctrl+C)</div>
+                                <div style="font-size:10.5px;color:var(--text-secondary)">วางใน Canva / PowerPoint / Line ได้ทันที</div>
+                            </div>
+                        </button>
+
+                        <button type="button" onclick="closeExportMenu(); exportCutoutImage('png', 'auto');" class="bg-export-action">
+                            <span class="bg-export-icon" style="background:rgba(var(--tool-accent-rgb),0.14);color:var(--tool-accent)"><i class="fa-solid fa-chess-board"></i></span>
+                            <div style="min-width:0">
+                                <div style="font-weight:700">ดาวน์โหลด PNG ความละเอียดเต็ม</div>
+                                <div style="font-size:10.5px;color:var(--text-secondary)">รองรับพื้นหลังโปร่งใสหรือพื้นหลังที่เปลี่ยนไว้</div>
+                            </div>
+                        </button>
+
+                        <button type="button" onclick="closeExportMenu(); exportCutoutImage('jpg', 'solid');" class="bg-export-action">
+                            <span class="bg-export-icon" style="background:rgba(2,132,199,0.12);color:var(--color-info)"><i class="fa-solid fa-file-image"></i></span>
+                            <div style="min-width:0">
+                                <div style="font-weight:700">ดาวน์โหลด JPG (พื้นหลังทึบ / E-Commerce)</div>
+                                <div style="font-size:10.5px;color:var(--text-secondary)">ใช้สีพื้นหลังที่เลือกไว้ (ค่าเริ่มต้นสีขาว)</div>
+                            </div>
+                        </button>
+
+                        <button type="button" onclick="closeExportMenu(); exportCutoutImage('webp', 'auto');" class="bg-export-action">
+                            <span class="bg-export-icon" style="background:rgba(217,119,6,0.12);color:var(--color-warning)"><i class="fa-solid fa-bolt"></i></span>
+                            <div style="min-width:0">
+                                <div style="font-weight:700">ดาวน์โหลด WEBP (ไฟล์เบาสำหรับเว็บไซต์)</div>
+                                <div style="font-size:10.5px;color:var(--text-secondary)">รองรับโปร่งใสและบีบอัดคุณภาพสูง</div>
+                            </div>
+                        </button>
+
+                        <div id="batchExportMenuSection" class="hidden" style="padding-top:6px;border-top:1px solid var(--border-color)">
+                            <button type="button" onclick="closeExportMenu(); exportAllBatchZip('png');" class="bg-export-action is-highlight">
+                                <span class="bg-export-icon" style="background:var(--tool-accent);color:#FFFFFF"><i class="fa-solid fa-file-zipper"></i></span>
+                                <div style="min-width:0">
+                                    <div id="batchExportCountLabel" style="font-weight:800;color:var(--tool-accent)">ส่งออกทั้งหมดเป็นไฟล์ .ZIP</div>
+                                    <div style="font-size:10.5px;color:var(--text-secondary)">รวมทุกภาพในคิวเป็นไฟล์เดียว ไม่โดนเบราว์เซอร์บล็อก</div>
                                 </div>
                             </button>
                         </div>
@@ -295,1087 +217,934 @@
             </div>
         </header>
 
-        <!-- Batch Multi-Image Queue Strip (Auto-displays when 2+ images are loaded) -->
-        <div id="batchQueueBar"
-            class="hidden h-12 panel-subtle border-b px-3 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0 z-20">
-            <div
-                class="flex items-center gap-1.5 font-mono text-[10px] font-bold text-[#E11D48] uppercase shrink-0 pr-1 border-r border-slate-200 dark:border-zinc-800">
-                <i class="fa-solid fa-images"></i>
-                <span id="batchQueueCounter">BATCH (2)</span>
+        <!-- Row 2: Horizontal Labeled Atelier Tool Switcher Strip (Clear Icon + Thai Text!) -->
+        <div class="bg-tool-strip">
+            <div id="leftIconRail" class="bg-tool-pills no-scrollbar" role="tablist" aria-label="เครื่องมือตัดพื้นหลังและตกแต่งภาพ">
+                <button type="button" id="rail_ai" onclick="requestToolSwitch('ai')" class="rail-btn active">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>AI ลบพื้น</span>
+                </button>
+                <button type="button" id="rail_path" onclick="requestToolSwitch('path')" class="rail-btn">
+                    <i class="fa-solid fa-pen-nib"></i>
+                    <span>ตัดเส้นเวกเตอร์</span>
+                </button>
+                <button type="button" id="rail_selectmask" onclick="requestToolSwitch('selectmask')" class="rail-btn">
+                    <i class="fa-solid fa-highlighter"></i>
+                    <span>จิ้ม / ระบายเลือก</span>
+                </button>
+                <button type="button" id="rail_brush" onclick="requestToolSwitch('brush')" class="rail-btn">
+                    <i class="fa-solid fa-eraser"></i>
+                    <span>ยางลบ / กู้คืน</span>
+                </button>
+                <button type="button" id="rail_eyedropper" onclick="requestToolSwitch('eyedropper')" class="rail-btn">
+                    <i class="fa-solid fa-eye-dropper"></i>
+                    <span>ดูดสีลบ</span>
+                </button>
+                <button type="button" id="rail_effects" onclick="requestToolSwitch('effects')" class="rail-btn">
+                    <i class="fa-solid fa-sparkles"></i>
+                    <span>ขอบสติกเกอร์ / เงา</span>
+                </button>
+                <button type="button" id="rail_backdrop" onclick="requestToolSwitch('backdrop')" class="rail-btn">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>เปลี่ยนพื้นหลัง / สี</span>
+                </button>
+                <button type="button" id="rail_pan" onclick="requestToolSwitch('pan')" class="rail-btn">
+                    <i class="fa-solid fa-hand"></i>
+                    <span>เลื่อนภาพ</span>
+                </button>
             </div>
-            <div id="batchThumbnailsContainer" class="flex items-center gap-2 shrink-0"></div>
-            <button type="button" onclick="triggerImageImport()"
-                class="h-8 px-2.5 rounded-lg panel-surface border border-dashed border-slate-300 dark:border-zinc-700 hover:border-[#E11D48] text-[11px] font-medium flex items-center gap-1 shrink-0 cursor-pointer transition"
-                title="เพิ่มรูปภาพเข้าคิว">
-                <i class="fa-solid fa-plus text-[#E11D48] text-[10px]"></i>
-                <span>เพิ่มรูป</span>
+
+            <button type="button" id="btnToggleDrawerHeader" onclick="toggleSubToolPanel()" class="btn btn-secondary btn-sm" style="flex-shrink:0">
+                <i id="drawerToggleIcon" class="fa-solid fa-sliders" style="color:var(--tool-accent)"></i>
+                <span id="drawerToggleLabel">ซ่อนแผงตั้งค่า</span>
             </button>
         </div>
 
-        <!-- Studio Body Row -->
-        <div class="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden relative">
-
-            <!-- Left Icon Rail (7 Tools) -->
-            <aside id="leftIconRail"
-                class="fixed bottom-0 inset-x-0 w-full h-[62px] z-40 panel-surface border-t px-1.5 flex flex-row items-center justify-between md:static md:inset-auto md:w-[64px] md:h-auto md:shrink-0 md:border-t-0 md:border-r md:px-0 md:py-2.5 md:flex-col md:justify-between md:z-20">
-                <div
-                    class="w-full md:w-auto flex flex-row items-center justify-around md:flex-col md:items-center gap-1 md:gap-1.5 overflow-x-auto no-scrollbar">
-                    <!-- 1. Pan/View -->
-                    <button type="button" id="rail_pan" onclick="requestToolSwitch('pan')"
-                        class="rail-btn hidden md:flex h-11 md:w-12 rounded-xl flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
-                        title="เลื่อนดูและซูมภาพ (Hand & Pan)">
-                        <i class="fa-solid fa-hand text-xs"></i>
-                        <span class="text-[9px] font-medium">เลื่อนดู</span>
-                    </button>
-
-                    <!-- 2. AI Auto Cutout -->
-                    <button type="button" id="rail_ai" onclick="requestToolSwitch('ai')"
-                        class="rail-btn active h-11 min-w-[54px] md:w-12 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
-                        title="AI ลบพื้นหลังอัตโนมัติ (Auto / Advance)">
-                        <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
-                        <span class="text-[10px] md:text-[9px] font-medium">AI ลบพื้น</span>
-                    </button>
-
-                    <!-- 3. Path Cut -->
-                    <button type="button" id="rail_path" onclick="requestToolSwitch('path')"
-                        class="rail-btn flex h-11 min-w-[50px] md:w-12 rounded-xl flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
-                        title="ตัดเส้น (Single / Multi • อิสระ / แม่เหล็ก / เส้นตรง)">
-                        <i class="fa-solid fa-pen-nib text-xs"></i>
-                        <span class="text-[10px] md:text-[9px] font-medium">ตัดเส้น</span>
-                    </button>
-
-                    <!-- 4. Selection Brush / Smart Object Tap -->
-                    <button type="button" id="rail_selectmask" onclick="requestToolSwitch('selectmask')"
-                        class="rail-btn flex h-11 min-w-[54px] md:w-12 rounded-xl flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
-                        title="จิ้มเลือกวัตถุ & ระบายเลือกพื้นที่">
-                        <i class="fa-solid fa-highlighter text-xs"></i>
-                        <span class="text-[10px] md:text-[9px] font-medium">จิ้ม/ระบาย</span>
-                    </button>
-
-                    <!-- 5. Direct Brush -->
-                    <button type="button" id="rail_brush" onclick="requestToolSwitch('brush')"
-                        class="rail-btn flex h-11 min-w-[54px] md:w-12 rounded-xl flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
-                        title="ยางลบ / พู่กันกู้คืน">
-                        <i class="fa-solid fa-eraser text-xs"></i>
-                        <span class="text-[10px] md:text-[9px] font-medium">ยางลบ</span>
-                    </button>
-
-                    <!-- 6. Eyedropper Color Erase -->
-                    <button type="button" id="rail_eyedropper" onclick="requestToolSwitch('eyedropper')"
-                        class="rail-btn flex h-11 min-w-[54px] md:w-12 rounded-xl flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
-                        title="หลอดดูดสีลบพื้นหลังเฉพาะสี (Eyedropper Color Key)">
-                        <i class="fa-solid fa-eye-dropper text-xs"></i>
-                        <span class="text-[10px] md:text-[9px] font-medium">ดูดสีลบ</span>
-                    </button>
-
-                    <!-- 7. Sticker Outline & Drop Shadow Effects -->
-                    <button type="button" id="rail_effects" onclick="requestToolSwitch('effects')"
-                        class="rail-btn flex h-11 min-w-[54px] md:w-12 rounded-xl flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
-                        title="แต่งขอบสติกเกอร์ (Sticker Stroke) & เงาตกกระทบ (Drop Shadow)">
-                        <i class="fa-solid fa-sparkles text-xs"></i>
-                        <span class="text-[10px] md:text-[9px] font-medium">ขอบ/เงา</span>
-                    </button>
+        <!-- Optional Row 3: Multi-Image Batch Queue Bar (Shows when 2+ images loaded) -->
+        <div id="batchQueueBar" class="bg-batch-bar hidden">
+            <div class="bg-batch-scroll no-scrollbar">
+                <div class="bg-batch-label">
+                    <i class="fa-solid fa-images"></i>
+                    <span id="batchQueueCounter">BATCH (2)</span>
                 </div>
-
-                <!-- Desktop Sub-Tool Drawer Toggle -->
-                <button type="button" onclick="toggleSubToolPanel()"
-                    class="hidden md:flex w-9 h-9 rounded-xl panel-subtle border hover:border-[#E11D48] items-center justify-center transition cursor-pointer shrink-0"
-                    title="เปิด/ปิดแผงตัวเลือกเครื่องมือ">
-                    <i class="fa-solid fa-sliders text-xs text-[#E11D48]"></i>
+                <div id="batchThumbnailsContainer" class="bg-batch-thumbs"></div>
+                <button type="button" onclick="triggerImageImport()" class="btn btn-secondary btn-sm" style="border-style:dashed;flex-shrink:0">
+                    <i class="fa-solid fa-plus" style="color:var(--tool-accent)"></i>
+                    <span>เพิ่มรูปเข้าคิว</span>
                 </button>
-            </aside>
+            </div>
+            <div class="bg-batch-actions">
+                <button type="button" id="btnBatchRunAuto" onclick="runBatchAiAll('auto')" class="btn btn-secondary btn-sm">
+                    <i class="fa-solid fa-wand-magic-sparkles" style="color:var(--tool-accent)"></i>
+                    <span>AI ลบพื้นทุกรูป</span>
+                </button>
+                <button type="button" id="btnBatchRunAdvance" onclick="runBatchAiAll('advance')" class="btn btn-secondary btn-sm">
+                    <i class="fa-solid fa-bullseye" style="color:var(--tool-accent)"></i>
+                    <span>เจาะรูทุกรูป</span>
+                </button>
+                <button type="button" onclick="exportAllBatchZip('png')" class="btn btn-tool btn-sm">
+                    <i class="fa-solid fa-file-zipper"></i>
+                    <span>โหลดชุด .ZIP</span>
+                </button>
+            </div>
+        </div>
 
-            <!-- Tool Inspector Drawer -->
-            <div id="subToolPopover"
-                class="flex fixed inset-x-0 bottom-[62px] max-h-[54dvh] z-40 rounded-t-2xl shadow-2xl border-t w-full md:static md:inset-auto md:bottom-auto md:max-h-none md:w-[285px] md:shrink-0 md:rounded-none md:shadow-none md:border-t-0 md:border-r md:z-20 panel-surface flex-col overflow-hidden">
+        <!-- Main Floating 2-Column Atelier Body: Left Canvas Stage Card + Right Rounded Inspector Card -->
+        <div class="bg-studio-body">
 
-                <!-- Drawer Header -->
-                <div class="px-3.5 py-2 panel-subtle border-b flex items-center justify-between gap-2 shrink-0">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-2 h-2 rounded-full bg-[#E11D48] shrink-0"></span>
-                        <span id="subToolTitle"
-                            class="font-mono text-[10px] font-bold uppercase tracking-wider truncate">2X WORKER AI
-                            ENGINE</span>
+            <!-- LEFT: MAXIMIZED FLOATING CANVAS CARD -->
+            <div class="bg-stage-card">
+                <!-- Global Persistent Active Selection Bar (Shared across AI, Brush, Eyedropper, Path!) -->
+                <div id="globalSelectionBar" class="bg-selection-banner hidden">
+                    <div class="bg-sel-banner-left">
+                        <span class="bg-sel-dot"></span>
+                        <strong class="bg-sel-title">พื้นที่เลือก (Active Selection)</strong>
+                        <span id="globalSelectionHint" class="bg-sel-hint">AI / ยางลบ / ดูดสี จะทำงานร่วมกับกรอบนี้</span>
                     </div>
-                    <button type="button" onclick="hideSubToolPanel()"
-                        class="px-2 py-0.5 rounded-lg panel-surface border hover:border-[#E11D48] text-[10px] font-medium flex items-center gap-1 transition cursor-pointer shrink-0"
-                        title="ซ่อนแผงตัวเลือก">
-                        <i class="fa-solid fa-eye-slash text-[9px] text-[#E11D48]"></i>
-                        <span>ซ่อน</span>
-                    </button>
+                    <div class="bg-sel-banner-actions">
+                        <button type="button" id="btnSelSendToAi" onclick="requestToolSwitch('ai')" class="btn btn-tool btn-sm">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i><span>ไปใช้ AI ลบต่อ</span>
+                        </button>
+                        <button type="button" onclick="invertSelectionMask()" class="btn btn-secondary btn-sm">
+                            <i class="fa-solid fa-repeat" style="color:var(--tool-accent)"></i><span>สลับใน/นอก</span>
+                        </button>
+                        <button type="button" id="btnToggleSelVis" onclick="toggleSelectionVisibility()" class="btn btn-secondary btn-sm">
+                            <i id="selVisIcon" class="fa-regular fa-eye-slash" style="color:var(--tool-accent)"></i><span id="selVisLabel">ซ่อนสีแดง</span>
+                        </button>
+                        <button type="button" onclick="clearSelectionMaskOverlay(true)" class="btn btn-ghost btn-sm" title="ยกเลิกพื้นที่เลือก (Ctrl+D)">
+                            <i class="fa-solid fa-xmark"></i><span>ยกเลิกกรอบ (Ctrl+D)</span>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Scrollable Tool Options Body -->
-                <div class="overflow-y-auto p-3.5 space-y-3 text-xs flex-1">
+                <main id="imageWorkspace" class="stage-bg bg-stage">
+                    <div id="brushCursorRing"></div>
 
-                    <!-- TOOL 1: PAN & VIEW -->
-                    <div id="panel_pan" class="hidden space-y-3">
-                        <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E11D48]">
-                            Viewport Navigation
+                    <!-- Multi-Path Status Pill (Anchored cleanly inside Canvas Stage) -->
+                    <div id="multiPathPill" class="bg-floating-pill hidden">
+                        <span id="multiPathSummaryLabel" style="font-weight:800;color:var(--tool-accent);flex-shrink:0">0 เส้นเลือก:</span>
+                        <div id="multiPathTagsContainer" style="display:flex;align-items:center;gap:5px;flex-shrink:0"></div>
+                    </div>
+
+                    <!-- Floating Path Actions -->
+                    <div id="floatingPathMenu" class="bg-floating-action-bar hidden">
+                        <button type="button" onclick="applyClosedPathAction('keep_inside')" class="btn btn-tool btn-sm">
+                            <i class="fa-solid fa-user-check"></i><span>เอานอกเส้นออกหมด</span>
+                        </button>
+                        <button type="button" onclick="applyClosedPathAction('erase_inside')" class="btn btn-secondary btn-sm">
+                            <i class="fa-solid fa-scissors"></i><span>เอาในเส้นออกหมด</span>
+                        </button>
+                        <button type="button" onclick="applyClosedPathAction('restore_inside')" class="btn btn-secondary btn-sm">
+                            <i class="fa-solid fa-wand-sparkles" style="color:var(--color-success)"></i><span>กู้คืนในเส้น</span>
+                        </button>
+                        <button type="button" onclick="convertPathsToSelection('replace')" class="btn btn-secondary btn-sm">
+                            <i class="fa-solid fa-object-group" style="color:var(--tool-accent)"></i><span>ส่งเป็นพื้นที่เลือก</span>
+                        </button>
+                        <button type="button" onclick="clearAllPaths(true)" class="btn btn-ghost btn-sm">ล้างเส้น</button>
+                    </div>
+
+                    <!-- Floating Quick Mask Actions -->
+                    <div id="floatingSelectionMenu" class="bg-floating-action-bar hidden">
+                        <button type="button" onclick="requestToolSwitch('ai')" class="btn btn-tool btn-sm">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i><span>ส่งไป AI ลบต่อ</span>
+                        </button>
+                        <button type="button" onclick="applySelectionMaskAction('keep_inside')" class="btn btn-secondary btn-sm">
+                            <i class="fa-solid fa-user-check" style="color:var(--tool-accent)"></i><span>เอานอกที่ระบายออกหมด</span>
+                        </button>
+                        <button type="button" onclick="applySelectionMaskAction('erase_inside')" class="btn btn-secondary btn-sm">
+                            <i class="fa-solid fa-scissors"></i><span>เอาในที่ระบายออกหมด</span>
+                        </button>
+                        <button type="button" onclick="applySelectionMaskAction('restore_inside')" class="btn btn-secondary btn-sm">
+                            <i class="fa-solid fa-wand-sparkles" style="color:var(--color-success)"></i><span>กู้คืนในที่ระบาย</span>
+                        </button>
+                        <button type="button" onclick="clearSelectionMaskOverlay(true)" class="btn btn-ghost btn-sm">ล้างที่ระบาย</button>
+                    </div>
+
+                    <!-- Canvas Wrapper -->
+                    <div id="canvasStageWrapper">
+                        <div id="canvasFrame" class="checkerboard-bg">
+                            <canvas id="mainCompositeCanvas"></canvas>
+                            <canvas id="selectionMaskOverlayCanvas"></canvas>
+                            <canvas id="pathOverlayCanvas"></canvas>
                         </div>
+                    </div>
+                </main>
 
-                        <button type="button" onclick="requestToolSwitch('ai'); runAiAutoCutout('auto');"
-                            class="w-full py-2.5 px-3 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-md transition cursor-pointer">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i>
-                            <span>✨ ลบพื้นหลัง (Auto)</span>
+                <!-- Integrated Labeled Bottom Canvas Control Dock (EVERY icon has clear Thai text!) -->
+                <div id="floatingNavPill" class="bg-canvas-dock hidden">
+                    <div class="bg-dock-group">
+                        <span class="bg-dock-caption">พื้นเช็กขอบ:</span>
+                        <button type="button" id="bgMode_checker" onclick="setPreviewBackdrop('checker')" class="bg-swatch-pill is-active">
+                            <span class="bg-swatch-chip checkerboard-bg"></span><span>โปร่งใส</span>
+                        </button>
+                        <button type="button" id="bgMode_white" onclick="setPreviewBackdrop('white')" class="bg-swatch-pill">
+                            <span class="bg-swatch-chip" style="background:#FFFFFF"></span><span>ขาว</span>
+                        </button>
+                        <button type="button" id="bgMode_black" onclick="setPreviewBackdrop('black')" class="bg-swatch-pill">
+                            <span class="bg-swatch-chip" style="background:#09090B"></span><span>ดำ</span>
+                        </button>
+                        <button type="button" id="bgMode_green" onclick="setPreviewBackdrop('green')" class="bg-swatch-pill">
+                            <span class="bg-swatch-chip" style="background:#00B140"></span><span>เขียว</span>
+                        </button>
+                        <label id="bgMode_custom" class="bg-swatch-pill">
+                            <span class="bg-swatch-chip" style="background:conic-gradient(#0D9488,#F59E0B,#E11D48,#3B82F6,#0D9488)"></span>
+                            <span>เลือกสี</span>
+                            <input type="color" id="customBackdropColorInput" value="#3B82F6" oninput="setPreviewBackdrop('custom', this.value)">
+                        </label>
+                    </div>
+
+                    <div class="bg-dock-group">
+                        <button type="button" id="btnHoldCompare" onpointerdown="setHoldCompare(true)" onpointerup="setHoldCompare(false)"
+                            onpointerleave="setHoldCompare(false)" onpointercancel="setHoldCompare(false)" class="pill-btn">
+                            <i class="fa-regular fa-eye" style="color:var(--tool-accent)"></i>
+                            <span>กดค้างดูต้นฉบับ</span>
                         </button>
 
-                        <div
-                            class="p-3 rounded-xl panel-subtle border space-y-2 text-[11px] text-slate-600 dark:text-zinc-300 leading-relaxed">
-                            <p><i class="fa-solid fa-hand text-[#E11D48] mr-1.5"></i><strong>Alt + คลิกซ้ายลาก</strong>
-                                (หรือ <strong>Spacebar + ลาก</strong>) เพื่อเลื่อนดูภาพได้จากทุกเครื่องมือ</p>
-                            <p><i class="fa-solid fa-magnifying-glass-plus text-[#E11D48] mr-1.5"></i><strong>Alt +
-                                    ลูกกลิ้งเมาส์</strong> (หรือ <strong>Ctrl + ลูกกลิ้ง</strong>)
-                                เพื่อซูมเข้า-ออกตรงจุดเมาส์</p>
-                            <p><i class="fa-regular fa-eye text-[#E11D48] mr-1.5"></i>กดปุ่ม <strong>\</strong>
-                                ค้างเพื่อดูภาพต้นฉบับเปรียบเทียบ</p>
+                        <span class="pill-sep"></span>
+
+                        <span class="bg-dock-caption">ซูม:</span>
+                        <button type="button" onclick="adjustZoom(-0.15)" class="pill-btn">
+                            <i class="fa-solid fa-minus" style="font-size:10px"></i><span>ย่อ</span>
+                        </button>
+                        <button type="button" onclick="setZoomLevel(1.0)" class="pill-btn mono" style="min-width:52px" title="คลิกเพื่อดูขนาดจริง 100%">
+                            <span id="zoomLabel">100%</span>
+                        </button>
+                        <button type="button" onclick="adjustZoom(0.15)" class="pill-btn">
+                            <i class="fa-solid fa-plus" style="font-size:10px"></i><span>ขยาย</span>
+                        </button>
+                        <button type="button" onclick="fitImageToViewport()" class="btn btn-tool btn-sm" style="height:28px;padding:0 10px">
+                            <i class="fa-solid fa-expand" style="font-size:10px"></i><span>พอดีจอ</span>
+                        </button>
+
+                        <span class="pill-sep"></span>
+
+                        <button type="button" id="pillHandBtn" onclick="toggleQuickHandPan()" class="pill-btn">
+                            <i class="fa-solid fa-hand" style="color:var(--tool-accent)"></i>
+                            <span>มือจับเลื่อนภาพ</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: FLOATING ROUNDED ATELIER INSPECTOR CARD (Matches PDF, Excel v3, QR v3!) -->
+            <aside id="subToolPopover" class="bg-inspector" aria-label="แผงตั้งค่าเครื่องมือ">
+                <div class="bg-inspector-head">
+                    <div class="bg-inspector-title-wrap">
+                        <span class="bg-inspector-eyebrow">TOOL INSPECTOR</span>
+                        <span id="subToolTitle" class="bg-inspector-title truncate">AI ลบพื้นหลังอัตโนมัติ</span>
+                    </div>
+                    <button type="button" onclick="hideSubToolPanel()" class="btn btn-secondary btn-sm">
+                        <i class="fa-solid fa-eye-slash" style="color:var(--tool-accent)"></i>
+                        <span>ซ่อนแผง</span>
+                    </button>
+                </div>
+
+                <div class="bg-inspector-body">
+
+                    <!-- TOOL 1: PAN & VIEW -->
+                    <div id="panel_pan" class="tool-panel hidden">
+                        <div class="panel-eyebrow">โหมดเลื่อนดูและซูมภาพ</div>
+                        <button type="button" onclick="requestToolSwitch('ai'); runAiAutoCutout('auto');" class="btn btn-tool btn-block">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>เริ่มลบพื้นหลังอัตโนมัติ (Auto)</span>
+                        </button>
+                        <div class="panel-box panel-hint">
+                            <div><i class="fa-solid fa-hand" style="color:var(--tool-accent);margin-right:6px"></i><strong>คลิกลากบนภาพ</strong> (หรือกด <strong>Spacebar / Alt + ลาก</strong> จากเครื่องมือใดก็ได้) เพื่อเลื่อนดูภาพ</div>
+                            <div><i class="fa-solid fa-magnifying-glass-plus" style="color:var(--tool-accent);margin-right:6px"></i><strong>Alt + ลูกกลิ้งเมาส์</strong> เพื่อซูมเข้า-ออกตรงตำแหน่งเมาส์</div>
+                            <div><i class="fa-regular fa-eye" style="color:var(--tool-accent);margin-right:6px"></i>กดปุ่ม <strong>\</strong> ค้างเพื่อเทียบกับภาพต้นฉบับ</div>
                         </div>
                     </div>
 
-                    <!-- TOOL 2: CLEAN DUAL-MODE AI & 2X SUPERSAMPLED LOGO EXTRACTION PANEL -->
-                    <div id="panel_ai" class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E11D48]">
-                                2x Supersampled Worker AI
-                            </span>
-                            <span id="aiActiveModeBadge"
-                                class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono text-[9px] font-bold">
-                                READY
-                            </span>
+                    <!-- TOOL 2: 2X SUPERSAMPLED AI ENGINE + EDGE CHOKE -->
+                    <div id="panel_ai" class="tool-panel">
+                        <div class="panel-row-between">
+                            <span class="panel-eyebrow">2x Supersampled Worker AI</span>
+                            <span id="aiActiveModeBadge" class="bg-status-badge is-ok">READY</span>
                         </div>
 
-                        <!-- Dual AI Removal Modes: Auto (Exterior Only) vs Advance (Exterior + Interior Holes) -->
-                        <div class="space-y-2">
-                            <button type="button" id="btnRunAiAuto" onclick="runAiAutoCutout('auto')"
-                                class="w-full py-2.5 px-3 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-semibold text-xs flex items-center justify-between gap-2 shadow-md transition cursor-pointer">
-                                <span class="flex items-center gap-2">
+                        <!-- Engine Mode Selector: Smart / Photo Neural AI / Flat Logo -->
+                        <div class="seg-bar cols-3" title="เลือกเครื่องยนต์ให้เหมาะกับชนิดภาพ">
+                            <button type="button" id="aiEngine_auto" onclick="setAiEnginePref('auto')" class="seg-btn is-active">อัตโนมัติ</button>
+                            <button type="button" id="aiEngine_neural" onclick="setAiEnginePref('neural')" class="seg-btn">ภาพถ่าย AI</button>
+                            <button type="button" id="aiEngine_graphic" onclick="setAiEnginePref('graphic')" class="seg-btn">โลโก้พื้นเรียบ</button>
+                        </div>
+
+                        <!-- Connected Active Selection Scope Box (Auto-shows when Global Selection exists) -->
+                        <div id="aiSelectionContextBox" class="panel-box is-highlight hidden">
+                            <div class="panel-row-between">
+                                <span style="font-size:11.5px;font-weight:800;color:var(--tool-accent)">
+                                    <i class="fa-solid fa-link" style="margin-right:5px"></i>เชื่อมกับพื้นที่เลือกอยู่
+                                </span>
+                                <button type="button" onclick="clearSelectionMaskOverlay(true)" class="btn btn-ghost btn-sm" style="height:24px;padding:0 7px;font-size:10.5px">ล้างกรอบ</button>
+                            </div>
+                            <div class="seg-bar cols-3">
+                                <button type="button" id="aiSelMode_inside" onclick="setAiSelectionBehavior('inside')" class="seg-btn is-col is-active">
+                                    <i class="fa-solid fa-crop-simple"></i><span>เฉพาะในกรอบ</span>
+                                </button>
+                                <button type="button" id="aiSelMode_inside_crop" onclick="setAiSelectionBehavior('inside_crop')" class="seg-btn is-col">
+                                    <i class="fa-solid fa-scissors"></i><span>ในกรอบ+ตัดนอก</span>
+                                </button>
+                                <button type="button" id="aiSelMode_protect" onclick="setAiSelectionBehavior('protect')" class="seg-btn is-col">
+                                    <i class="fa-solid fa-shield-halved"></i><span>กันกรอบเก็บไว้</span>
+                                </button>
+                            </div>
+                            <div id="aiSelectionBehaviorDesc" class="panel-hint" style="font-size:11px">
+                                AI จะโฟกัสลบพื้นหลังเฉพาะโซนที่ระบายเลือกไว้ โดยไม่แตะต้องส่วนนอกกรอบ
+                            </div>
+                        </div>
+
+                        <div style="display:flex;flex-direction:column;gap:8px">
+                            <button type="button" id="btnRunAiAuto" onclick="runAiAutoCutout('auto')" class="bg-btn-dual bg-btn-primary">
+                                <span style="display:inline-flex;align-items:center;gap:8px">
                                     <i class="fa-solid fa-wand-magic-sparkles"></i>
-                                    <span>✨ ลบพื้นหลัง (Auto)</span>
+                                    <span>ลบพื้นหลัง (Auto)</span>
                                 </span>
-                                <span
-                                    class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-black/20 text-white/95 shrink-0">รอบนอก</span>
+                                <span class="bg-btn-tag">รอบนอก</span>
                             </button>
 
-                            <button type="button" id="btnRunAiAdvance" onclick="runAiAutoCutout('advance')"
-                                class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white border border-slate-700/60 font-semibold text-xs flex items-center justify-between gap-2 shadow-sm transition cursor-pointer">
-                                <span class="flex items-center gap-2 text-left">
-                                    <i class="fa-solid fa-bullseye text-rose-400"></i>
-                                    <span>🎯 ลบพื้นหลัง + เจาะรูในโลโก้ (Advance)</span>
+                            <button type="button" id="btnRunAiAdvance" onclick="runAiAutoCutout('advance')" class="bg-btn-dual bg-btn-dark">
+                                <span style="display:inline-flex;align-items:center;gap:8px">
+                                    <i class="fa-solid fa-bullseye" style="color:var(--tool-accent)"></i>
+                                    <span>ลบพื้น + เจาะรูโลโก้ (Advance)</span>
                                 </span>
-                                <span
-                                    class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-zinc-200 shrink-0">ทั้งหมด</span>
+                                <span class="bg-btn-tag">ทั้งหมด</span>
                             </button>
                         </div>
 
-                        <!-- Mode Guidance Helper -->
-                        <div
-                            class="px-2.5 py-2 rounded-xl panel-subtle border text-[10px] text-slate-500 dark:text-zinc-400 leading-relaxed space-y-1">
-                            <div><strong class="text-slate-700 dark:text-zinc-200">• Auto:</strong>
-                                ลบเฉพาะพื้นหลังรอบนอก เก็บสีขาวด้านในโลโก้ไว้ครบ</div>
-                            <div><strong class="text-[#E11D48]">• Advance:</strong> ลบพื้นหลังรอบนอก +
-                                เจาะช่องสีพื้นหลังด้านในตัวอักษร/กรอบออกหมด</div>
+                        <div class="panel-box" style="padding:9px 12px">
+                            <label class="lux-switch-row">
+                                <span>เก็บรอยลบเดิมไว้ด้วย (Combine Mask)</span>
+                                <span class="lux-switch">
+                                    <input type="checkbox" id="aiCombineMaskToggle" checked onchange="setAiCombineWithMask(this.checked)">
+                                    <span class="lux-switch-track"></span>
+                                </span>
+                            </label>
                         </div>
 
-                        <!-- Real-time Worker Progress Indicator -->
-                        <div id="aiProgressCard" class="hidden p-2.5 rounded-xl panel-subtle border space-y-1.5">
-                            <div class="flex items-center justify-between text-[11px] font-medium">
-                                <span id="aiProgressText"
-                                    class="text-[#E11D48] truncate pr-2">กำลังวิเคราะห์ภาพ...</span>
-                                <span id="aiProgressPct" class="font-mono font-bold shrink-0">0%</span>
+                        <div class="panel-box panel-hint" style="gap:5px">
+                            <div><strong>Auto:</strong> ลบเฉพาะพื้นหลังรอบนอก เก็บสีขาวด้านในโลโก้ไว้ครบ</div>
+                            <div><strong style="color:var(--tool-accent)">Advance:</strong> ลบพื้นหลังรอบนอก + เจาะช่องสีพื้นหลังด้านในตัวอักษร/กรอบออกหมด</div>
+                        </div>
+
+                        <div id="aiProgressCard" class="panel-box hidden">
+                            <div class="panel-row-between" style="font-size:11.5px;font-weight:700">
+                                <span id="aiProgressText" class="truncate" style="color:var(--tool-accent)">กำลังวิเคราะห์ภาพ...</span>
+                                <span id="aiProgressPct" class="mono">0%</span>
                             </div>
-                            <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">
-                                <div id="aiProgressBar" class="h-full bg-[#E11D48] transition-all duration-150"
-                                    style="width: 0%;"></div>
+                            <div class="bg-progress-track">
+                                <div id="aiProgressBar" class="bg-progress-fill" style="width:0%"></div>
                             </div>
                         </div>
 
-                        <!-- Edge Refinement & Manual Hole Punch Controls -->
-                        <div id="aiRefineCard" class="p-2.5 rounded-2xl panel-subtle border space-y-2.5">
-                            <div>
-                                <div class="flex items-center justify-between mb-1">
-                                    <span
-                                        class="font-mono text-[10px] font-semibold text-slate-500 dark:text-zinc-400">สลายคราบขอบ
-                                        (UNMIX RANGE)</span>
-                                    <span id="unmixRangeLabel"
-                                        class="font-mono text-[11px] font-bold text-[#E11D48]">40</span>
+                        <div id="aiRefineCard" class="panel-box">
+                            <div class="slider-row">
+                                <div class="slider-head">
+                                    <span>สลายคราบสีขอบ (Unmix Range)</span>
+                                    <span id="unmixRangeLabel" class="slider-val">40</span>
                                 </div>
-                                <input type="range" id="unmixRangeSlider" min="0" max="100" step="1" value="40"
-                                    oninput="onUnmixRangeChange(this.value)" onchange="onUnmixRangeCommit()"
-                                    class="w-full accent-[#E11D48] cursor-pointer">
+                                <input type="range" id="unmixRangeSlider" class="field-range" min="0" max="100" step="1" value="40"
+                                    oninput="onUnmixRangeChange(this.value)" onchange="onUnmixRangeCommit()">
                             </div>
 
-                            <div>
-                                <div class="flex items-center justify-between mb-1">
-                                    <span
-                                        class="font-mono text-[10px] font-semibold text-slate-500 dark:text-zinc-400">AI
-                                        EDGE FEATHER (ขอบฟุ้งเฉพาะ AI)</span>
-                                    <span id="aiEdgeFeatherLabel"
-                                        class="font-mono text-[11px] font-bold text-[#E11D48]">0px</span>
+                            <div class="slider-row">
+                                <div class="slider-head">
+                                    <span>หด / ขยายขอบ Mask (Edge Choke)</span>
+                                    <span id="edgeChokeLabel" class="slider-val">0px</span>
                                 </div>
-                                <input type="range" id="aiEdgeFeatherSlider" min="0" max="8" step="1" value="0"
-                                    oninput="onAiEdgeFeatherChange(this.value)" onchange="pushMaskSnapshot(false)"
-                                    class="w-full accent-[#E11D48] cursor-pointer">
+                                <input type="range" id="edgeChokeSlider" class="field-range" min="-3" max="3" step="1" value="0"
+                                    oninput="onEdgeChokeChange(this.value)" onchange="pushMaskSnapshot(false)">
                             </div>
 
-                            <button type="button" id="btnHolePunchToggle" onclick="toggleHolePunchMode()"
-                                class="w-full py-2 px-2.5 rounded-xl panel-surface border hover:border-[#E11D48] font-semibold text-[11px] flex items-center justify-center gap-1.5 transition cursor-pointer"
-                                title="คลิกจิ้มในช่องว่างที่ถูกปิดล้อม (เช่น รูตัว P หรือกรอบ APEX) เพื่อถอดสีพื้นเฉพาะจุด">
-                                <span id="btnHolePunchText">🎯 เจาะรูเฉพาะจุด (1-Click Hole Punch)</span>
+                            <div class="slider-row">
+                                <div class="slider-head">
+                                    <span>ขอบฟุ้งเฉพาะ AI (Feather)</span>
+                                    <span id="aiEdgeFeatherLabel" class="slider-val">0px</span>
+                                </div>
+                                <input type="range" id="aiEdgeFeatherSlider" class="field-range" min="0" max="8" step="1" value="0"
+                                    oninput="onAiEdgeFeatherChange(this.value)" onchange="pushMaskSnapshot(false)">
+                            </div>
+
+                            <button type="button" id="btnHolePunchToggle" onclick="toggleHolePunchMode()" class="btn btn-secondary btn-sm btn-block">
+                                <i class="fa-solid fa-crosshairs" style="color:var(--tool-accent)"></i>
+                                <span id="btnHolePunchText">เจาะรูเฉพาะจุด (คลิกในช่องว่าง)</span>
                             </button>
                         </div>
 
-                        <!-- Crisp 2x Logo Upscale & Reset Mask -->
-                        <div class="space-y-1.5 pt-0.5">
-                            <button type="button" id="btnUpscaleLogo2x" onclick="upscaleLogo2x()"
-                                class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#9F1239] hover:opacity-95 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
-                                <span>🔍 ขยายความคมชัดโลโก้ (Upscale 2x)</span>
+                        <div style="display:flex;flex-direction:column;gap:7px">
+                            <button type="button" id="btnUpscaleLogo2x" onclick="upscaleLogo2x()" class="btn btn-secondary btn-block">
+                                <i class="fa-solid fa-magnifying-glass-plus" style="color:var(--tool-accent)"></i>
+                                <span>ขยายความคมชัดโลโก้ (Upscale 2x)</span>
                             </button>
-
-                            <button type="button" onclick="resetMaskToFullOriginal()"
-                                class="w-full py-2 px-3 rounded-xl panel-subtle border hover:border-[#E11D48] font-medium text-[11px] flex items-center justify-center gap-1.5 transition cursor-pointer">
-                                <i class="fa-solid fa-rotate text-[#E11D48]"></i>
-                                <span>รีเซ็ตกลับเป็นภาพเต็ม (Reset Mask)</span>
+                            <button type="button" onclick="resetMaskToFullOriginal()" class="btn btn-ghost btn-sm btn-block">
+                                <i class="fa-solid fa-rotate" style="color:var(--tool-accent)"></i>
+                                <span>รีเซ็ตกลับเป็นภาพต้นฉบับ</span>
                             </button>
                         </div>
                     </div>
 
-                    <!-- TOOL 3: PATH CUTOUT (SINGLE / MULTI + CLOSED-LOOP RDP + AUTO-BEZIER + RESHAPE) -->
-                    <div id="panel_path" class="hidden space-y-3">
-                        <div class="space-y-1">
-                            <div class="flex items-center justify-between">
-                                <span
-                                    class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E11D48]">Selection
-                                    Scope</span>
-                                <span id="pathScopeBadge"
-                                    class="font-mono text-[10px] font-bold text-slate-500 dark:text-zinc-400">1
-                                    วงต่อรอบ</span>
-                            </div>
-                            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl panel-subtle border">
-                                <button type="button" id="pathScope_single" onclick="setPathScopeMode('single')"
-                                    class="py-1.5 px-2 rounded-lg bg-[#E11D48] text-white font-semibold text-[11px] flex items-center justify-center gap-1 shadow-xs transition cursor-pointer">
-                                    <i class="fa-regular fa-circle"></i>
-                                    <span>Single</span>
-                                </button>
-                                <button type="button" id="pathScope_multi" onclick="setPathScopeMode('multi')"
-                                    class="py-1.5 px-2 rounded-lg text-slate-600 dark:text-zinc-300 font-semibold text-[11px] flex items-center justify-center gap-1 transition cursor-pointer">
-                                    <i class="fa-solid fa-layer-group"></i>
-                                    <span>Multi</span>
-                                </button>
-                            </div>
+                    <!-- TOOL 3: VECTOR PATH CUTOUT -->
+                    <div id="panel_path" class="tool-panel hidden">
+                        <div class="panel-row-between">
+                            <span class="panel-eyebrow">จำนวนเส้นเลือก</span>
+                            <span id="pathScopeBadge" class="mono" style="font-size:10.5px;color:var(--text-secondary)">1 วงต่อรอบ</span>
                         </div>
 
-                        <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl panel-subtle border">
-                            <button type="button" id="pathMode_freehand" onclick="setPathMode('freehand')"
-                                class="py-1.5 px-1 rounded-xl bg-[#E11D48] text-white font-semibold text-[11px] flex flex-col items-center gap-0.5 shadow-xs transition cursor-pointer">
-                                <i class="fa-solid fa-signature text-xs"></i>
-                                <span>เส้นอิสระ</span>
+                        <div class="seg-bar cols-2">
+                            <button type="button" id="pathScope_single" onclick="setPathScopeMode('single')" class="seg-btn is-active">
+                                <i class="fa-regular fa-circle"></i><span>1 วง (Single)</span>
                             </button>
-                            <button type="button" id="pathMode_magnetic" onclick="setPathMode('magnetic')"
-                                class="py-1.5 px-1 rounded-xl text-slate-600 dark:text-zinc-300 font-semibold text-[11px] flex flex-col items-center gap-0.5 transition cursor-pointer">
-                                <i class="fa-solid fa-magnet text-xs"></i>
-                                <span>แม่เหล็ก</span>
-                            </button>
-                            <button type="button" id="pathMode_polygonal" onclick="setPathMode('polygonal')"
-                                class="py-1.5 px-1 rounded-xl text-slate-600 dark:text-zinc-300 font-semibold text-[11px] flex flex-col items-center gap-0.5 transition cursor-pointer">
-                                <i class="fa-solid fa-draw-polygon text-xs"></i>
-                                <span>เส้นตรง</span>
+                            <button type="button" id="pathScope_multi" onclick="setPathScopeMode('multi')" class="seg-btn">
+                                <i class="fa-solid fa-layer-group"></i><span>หลายวง (Multi)</span>
                             </button>
                         </div>
 
-                        <div id="pathModeHintBox"
-                            class="p-2.5 rounded-xl panel-subtle border space-y-1 text-[11px] text-slate-600 dark:text-zinc-300 leading-relaxed">
-                            <p><span
-                                    class="inline-block w-2 h-2 rounded-full bg-[#E11D48] mr-1.5"></span><strong>เส้นอิสระ:</strong>
-                                ลากเส้นลื่นๆ เป็นวงกลมหรือรูปทรงโค้ง ระบบจะจัดจุดดัดโค้งสมมาตรให้อัตโนมัติ</p>
+                        <div class="seg-bar cols-3">
+                            <button type="button" id="pathMode_freehand" onclick="setPathMode('freehand')" class="seg-btn is-col is-active">
+                                <i class="fa-solid fa-signature"></i><span>เส้นอิสระ</span>
+                            </button>
+                            <button type="button" id="pathMode_magnetic" onclick="setPathMode('magnetic')" class="seg-btn is-col">
+                                <i class="fa-solid fa-magnet"></i><span>แม่เหล็ก</span>
+                            </button>
+                            <button type="button" id="pathMode_polygonal" onclick="setPathMode('polygonal')" class="seg-btn is-col">
+                                <i class="fa-solid fa-draw-polygon"></i><span>เส้นตรง</span>
+                            </button>
                         </div>
 
-                        <div id="pathActiveActions" class="hidden space-y-1.5">
-                            <button type="button" id="btnCloseDraftPath" onclick="commitDraftPath(true)"
-                                class="hidden w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
-                                <i class="fa-solid fa-check-circle"></i>
-                                <span>ปิดเส้น (Close Path)</span>
+                        <div id="pathModeHintBox" class="panel-box panel-hint">
+                            <p style="margin:0"><strong>เส้นอิสระ:</strong> ลากเส้นลื่น ๆ รอบวัตถุ ระบบจะจัดจุดดัดโค้งสมมาตรให้อัตโนมัติ</p>
+                        </div>
+
+                        <div id="pathActiveActions" class="hidden" style="display:flex;flex-direction:column;gap:7px">
+                            <button type="button" id="btnCloseDraftPath" onclick="commitDraftPath(true)" class="btn btn-tool btn-sm btn-block hidden">
+                                <i class="fa-solid fa-circle-check"></i><span>ปิดเส้น (Close Path)</span>
                             </button>
-                            <div class="grid grid-cols-2 gap-1.5">
-                                <button type="button" onclick="undoLastPathPoint()"
-                                    class="py-1.5 px-2 rounded-xl panel-subtle border hover:border-[#E11D48] font-medium text-[11px] flex items-center justify-center gap-1 cursor-pointer">
-                                    <i class="fa-solid fa-delete-left text-[#E11D48]"></i>
-                                    <span>ถอย 1 จุด</span>
+                            <div class="grid-2">
+                                <button type="button" onclick="undoLastPathPoint()" class="btn btn-secondary btn-sm">
+                                    <i class="fa-solid fa-delete-left" style="color:var(--tool-accent)"></i><span>ถอย 1 จุด</span>
                                 </button>
-                                <button type="button" onclick="cancelActiveDraftPath(true)"
-                                    class="py-1.5 px-2 rounded-xl panel-subtle border hover:border-[#E11D48] font-medium text-[11px] flex items-center justify-center gap-1 cursor-pointer">
-                                    <i class="fa-solid fa-xmark text-slate-500"></i>
-                                    <span>ยกเลิกที่ลาก</span>
+                                <button type="button" onclick="cancelActiveDraftPath(true)" class="btn btn-secondary btn-sm">
+                                    <i class="fa-solid fa-xmark"></i><span>ยกเลิกที่ลาก</span>
                                 </button>
                             </div>
                         </div>
 
-                        <div id="pathClosedPanel"
-                            class="hidden p-2.5 rounded-2xl border-2 border-[#E11D48]/50 bg-[#E11D48]/5 space-y-2">
-                            <div
-                                class="p-2 rounded-xl panel-surface border text-[10px] text-slate-600 dark:text-zinc-300 space-y-0.5">
-                                <div class="font-bold text-[#E11D48]"><i
-                                        class="fa-solid fa-bezier-curve mr-1"></i>ดัดเส้นได้อิสระ:</div>
-                                <div>• ลาก <strong>จุดสีแดง</strong> เพื่อย้ายหมุด / ดับเบิลคลิกเพื่อลบ</div>
-                                <div>• ลาก <strong>จุดสีฟ้า</strong> เพื่อดัดโค้ง /
-                                    ดับเบิลคลิกเพื่อคืนเส้นตรงหรือเพิ่มหมุด</div>
+                        <div id="pathClosedPanel" class="panel-box is-highlight hidden">
+                            <div class="panel-hint" style="font-size:11px">
+                                <strong style="color:var(--tool-accent)"><i class="fa-solid fa-bezier-curve"></i> ดัดเส้นได้อิสระ:</strong><br>
+                                • ลากจุดหมุดเพื่อย้าย / ดับเบิลคลิกเพื่อลบ<br>
+                                • ลากจุดกลางเพื่อดัดโค้ง / ดับเบิลคลิกคืนเส้นตรง
                             </div>
-
-                            <div class="font-mono text-[10px] font-bold text-[#E11D48] uppercase">
-                                เลือกคำสั่งตัดพื้นที่:
+                            <button type="button" onclick="applyClosedPathAction('keep_inside')" class="btn btn-tool btn-sm btn-block">
+                                <i class="fa-solid fa-user-check"></i><span>เอานอกเส้นออกหมด</span>
+                            </button>
+                            <button type="button" onclick="applyClosedPathAction('erase_inside')" class="btn btn-secondary btn-sm btn-block">
+                                <i class="fa-solid fa-scissors"></i><span>เอาในเส้นออกหมด</span>
+                            </button>
+                            <button type="button" onclick="applyClosedPathAction('restore_inside')" class="btn btn-secondary btn-sm btn-block">
+                                <i class="fa-solid fa-wand-sparkles" style="color:var(--color-success)"></i><span>กู้คืนในเส้น</span>
+                            </button>
+                            <div class="grid-2">
+                                <button type="button" onclick="convertPathsToSelection('replace')" class="btn btn-secondary btn-sm">
+                                    <i class="fa-solid fa-object-group" style="color:var(--tool-accent)"></i><span>ส่งเป็นพื้นที่เลือก</span>
+                                </button>
+                                <button type="button" onclick="convertPathsToSelection('add')" class="btn btn-secondary btn-sm">
+                                    <i class="fa-solid fa-plus" style="color:var(--tool-accent)"></i><span>รวมเข้าพื้นที่เลือก</span>
+                                </button>
                             </div>
-                            <button type="button" onclick="applyClosedPathAction('keep_inside')"
-                                class="w-full py-2 px-3 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
-                                <span>👤 เอานอกเส้นออกหมด</span>
-                            </button>
-                            <button type="button" onclick="applyClosedPathAction('erase_inside')"
-                                class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-zinc-700 dark:hover:bg-zinc-600 text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
-                                <span>✂️ เอาในเส้นออกหมด</span>
-                            </button>
-                            <button type="button" onclick="applyClosedPathAction('restore_inside')"
-                                class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
-                                <span>✨ กู้คืนในเส้น</span>
-                            </button>
-                            <button type="button" onclick="clearAllPaths(true)"
-                                class="w-full py-1.5 px-3 rounded-xl panel-surface border hover:border-[#E11D48] text-[11px] font-medium cursor-pointer">
-                                ล้างเส้นทั้งหมด (Esc)
-                            </button>
+                            <button type="button" onclick="clearAllPaths(true)" class="btn btn-ghost btn-sm btn-block">ล้างเส้นทั้งหมด (Esc)</button>
                         </div>
                     </div>
 
-                    <!-- TOOL 4: QUICK MASK SELECTION BRUSH & SMART OBJECT TAP -->
-                    <div id="panel_selectmask" class="hidden space-y-3">
-                        <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E11D48]">
-                            Quick Mask &amp; Smart Object Tap
-                        </div>
+                    <!-- TOOL 4: QUICK MASK & SMART OBJECT TAP -->
+                    <div id="panel_selectmask" class="tool-panel hidden">
+                        <div class="panel-eyebrow">จิ้มเลือกวัตถุ &amp; ระบายพื้นที่</div>
 
-                        <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl panel-subtle border">
-                            <button type="button" id="selBrushMode_smart" onclick="setSelectionBrushMode('smart')"
-                                class="py-1.5 px-1 rounded-xl bg-[#E11D48] text-white font-semibold text-[10px] flex flex-col items-center gap-0.5 shadow-xs transition cursor-pointer">
-                                <i class="fa-solid fa-wand-sparkles text-xs"></i>
-                                <span>จิ้มเลือกวัตถุ</span>
+                        <div class="seg-bar cols-3">
+                            <button type="button" id="selBrushMode_smart" onclick="setSelectionBrushMode('smart')" class="seg-btn is-col is-active">
+                                <i class="fa-solid fa-wand-sparkles"></i><span>จิ้มเลือกวัตถุ</span>
                             </button>
-                            <button type="button" id="selBrushMode_add" onclick="setSelectionBrushMode('add')"
-                                class="py-1.5 px-1 rounded-xl text-slate-600 dark:text-zinc-300 font-semibold text-[10px] flex flex-col items-center gap-0.5 transition cursor-pointer">
-                                <i class="fa-solid fa-plus text-xs"></i>
-                                <span>ระบายเพิ่ม</span>
+                            <button type="button" id="selBrushMode_add" onclick="setSelectionBrushMode('add')" class="seg-btn is-col">
+                                <i class="fa-solid fa-plus"></i><span>ระบายเพิ่ม</span>
                             </button>
-                            <button type="button" id="selBrushMode_sub" onclick="setSelectionBrushMode('sub')"
-                                class="py-1.5 px-1 rounded-xl text-slate-600 dark:text-zinc-300 font-semibold text-[10px] flex flex-col items-center gap-0.5 transition cursor-pointer">
-                                <i class="fa-solid fa-minus text-xs"></i>
-                                <span>ลบส่วนที่ระบาย</span>
+                            <button type="button" id="selBrushMode_sub" onclick="setSelectionBrushMode('sub')" class="seg-btn is-col">
+                                <i class="fa-solid fa-minus"></i><span>ลบที่ระบาย</span>
                             </button>
                         </div>
 
-                        <div id="selSmartToleranceBox" class="p-2.5 rounded-2xl panel-subtle border space-y-1.5">
-                            <div class="flex items-center justify-between">
-                                <span
-                                    class="font-mono text-[10px] font-semibold text-slate-500 dark:text-zinc-400">ความไวจับขอบ
-                                    (TOLERANCE)</span>
-                                <span id="selToleranceLabel"
-                                    class="font-mono text-[11px] font-bold text-[#E11D48]">45</span>
-                            </div>
-                            <input type="range" id="selToleranceSlider" min="10" max="110" value="45"
-                                oninput="onSelectionToleranceChange(this.value)"
-                                class="w-full accent-[#E11D48] cursor-pointer">
-                            <p class="text-[10px] text-slate-500 dark:text-zinc-400 leading-snug">
-                                คลิก/แตะ 1 ทีบนตัววัตถุเพื่อคลุมเฉพาะวัตถุชิ้นนั้น (คลิกเพิ่มเพื่อรวมหลายส่วนได้)
-                            </p>
-                        </div>
-
-                        <div id="selBrushSizeBox" class="hidden p-2.5 rounded-2xl panel-subtle border space-y-1.5">
-                            <div class="flex items-center justify-between">
-                                <span
-                                    class="font-mono text-[10px] font-semibold text-slate-500 dark:text-zinc-400">ขนาดแปรงระบาย
-                                    (SIZE) [ ]</span>
-                                <span id="selBrushSizeLabel"
-                                    class="font-mono text-[11px] font-bold text-[#E11D48]">48px</span>
-                            </div>
-                            <input type="range" id="selBrushSizeSlider" min="8" max="150" value="48"
-                                oninput="onSelectionBrushSizeChange(this.value)"
-                                class="w-full accent-[#E11D48] cursor-pointer">
-                        </div>
-
-                        <div class="p-2.5 rounded-2xl panel-subtle border space-y-2">
-                            <div>
-                                <div class="flex items-center justify-between mb-1">
-                                    <span
-                                        class="font-mono text-[10px] font-semibold text-slate-500 dark:text-zinc-400">ความฟุ้งขอบ
-                                        (FEATHER)</span>
-                                    <span id="selFeatherLabel"
-                                        class="font-mono text-[11px] font-bold text-[#E11D48]">0px</span>
+                        <div id="selSmartToleranceBox" class="panel-box">
+                            <div class="slider-row">
+                                <div class="slider-head">
+                                    <span>ความไวจับขอบ (Tolerance)</span>
+                                    <span id="selToleranceLabel" class="slider-val">45</span>
                                 </div>
-                                <input type="range" id="selFeatherSlider" min="0" max="10" step="1" value="0"
-                                    oninput="onSelectionFeatherChange(this.value)"
-                                    class="w-full accent-[#E11D48] cursor-pointer">
+                                <input type="range" id="selToleranceSlider" class="field-range" min="10" max="110" value="45"
+                                    oninput="onSelectionToleranceChange(this.value)">
                             </div>
+                            <div class="panel-hint" style="font-size:11px">คลิก 1 ทีบนตัววัตถุเพื่อคลุมเฉพาะชิ้นนั้น (คลิกเพิ่มเพื่อรวมหลายส่วนได้)</div>
+                        </div>
 
-                            <button type="button" onclick="invertSelectionMask()"
-                                class="w-full py-1.5 px-2.5 rounded-xl panel-surface border hover:border-[#E11D48] text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
-                                <i class="fa-solid fa-repeat text-[#E11D48]"></i>
-                                <span>🔄 กลับด้านที่เลือก (Invert)</span>
+                        <div id="selBrushSizeBox" class="panel-box hidden">
+                            <div class="slider-row">
+                                <div class="slider-head">
+                                    <span>ขนาดแปรงระบาย [ ]</span>
+                                    <span id="selBrushSizeLabel" class="slider-val">48px</span>
+                                </div>
+                                <input type="range" id="selBrushSizeSlider" class="field-range" min="8" max="150" value="48"
+                                    oninput="onSelectionBrushSizeChange(this.value)">
+                            </div>
+                        </div>
+
+                        <div class="panel-box">
+                            <div class="slider-row">
+                                <div class="slider-head">
+                                    <span>ความฟุ้งขอบ (Feather)</span>
+                                    <span id="selFeatherLabel" class="slider-val">0px</span>
+                                </div>
+                                <input type="range" id="selFeatherSlider" class="field-range" min="0" max="10" step="1" value="0"
+                                    oninput="onSelectionFeatherChange(this.value)">
+                            </div>
+                            <button type="button" onclick="invertSelectionMask()" class="btn btn-secondary btn-sm btn-block">
+                                <i class="fa-solid fa-repeat" style="color:var(--tool-accent)"></i><span>กลับด้านพื้นที่เลือก (Invert)</span>
+                            </button>
+                            <button type="button" onclick="loadCurrentMaskAsSelection()" class="btn btn-secondary btn-sm btn-block">
+                                <i class="fa-solid fa-vector-square" style="color:var(--tool-accent)"></i><span>ดึงขอบวัตถุปัจจุบันเป็นพื้นที่เลือก</span>
                             </button>
                         </div>
 
-                        <div class="p-2.5 rounded-2xl panel-subtle border space-y-1.5">
-                            <div class="font-mono text-[10px] font-bold text-slate-500 dark:text-zinc-400 uppercase">
-                                คำสั่งสำหรับพื้นที่ที่เลือก:
+                        <div class="panel-box is-highlight">
+                            <div class="panel-hint" style="font-size:11px">
+                                <strong style="color:var(--tool-accent)"><i class="fa-solid fa-link"></i> ส่งต่อให้เครื่องมืออื่นได้ทันที:</strong>
+                                ระบายเลือกไว้แล้วสลับไปใช้ AI ลบต่อ, ยางลบ หรือดูดสีได้โดยไม่ถูกล้างทิ้ง
                             </div>
-                            <button type="button" onclick="applySelectionMaskAction('keep_inside')"
-                                class="w-full py-2 px-3 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
-                                <span>👤 เอานอกที่ระบายออกหมด</span>
+                            <button type="button" onclick="requestToolSwitch('ai')" class="btn btn-tool btn-sm btn-block">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i><span>ส่งพื้นที่นี้ไปใช้ AI ลบต่อ</span>
                             </button>
-                            <button type="button" onclick="applySelectionMaskAction('erase_inside')"
-                                class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-zinc-700 dark:hover:bg-zinc-600 text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
-                                <span>✂️ เอาในที่ระบายออกหมด</span>
+                            <div class="grid-2">
+                                <button type="button" onclick="requestToolSwitch('brush')" class="btn btn-secondary btn-sm">
+                                    <i class="fa-solid fa-eraser" style="color:var(--tool-accent)"></i><span>ใช้ยางลบในกรอบ</span>
+                                </button>
+                                <button type="button" onclick="requestToolSwitch('eyedropper')" class="btn btn-secondary btn-sm">
+                                    <i class="fa-solid fa-eye-dropper" style="color:var(--tool-accent)"></i><span>ดูดสีในกรอบ</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="panel-box">
+                            <button type="button" onclick="applySelectionMaskAction('keep_inside')" class="btn btn-secondary btn-sm btn-block">
+                                <i class="fa-solid fa-user-check" style="color:var(--tool-accent)"></i><span>เอานอกที่ระบายออกหมด</span>
                             </button>
-                            <button type="button" onclick="applySelectionMaskAction('restore_inside')"
-                                class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
-                                <span>✨ กู้คืนในที่ระบาย</span>
+                            <button type="button" onclick="applySelectionMaskAction('erase_inside')" class="btn btn-secondary btn-sm btn-block">
+                                <i class="fa-solid fa-scissors"></i><span>เอาในที่ระบายออกหมด</span>
                             </button>
-                            <button type="button" onclick="clearSelectionMaskOverlay(true)"
-                                class="w-full py-1.5 px-3 rounded-xl panel-surface border hover:border-[#E11D48] text-[11px] font-medium cursor-pointer">
-                                ล้างที่ระบาย (Clear)
+                            <button type="button" onclick="applySelectionMaskAction('restore_inside')" class="btn btn-secondary btn-sm btn-block">
+                                <i class="fa-solid fa-wand-sparkles" style="color:var(--color-success)"></i><span>กู้คืนในที่ระบาย</span>
                             </button>
+                            <button type="button" onclick="clearSelectionMaskOverlay(true)" class="btn btn-ghost btn-sm btn-block">ล้างพื้นที่ที่ระบาย (Ctrl+D)</button>
                         </div>
                     </div>
 
                     <!-- TOOL 5: DIRECT ERASE & RESTORE BRUSH -->
-                    <div id="panel_brush" class="hidden space-y-3">
-                        <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E11D48]">
-                            Precision Erase &amp; Restore Brush
-                        </div>
+                    <div id="panel_brush" class="tool-panel hidden">
+                        <div class="panel-eyebrow">ยางลบ &amp; พู่กันกู้คืนภาพ</div>
 
-                        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl panel-subtle border">
-                            <button type="button" id="brushMode_erase" onclick="setBrushMode('erase')"
-                                class="py-2 px-2 rounded-xl bg-[#E11D48] text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer">
-                                <i class="fa-solid fa-eraser"></i>
-                                <span>ลบออก (X)</span>
-                            </button>
-                            <button type="button" id="brushMode_restore" onclick="setBrushMode('restore')"
-                                class="py-2 px-2 rounded-xl text-slate-600 dark:text-zinc-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
-                                <i class="fa-solid fa-paintbrush"></i>
-                                <span>กู้คืน (X)</span>
-                            </button>
-                        </div>
-
-                        <div class="p-2.5 rounded-2xl panel-subtle border space-y-3">
-                            <div>
-                                <div class="flex items-center justify-between mb-1">
-                                    <span
-                                        class="font-mono text-[10px] font-semibold text-slate-500 dark:text-zinc-400">BRUSH
-                                        SIZE (ขนาด) [ ]</span>
-                                    <span id="brushSizeLabel"
-                                        class="font-mono text-[11px] font-bold text-[#E11D48]">36px</span>
-                                </div>
-                                <input type="range" id="brushSizeSlider" min="4" max="120" value="36"
-                                    oninput="onBrushSettingChange('size', this.value)"
-                                    class="w-full accent-[#E11D48] cursor-pointer">
+                        <div id="brushSelectionLockNotice" class="panel-box is-highlight hidden" style="gap:6px">
+                            <div style="font-size:11.5px;font-weight:800;color:var(--tool-accent)">
+                                <i class="fa-solid fa-lock" style="margin-right:5px"></i>ล็อกการระบายเฉพาะในกรอบพื้นที่เลือก
                             </div>
+                            <div class="panel-hint" style="font-size:11px">แปรงจะไม่ล้นออกนอกกรอบสีแดง กด Ctrl+D หากต้องการระบายอิสระทั้งภาพ</div>
+                        </div>
 
-                            <div>
-                                <div class="flex items-center justify-between mb-1">
-                                    <span
-                                        class="font-mono text-[10px] font-semibold text-slate-500 dark:text-zinc-400">HARDNESS
-                                        (ความคมขอบ)</span>
-                                    <span id="brushHardnessLabel"
-                                        class="font-mono text-[11px] font-bold text-[#E11D48]">75%</span>
+                        <div class="seg-bar cols-2">
+                            <button type="button" id="brushMode_erase" onclick="setBrushMode('erase')" class="seg-btn is-active">
+                                <i class="fa-solid fa-eraser"></i><span>ลบออก (X)</span>
+                            </button>
+                            <button type="button" id="brushMode_restore" onclick="setBrushMode('restore')" class="seg-btn">
+                                <i class="fa-solid fa-paintbrush"></i><span>กู้คืน (X)</span>
+                            </button>
+                        </div>
+
+                        <div class="panel-box">
+                            <div class="slider-row">
+                                <div class="slider-head">
+                                    <span>ขนาดแปรง (Brush Size) [ ]</span>
+                                    <span id="brushSizeLabel" class="slider-val">36px</span>
                                 </div>
-                                <input type="range" id="brushHardnessSlider" min="0" max="100" value="75"
-                                    oninput="onBrushSettingChange('hardness', this.value)"
-                                    class="w-full accent-[#E11D48] cursor-pointer">
+                                <input type="range" id="brushSizeSlider" class="field-range" min="4" max="120" value="36"
+                                    oninput="onBrushSettingChange('size', this.value)">
+                            </div>
+                            <div class="slider-row">
+                                <div class="slider-head">
+                                    <span>ความคมขอบ (Hardness)</span>
+                                    <span id="brushHardnessLabel" class="slider-val">75%</span>
+                                </div>
+                                <input type="range" id="brushHardnessSlider" class="field-range" min="0" max="100" value="75"
+                                    oninput="onBrushSettingChange('hardness', this.value)">
                             </div>
                         </div>
 
-                        <p id="brushHintText" class="text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed">
-                            ระบายลบส่วนเกินหรือเศษพื้นหลังให้โปร่งใส ปรับ <strong>Hardness ต่ำ</strong>
-                            เพื่อให้ขอบฟุ้งเนียนกลืนกับเส้นผม
+                        <p id="brushHintText" class="panel-hint" style="margin:0">
+                            ระบายลบส่วนเกินหรือเศษพื้นหลังให้โปร่งใส ปรับ <strong>ความคมขอบต่ำ</strong> เพื่อให้ขอบฟุ้งเนียน
                         </p>
                     </div>
 
-                    <!-- TOOL 6: EYEDROPPER COLOR ERASE -->
-                    <div id="panel_eyedropper" class="hidden space-y-3">
-                        <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E11D48]">
-                            Eyedropper Color-Key Erase
+                    <!-- TOOL 6: EYEDROPPER COLOR-KEY ERASE -->
+                    <div id="panel_eyedropper" class="tool-panel hidden">
+                        <div class="panel-eyebrow">ดูดสีลบเฉพาะสี (Color-Key)</div>
+
+                        <div id="eyedropperSelectionLockNotice" class="panel-box is-highlight hidden" style="gap:6px">
+                            <div style="font-size:11.5px;font-weight:800;color:var(--tool-accent)">
+                                <i class="fa-solid fa-lock" style="margin-right:5px"></i>ดูดสีลบเฉพาะในกรอบพื้นที่เลือก
+                            </div>
+                            <div class="panel-hint" style="font-size:11px">ปลอดภัย 100% ไม่กระทบสีเดียวกันนอกกรอบพื้นที่เลือก</div>
                         </div>
 
-                        <div class="p-3 rounded-2xl panel-subtle border flex items-center gap-3">
-                            <div id="eyedropperColorSwatch"
-                                class="w-10 h-10 rounded-xl border border-slate-300 dark:border-zinc-700 shrink-0 shadow-inner"
-                                style="background-color: #FFFFFF;"></div>
-                            <div class="min-w-0">
-                                <div id="eyedropperHexLabel" class="font-mono text-xs font-bold">#FFFFFF</div>
-                                <div class="text-[10px] text-slate-500 dark:text-zinc-400">
-                                    คลิกดูดสีบนภาพเพื่อลบสีนั้นออก</div>
+                        <div class="panel-box" style="flex-direction:row;align-items:center;gap:12px">
+                            <div id="eyedropperColorSwatch" class="ey-swatch-preview" style="background-color:#FFFFFF"></div>
+                            <div style="min-width:0">
+                                <div id="eyedropperHexLabel" class="mono" style="font-weight:800;font-size:13px">#FFFFFF</div>
+                                <div style="font-size:11px;color:var(--text-secondary)">คลิกจิ้มสีบนภาพเพื่อลบสีนั้นออก</div>
                             </div>
                         </div>
 
-                        <div class="p-2.5 rounded-2xl panel-subtle border space-y-2.5">
-                            <div>
-                                <div class="flex items-center justify-between mb-1">
-                                    <span
-                                        class="font-mono text-[10px] font-semibold text-slate-500 dark:text-zinc-400">ความกว้างช่วงสี
-                                        (TOLERANCE)</span>
-                                    <span id="eyedropperTolLabel"
-                                        class="font-mono text-[11px] font-bold text-[#E11D48]">38</span>
+                        <div class="panel-box">
+                            <div class="slider-row">
+                                <div class="slider-head">
+                                    <span>ความกว้างช่วงสี (Tolerance)</span>
+                                    <span id="eyedropperTolLabel" class="slider-val">38</span>
                                 </div>
-                                <input type="range" id="eyedropperTolSlider" min="5" max="110" value="38"
-                                    oninput="onEyedropperTolChange(this.value)"
-                                    class="w-full accent-[#E11D48] cursor-pointer">
+                                <input type="range" id="eyedropperTolSlider" class="field-range" min="5" max="110" value="38"
+                                    oninput="onEyedropperTolChange(this.value)">
                             </div>
-
-                            <label class="flex items-center justify-between gap-2 cursor-pointer pt-1">
-                                <span class="text-[11px] font-semibold">ลบเฉพาะพื้นที่ติดกัน (Contiguous)</span>
-                                <input type="checkbox" id="eyedropperContiguousToggle" checked
-                                    onchange="state.eyedropper.contiguous = this.checked"
-                                    class="w-4 h-4 accent-[#E11D48] rounded cursor-pointer">
+                            <label class="lux-switch-row">
+                                <span>ลบเฉพาะพื้นที่ติดกัน (Contiguous)</span>
+                                <span class="lux-switch">
+                                    <input type="checkbox" id="eyedropperContiguousToggle" checked onchange="setEyedropperContiguous(this.checked)">
+                                    <span class="lux-switch-track"></span>
+                                </span>
                             </label>
                         </div>
 
-                        <p class="text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed">
-                            คลิกจิ้มลงบนสีพื้นหลังที่ต้องการลบ ระบบจะใช้ <strong>Inverse Alpha Unmixing</strong>
-                            ถอดสีนั้นออกจากขอบภาพอย่างเนียนตา
+                        <p class="panel-hint" style="margin:0">
+                            คลิกจิ้มลงบนสีพื้นหลังที่ต้องการลบ ระบบใช้ <strong>Inverse Alpha Unmixing</strong> ถอดสีนั้นออกจากขอบภาพอย่างเนียนตา
                         </p>
                     </div>
 
-                    <!-- TOOL 7: STICKER OUTLINE & DROP SHADOW EFFECTS -->
-                    <div id="panel_effects" class="hidden space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E11D48]">
-                                Sticker Outline &amp; Shadow
-                            </span>
-                            <button type="button" onclick="resetStickerEffects()"
-                                class="text-[10px] font-mono font-semibold text-slate-500 hover:text-[#E11D48] cursor-pointer">
-                                รีเซ็ตเอฟเฟกต์
-                            </button>
+                    <!-- TOOL 7: STICKER OUTLINE & DROP SHADOW -->
+                    <div id="panel_effects" class="tool-panel hidden">
+                        <div class="panel-row-between">
+                            <span class="panel-eyebrow">ขอบสติกเกอร์ &amp; เงาตกกระทบ</span>
+                            <button type="button" onclick="resetStickerEffects()" class="btn btn-ghost btn-sm">รีเซ็ตเอฟเฟกต์</button>
                         </div>
 
-                        <!-- Die-Cut Sticker Outline Section -->
-                        <div class="p-2.5 rounded-2xl panel-subtle border space-y-2.5">
-                            <div class="flex items-center justify-between">
-                                <span class="font-semibold text-[11px] flex items-center gap-1.5">
-                                    <i class="fa-regular fa-circle-dot text-[#E11D48]"></i>
-                                    <span>ขอบสติกเกอร์ (Sticker Stroke)</span>
-                                </span>
-                                <span id="effectOutlineWidthLabel"
-                                    class="font-mono text-[11px] font-bold text-[#E11D48]">0px</span>
+                        <div class="panel-box">
+                            <div class="slider-row">
+                                <div class="slider-head">
+                                    <span>ความหนาขอบสติกเกอร์</span>
+                                    <span id="effectOutlineWidthLabel" class="slider-val">0px</span>
+                                </div>
+                                <input type="range" id="effectOutlineWidthSlider" class="field-range" min="0" max="40" step="1" value="0"
+                                    oninput="onEffectChange('outlineWidth', this.value)" onchange="pushMaskSnapshot(false)">
                             </div>
-
-                            <input type="range" id="effectOutlineWidthSlider" min="0" max="40" step="1" value="0"
-                                oninput="onEffectChange('outlineWidth', this.value)" onchange="pushMaskSnapshot(false)"
-                                class="w-full accent-[#E11D48] cursor-pointer">
-
-                            <div class="flex items-center justify-between gap-2 pt-0.5">
-                                <span class="text-[10px] font-mono text-slate-500 dark:text-zinc-400">สีขอบ:</span>
-                                <div class="flex items-center gap-1.5">
-                                    <button type="button" onclick="onEffectChange('outlineColor', '#FFFFFF')"
-                                        class="w-5 h-5 rounded-full bg-white border border-slate-300 shadow-xs cursor-pointer"
-                                        title="สีขาว"></button>
-                                    <button type="button" onclick="onEffectChange('outlineColor', '#09090B')"
-                                        class="w-5 h-5 rounded-full bg-[#09090B] border border-zinc-600 shadow-xs cursor-pointer"
-                                        title="สีดำ"></button>
-                                    <button type="button" onclick="onEffectChange('outlineColor', '#E11D48')"
-                                        class="w-5 h-5 rounded-full bg-[#E11D48] border border-rose-300 shadow-xs cursor-pointer"
-                                        title="สีแดง Crimson"></button>
-                                    <button type="button" onclick="onEffectChange('outlineColor', '#FACC15')"
-                                        class="w-5 h-5 rounded-full bg-[#FACC15] border border-amber-300 shadow-xs cursor-pointer"
-                                        title="สีเหลืองทอง"></button>
-                                    <label
-                                        class="w-6 h-5 rounded-full border border-slate-400 overflow-hidden relative cursor-pointer"
-                                        style="background: conic-gradient(#E11D48, #F59E0B, #10B981, #3B82F6, #E11D48);"
-                                        title="เลือกสีขอบเอง">
-                                        <input type="color" id="effectOutlineColorInput" value="#FFFFFF"
-                                            oninput="onEffectChange('outlineColor', this.value)"
-                                            class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
+                            <div class="panel-row-between">
+                                <span style="font-size:11.5px;font-weight:700;color:var(--text-secondary)">สีขอบสติกเกอร์:</span>
+                                <div class="swatch-row">
+                                    <button type="button" onclick="onEffectChange('outlineColor', '#FFFFFF')" class="swatch-dot" style="background:#FFFFFF" title="สีขาว"></button>
+                                    <button type="button" onclick="onEffectChange('outlineColor', '#09090B')" class="swatch-dot" style="background:#09090B" title="สีดำ"></button>
+                                    <button type="button" onclick="onEffectChange('outlineColor', '#0D9488')" class="swatch-dot" style="background:#0D9488" title="สีเขียว Teal"></button>
+                                    <button type="button" onclick="onEffectChange('outlineColor', '#FACC15')" class="swatch-dot" style="background:#FACC15" title="สีเหลืองทอง"></button>
+                                    <label class="swatch-dot" style="background:conic-gradient(#0D9488,#F59E0B,#E11D48,#3B82F6,#0D9488)" title="เลือกสีขอบเอง">
+                                        <input type="color" id="effectOutlineColorInput" value="#FFFFFF" oninput="onEffectChange('outlineColor', this.value)">
                                     </label>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Drop Shadow Section -->
-                        <div class="p-2.5 rounded-2xl panel-subtle border space-y-2.5">
-                            <div class="flex items-center justify-between">
-                                <span class="font-semibold text-[11px] flex items-center gap-1.5">
-                                    <i class="fa-solid fa-clone text-[#E11D48]"></i>
-                                    <span>เงาตกกระทบ (Drop Shadow)</span>
-                                </span>
-                                <span id="effectShadowBlurLabel"
-                                    class="font-mono text-[11px] font-bold text-[#E11D48]">0px</span>
-                            </div>
-
-                            <div>
-                                <div class="flex items-center justify-between mb-1">
-                                    <span class="font-mono text-[10px] text-slate-500 dark:text-zinc-400">ความฟุ้งเงา
-                                        (BLUR)</span>
+                        <div class="panel-box">
+                            <div class="slider-row">
+                                <div class="slider-head">
+                                    <span>ความฟุ้งเงา (Shadow Blur)</span>
+                                    <span id="effectShadowBlurLabel" class="slider-val">0px</span>
                                 </div>
-                                <input type="range" id="effectShadowBlurSlider" min="0" max="50" step="1" value="0"
-                                    oninput="onEffectChange('shadowBlur', this.value)"
-                                    onchange="pushMaskSnapshot(false)" class="w-full accent-[#E11D48] cursor-pointer">
+                                <input type="range" id="effectShadowBlurSlider" class="field-range" min="0" max="50" step="1" value="0"
+                                    oninput="onEffectChange('shadowBlur', this.value)" onchange="pushMaskSnapshot(false)">
                             </div>
-
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <div class="flex items-center justify-between mb-0.5">
-                                        <span class="font-mono text-[9px] text-slate-500 dark:text-zinc-400">แกน
-                                            X</span>
-                                        <span id="effectShadowXLabel"
-                                            class="font-mono text-[10px] font-bold text-[#E11D48]">0</span>
-                                    </div>
-                                    <input type="range" id="effectShadowXSlider" min="-40" max="40" step="1" value="0"
-                                        oninput="onEffectChange('shadowX', this.value)"
-                                        onchange="pushMaskSnapshot(false)"
-                                        class="w-full accent-[#E11D48] cursor-pointer">
+                            <div class="grid-2">
+                                <div class="slider-row">
+                                    <div class="slider-head"><span>เยื้องซ้าย-ขวา</span><span id="effectShadowXLabel" class="slider-val">0</span></div>
+                                    <input type="range" id="effectShadowXSlider" class="field-range" min="-40" max="40" step="1" value="0"
+                                        oninput="onEffectChange('shadowX', this.value)" onchange="pushMaskSnapshot(false)">
                                 </div>
-                                <div>
-                                    <div class="flex items-center justify-between mb-0.5">
-                                        <span class="font-mono text-[9px] text-slate-500 dark:text-zinc-400">แกน
-                                            Y</span>
-                                        <span id="effectShadowYLabel"
-                                            class="font-mono text-[10px] font-bold text-[#E11D48]">12</span>
-                                    </div>
-                                    <input type="range" id="effectShadowYSlider" min="-40" max="40" step="1" value="12"
-                                        oninput="onEffectChange('shadowY', this.value)"
-                                        onchange="pushMaskSnapshot(false)"
-                                        class="w-full accent-[#E11D48] cursor-pointer">
+                                <div class="slider-row">
+                                    <div class="slider-head"><span>เยื้องบน-ล่าง</span><span id="effectShadowYLabel" class="slider-val">12</span></div>
+                                    <input type="range" id="effectShadowYSlider" class="field-range" min="-40" max="40" step="1" value="12"
+                                        oninput="onEffectChange('shadowY', this.value)" onchange="pushMaskSnapshot(false)">
                                 </div>
                             </div>
-
-                            <div>
-                                <div class="flex items-center justify-between mb-0.5">
-                                    <span class="font-mono text-[10px] text-slate-500 dark:text-zinc-400">ความเข้มเงา
-                                        (OPACITY)</span>
-                                    <span id="effectShadowOpacityLabel"
-                                        class="font-mono text-[10px] font-bold text-[#E11D48]">45%</span>
+                            <div class="slider-row">
+                                <div class="slider-head">
+                                    <span>ความเข้มเงา (Opacity)</span>
+                                    <span id="effectShadowOpacityLabel" class="slider-val">45%</span>
                                 </div>
-                                <input type="range" id="effectShadowOpacitySlider" min="0" max="100" step="1" value="45"
-                                    oninput="onEffectChange('shadowOpacity', this.value)"
-                                    onchange="pushMaskSnapshot(false)" class="w-full accent-[#E11D48] cursor-pointer">
+                                <input type="range" id="effectShadowOpacitySlider" class="field-range" min="0" max="100" step="1" value="45"
+                                    oninput="onEffectChange('shadowOpacity', this.value)" onchange="pushMaskSnapshot(false)">
                             </div>
                         </div>
 
-                        <!-- Quick One-Click Presets -->
-                        <div class="grid grid-cols-2 gap-1.5">
-                            <button type="button" onclick="applyEffectPreset('sticker')"
-                                class="py-2 px-2 rounded-xl panel-subtle border hover:border-[#E11D48] font-semibold text-[11px] flex items-center justify-center gap-1 cursor-pointer transition">
-                                <span>🏷️ สติกเกอร์ขอบขาว</span>
+                        <div class="grid-2">
+                            <button type="button" onclick="applyEffectPreset('sticker')" class="btn btn-secondary btn-sm">
+                                <i class="fa-solid fa-tag" style="color:var(--tool-accent)"></i><span>สติกเกอร์ขาว</span>
                             </button>
-                            <button type="button" onclick="applyEffectPreset('product')"
-                                class="py-2 px-2 rounded-xl panel-subtle border hover:border-[#E11D48] font-semibold text-[11px] flex items-center justify-center gap-1 cursor-pointer transition">
-                                <span>📦 เงาสินค้านุ่มนวล</span>
+                            <button type="button" onclick="applyEffectPreset('product')" class="btn btn-secondary btn-sm">
+                                <i class="fa-solid fa-box" style="color:var(--tool-accent)"></i><span>เงาสินค้านุ่ม</span>
                             </button>
                         </div>
                     </div>
 
-                </div>
-            </div>
+                    <!-- TOOL 8: REPLACE BACKGROUND (REAL EXPORT) & COLOR POLISH -->
+                    <div id="panel_backdrop" class="tool-panel hidden">
+                        <div class="panel-row-between">
+                            <span class="panel-eyebrow">เปลี่ยนพื้นหลังจริง (ส่งออกได้)</span>
+                            <button type="button" onclick="resetReplaceBackgroundAndColor()" class="btn btn-ghost btn-sm">รีเซ็ตทั้งหมด</button>
+                        </div>
 
-            <!-- Maximized Center Canvas Stage -->
-            <main id="imageWorkspace" class="stage-bg flex-1 relative overflow-auto min-w-0 select-none flex">
-                <div id="brushCursorRing"></div>
+                        <div class="seg-bar cols-4">
+                            <button type="button" id="repBgMode_transparent" onclick="setReplaceBgMode('transparent')" class="seg-btn is-active">โปร่งใส</button>
+                            <button type="button" id="repBgMode_solid" onclick="setReplaceBgMode('solid')" class="seg-btn">สีล้วน</button>
+                            <button type="button" id="repBgMode_gradient" onclick="setReplaceBgMode('gradient')" class="seg-btn">ไล่เฉด</button>
+                            <button type="button" id="repBgMode_image" onclick="setReplaceBgMode('image')" class="seg-btn">รูปภาพ</button>
+                        </div>
 
-                <!-- Floating Multi-Path Status Pill -->
-                <div id="multiPathPill"
-                    class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-40 bg-white/95 dark:bg-zinc-900/95 text-slate-900 dark:text-slate-100 border border-[#E11D48]/60 shadow-xl rounded-full px-3 py-1.5 flex items-center gap-1.5 text-[11px] font-mono max-w-[calc(100vw-2rem)] overflow-x-auto">
-                    <span id="multiPathSummaryLabel" class="font-bold text-[#E11D48] shrink-0">📌 0 เส้นเลือก:</span>
-                    <div id="multiPathTagsContainer" class="flex items-center gap-1 shrink-0"></div>
-                </div>
+                        <div id="repBgSolidBox" class="panel-box hidden">
+                            <div class="panel-row-between">
+                                <span style="font-size:11.5px;font-weight:700">เลือกสีพื้นหลังจริง</span>
+                                <span id="repBgSolidHex" class="mono" style="font-size:11px;color:var(--tool-accent)">#FFFFFF</span>
+                            </div>
+                            <div class="swatch-row">
+                                <button type="button" onclick="setReplaceBgSolid('#FFFFFF')" class="swatch-dot" style="background:#FFFFFF" title="สีขาว"></button>
+                                <button type="button" onclick="setReplaceBgSolid('#0F172A')" class="swatch-dot" style="background:#0F172A" title="สีดำ Obsidian"></button>
+                                <button type="button" onclick="setReplaceBgSolid('#1D4ED8')" class="swatch-dot" style="background:#1D4ED8" title="สีน้ำเงินติดบัตร"></button>
+                                <button type="button" onclick="setReplaceBgSolid('#E0F2FE')" class="swatch-dot" style="background:#E0F2FE" title="สีฟ้าพาสเทล"></button>
+                                <button type="button" onclick="setReplaceBgSolid('#FEF3C7')" class="swatch-dot" style="background:#FEF3C7" title="สีครีมพาสเทล"></button>
+                                <button type="button" onclick="setReplaceBgSolid('#FCE7F3')" class="swatch-dot" style="background:#FCE7F3" title="สีชมพูพาสเทล"></button>
+                                <label class="swatch-dot" style="background:conic-gradient(#0D9488,#F59E0B,#E11D48,#3B82F6,#0D9488)" title="เลือกสีเอง">
+                                    <input type="color" id="repBgSolidColorInput" value="#FFFFFF" oninput="setReplaceBgSolid(this.value)">
+                                </label>
+                            </div>
+                        </div>
 
-                <!-- Floating Action Bar when Closed Path(s) exist -->
-                <div id="floatingPathMenu"
-                    class="hidden fixed z-40 bg-white/95 dark:bg-zinc-900/95 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-zinc-700 shadow-2xl rounded-2xl p-1.5 flex flex-wrap items-center gap-1.5 text-xs max-w-[calc(100vw-1.5rem)]">
-                    <button type="button" onclick="applyClosedPathAction('keep_inside')"
-                        class="px-3 py-1.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer">
-                        <span>👤 เอานอกเส้นออกหมด</span>
-                    </button>
-                    <button type="button" onclick="applyClosedPathAction('erase_inside')"
-                        class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-zinc-700 dark:hover:bg-zinc-600 text-white font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer">
-                        <span>✂️ เอาในเส้นออกหมด</span>
-                    </button>
-                    <button type="button" onclick="applyClosedPathAction('restore_inside')"
-                        class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer">
-                        <span>✨ กู้คืนในเส้น</span>
-                    </button>
-                    <button type="button" onclick="clearAllPaths(true)"
-                        class="px-2.5 py-1.5 rounded-xl panel-subtle border hover:border-[#E11D48] font-medium text-slate-600 dark:text-zinc-300 cursor-pointer"
-                        title="ล้างเส้นทั้งหมด (Esc)">
-                        ล้างเส้น
-                    </button>
-                </div>
+                        <div id="repBgGradientBox" class="panel-box hidden">
+                            <div class="swatch-row">
+                                <button type="button" onclick="setReplaceBgGradient('#E0F2FE','#FCE7F3',135)" class="swatch-dot" style="background:linear-gradient(135deg,#E0F2FE,#FCE7F3)" title="พาสเทลฟ้า-ชมพู"></button>
+                                <button type="button" onclick="setReplaceBgGradient('#0F172A','#0D9488',135)" class="swatch-dot" style="background:linear-gradient(135deg,#0F172A,#0D9488)" title="Obsidian Teal"></button>
+                                <button type="button" onclick="setReplaceBgGradient('#FEF3C7','#FDE68A',135)" class="swatch-dot" style="background:linear-gradient(135deg,#FEF3C7,#FDE68A)" title="ครีมอบอุ่น"></button>
+                                <button type="button" onclick="setReplaceBgGradient('#1E293B','#334155',180)" class="swatch-dot" style="background:linear-gradient(180deg,#1E293B,#334155)" title="เทาเข้มสตูดิโอ"></button>
+                                <button type="button" onclick="setReplaceBgGradient('#F8FAFC','#E2E8F0',180)" class="swatch-dot" style="background:linear-gradient(180deg,#F8FAFC,#E2E8F0)" title="ขาวสตูดิโอ"></button>
+                            </div>
+                            <div class="grid-2">
+                                <label class="panel-row-between" style="font-size:11.5px;font-weight:700">
+                                    <span>สีเริ่มต้น</span>
+                                    <input type="color" id="repBgGrad1Input" value="#E0F2FE" oninput="onReplaceBgGradInput()">
+                                </label>
+                                <label class="panel-row-between" style="font-size:11.5px;font-weight:700">
+                                    <span>สีปลายทาง</span>
+                                    <input type="color" id="repBgGrad2Input" value="#FCE7F3" oninput="onReplaceBgGradInput()">
+                                </label>
+                            </div>
+                        </div>
 
-                <!-- Floating Action Bar when Quick Mask Selection Brush has painted area -->
-                <div id="floatingSelectionMenu"
-                    class="hidden fixed bottom-[124px] md:bottom-16 left-1/2 -translate-x-1/2 z-40 bg-white/95 dark:bg-zinc-900/95 text-slate-900 dark:text-slate-100 border border-[#E11D48] shadow-2xl rounded-2xl p-1.5 flex flex-wrap items-center justify-center gap-1.5 text-xs max-w-[calc(100vw-1rem)]">
-                    <button type="button" onclick="applySelectionMaskAction('keep_inside')"
-                        class="px-3 py-1.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer">
-                        <span>👤 เอานอกที่ระบายออกหมด</span>
-                    </button>
-                    <button type="button" onclick="applySelectionMaskAction('erase_inside')"
-                        class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-zinc-700 dark:hover:bg-zinc-600 text-white font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer">
-                        <span>✂️ เอาในที่ระบายออกหมด</span>
-                    </button>
-                    <button type="button" onclick="applySelectionMaskAction('restore_inside')"
-                        class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer">
-                        <span>✨ กู้คืนในที่ระบาย</span>
-                    </button>
-                    <button type="button" onclick="clearSelectionMaskOverlay(true)"
-                        class="px-2.5 py-1.5 rounded-xl panel-subtle border hover:border-[#E11D48] font-medium text-slate-600 dark:text-zinc-300 cursor-pointer">
-                        ล้างที่ระบาย
-                    </button>
-                </div>
+                        <div id="repBgImageBox" class="panel-box hidden">
+                            <button type="button" onclick="$('bgReplaceImageInput').click()" class="btn btn-tool btn-sm btn-block">
+                                <i class="fa-solid fa-image"></i>
+                                <span>เลือกรูปพื้นหลังใหม่</span>
+                            </button>
+                            <div id="repBgImageName" class="mono truncate" style="font-size:11px;color:var(--text-secondary)">ยังไม่ได้เลือกรูปพื้นหลัง</div>
+                        </div>
 
-                <!-- Scrollable Canvas Wrapper -->
-                <div id="canvasStageWrapper"
-                    class="m-auto p-3 sm:p-5 pb-[52dvh] md:pb-16 flex items-center justify-center">
-                    <div id="canvasFrame" class="relative checkerboard-bg rounded-lg overflow-hidden"
-                        style="box-shadow: var(--paper-shadow);">
-                        <canvas id="mainCompositeCanvas" class="block"></canvas>
-                        <canvas id="selectionMaskOverlayCanvas"
-                            class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
-                        <canvas id="pathOverlayCanvas"
-                            class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+                        <div class="panel-eyebrow" style="margin-top:4px">ปรับแต่งสีเฉพาะตัววัตถุ (Color Polish)</div>
+                        <div class="panel-box">
+                            <div class="slider-row">
+                                <div class="slider-head">
+                                    <span>ความสว่าง (Brightness)</span>
+                                    <span id="polishBrightLabel" class="slider-val">100%</span>
+                                </div>
+                                <input type="range" id="polishBrightSlider" class="field-range" min="60" max="150" value="100"
+                                    oninput="onColorPolishChange('brightness', this.value)" onchange="pushMaskSnapshot(false)">
+                            </div>
+                            <div class="slider-row">
+                                <div class="slider-head">
+                                    <span>คอนทราสต์ (Contrast)</span>
+                                    <span id="polishContrastLabel" class="slider-val">100%</span>
+                                </div>
+                                <input type="range" id="polishContrastSlider" class="field-range" min="60" max="150" value="100"
+                                    oninput="onColorPolishChange('contrast', this.value)" onchange="pushMaskSnapshot(false)">
+                            </div>
+                            <div class="slider-row">
+                                <div class="slider-head">
+                                    <span>ความสดสี (Saturation)</span>
+                                    <span id="polishSatLabel" class="slider-val">100%</span>
+                                </div>
+                                <input type="range" id="polishSatSlider" class="field-range" min="0" max="180" value="100"
+                                    oninput="onColorPolishChange('saturation', this.value)" onchange="pushMaskSnapshot(false)">
+                            </div>
+                        </div>
                     </div>
+
                 </div>
-            </main>
+            </aside>
+
         </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- 3. FLOATING BOTTOM PILL & MODALS                                      -->
-    <!-- ===================================================================== -->
-
     <!-- Mobile Floating Unhide Drawer Pill -->
-    <button type="button" id="mobileUnhideDrawerPill" onclick="unhideMobileSubToolPanel()"
-        class="hidden md:hidden fixed right-3 bottom-[120px] z-30 bg-white/95 dark:bg-zinc-900/95 text-slate-900 dark:text-slate-100 border-2 border-[#E11D48] shadow-lg rounded-full px-3.5 py-2 text-xs font-medium flex items-center gap-2 cursor-pointer">
-        <i class="fa-solid fa-sliders text-[#E11D48]"></i>
-        <span>แสดงเครื่องมือ</span>
+    <button type="button" id="mobileUnhideDrawerPill" onclick="unhideMobileSubToolPanel()" class="mobile-unhide-pill hidden">
+        <i class="fa-solid fa-sliders" style="color:var(--tool-accent)"></i>
+        <span>แสดงแผงตั้งค่า</span>
     </button>
 
-    <!-- Floating Bottom Pill -->
-    <div id="floatingNavPill"
-        class="hidden fixed bottom-[70px] left-1/2 -translate-x-1/2 md:bottom-4 z-30 bg-white/95 dark:bg-zinc-900/95 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-zinc-700 shadow-lg rounded-full px-3 sm:px-4 py-1.5 flex items-center gap-2 sm:gap-2.5 font-mono text-xs select-none max-w-[calc(100vw-1rem)]">
-
-        <!-- 5 Background Preview Swatches -->
-        <div class="flex items-center gap-1" title="สลับสีพื้นหลังจำลองเพื่อเช็กขอบภาพ">
-            <button type="button" id="bgMode_checker" onclick="setPreviewBackdrop('checker')"
-                class="w-5 h-5 rounded-full checkerboard-bg border-2 border-[#E11D48] cursor-pointer"
-                title="พื้นหลังโปร่งใส (Transparent)"></button>
-            <button type="button" id="bgMode_white" onclick="setPreviewBackdrop('white')"
-                class="w-5 h-5 rounded-full bg-[#FFFFFF] border border-slate-300 cursor-pointer"
-                title="พื้นหลังสีขาว (#FFFFFF)"></button>
-            <button type="button" id="bgMode_black" onclick="setPreviewBackdrop('black')"
-                class="w-5 h-5 rounded-full bg-[#09090B] border border-zinc-600 cursor-pointer"
-                title="พื้นหลังสีดำ (#09090B)"></button>
-            <button type="button" id="bgMode_green" onclick="setPreviewBackdrop('green')"
-                class="w-5 h-5 rounded-full bg-[#00B140] border border-emerald-300 cursor-pointer"
-                title="พื้นหลังสีเขียว Chroma (#00B140)"></button>
-            <label id="bgMode_custom"
-                class="w-5 h-5 rounded-full border border-slate-400 cursor-pointer overflow-hidden flex items-center justify-center relative"
-                style="background: conic-gradient(#E11D48, #F59E0B, #10B981, #3B82F6, #E11D48);"
-                title="เลือกสีพื้นหลังจำลองเอง (Custom Color)">
-                <input type="color" id="customBackdropColorInput" value="#3B82F6"
-                    oninput="setPreviewBackdrop('custom', this.value)"
-                    class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
-            </label>
-        </div>
-
-        <span class="w-px h-4 bg-slate-300 dark:bg-zinc-700"></span>
-
-        <!-- Hold to Compare Original -->
-        <button type="button" id="btnHoldCompare" onpointerdown="setHoldCompare(true)"
-            onpointerup="setHoldCompare(false)" onpointerleave="setHoldCompare(false)"
-            onpointercancel="setHoldCompare(false)"
-            class="px-2 py-1 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 font-semibold text-[11px] flex items-center gap-1.5 cursor-pointer shrink-0"
-            title="กดค้าง (หรือกดปุ่ม \ ค้าง) เพื่อดูภาพต้นฉบับ">
-            <i class="fa-regular fa-eye text-[#E11D48]"></i>
-            <span class="hidden sm:inline">กดค้างดูต้นฉบับ</span>
-        </button>
-
-        <span class="w-px h-4 bg-slate-300 dark:bg-zinc-700"></span>
-
-        <!-- Zoom Controls & Hand Toggle -->
-        <div class="flex items-center gap-1 shrink-0">
-            <button type="button" onclick="adjustZoom(-0.15)"
-                class="w-7 h-7 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
-                title="ย่อ">
-                <i class="fa-solid fa-minus text-[10px]"></i>
-            </button>
-            <button type="button" onclick="setZoomLevel(1.0)"
-                class="px-1.5 py-0.5 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 font-bold min-w-[44px] text-center cursor-pointer"
-                title="ขนาดจริง 100%">
-                <span id="zoomLabel">100%</span>
-            </button>
-            <button type="button" onclick="adjustZoom(0.15)"
-                class="w-7 h-7 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
-                title="ขยาย">
-                <i class="fa-solid fa-plus text-[10px]"></i>
-            </button>
-            <button type="button" onclick="fitImageToViewport()"
-                class="px-2.5 py-1 rounded-full bg-[#E11D48] hover:bg-[#BE123C] text-white font-semibold text-[10px] shadow-sm cursor-pointer ml-0.5"
-                title="พอดีหน้าจอ (94%)">
-                FIT
-            </button>
-            <button type="button" id="pillHandBtn" onclick="toggleQuickHandPan()"
-                class="w-7 h-7 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer ml-0.5"
-                title="โหมดมือจับเลื่อนภาพ (หรือกด Alt / Spacebar ค้าง)">
-                <i class="fa-solid fa-hand text-[11px]"></i>
-            </button>
+    <!-- Global Drag-and-Drop Overlay -->
+    <div id="globalDropOverlay" class="bg-drop-overlay hidden">
+        <div class="bg-drop-overlay-card">
+            <i class="fa-solid fa-images"></i>
+            <div style="font-size:17px;font-weight:800">ปล่อยรูปภาพเพื่อเพิ่มเข้าสตูดิโอทันที</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">รองรับนำเข้าทีละหลายไฟล์พร้อมกัน (Batch Mode)</div>
         </div>
     </div>
 
-    <!-- Active Work Guard Modal -->
-    <div id="workGuardModal"
-        class="hidden fixed inset-0 z-[90] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div
-            class="w-full max-w-md bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-zinc-800 rounded-3xl shadow-2xl p-6 space-y-4">
-            <div class="flex items-start gap-3">
-                <div
-                    class="w-10 h-10 rounded-2xl bg-[#E11D48]/15 text-[#E11D48] flex items-center justify-center shrink-0 text-lg">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                </div>
-                <div>
-                    <h3 class="text-base font-bold">คุณมีพื้นที่เลือกที่ยังไม่ได้ดำเนินการ</h3>
-                    <p id="workGuardDesc" class="text-xs text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed">
-                        คุณกำลังใช้งานเครื่องมือตัดเส้นหรือระบายเลือกค้างไว้
-                        หากเปลี่ยนเครื่องมือตอนนี้เส้นหรือพื้นที่ที่เลือกไว้จะหายไป
-                    </p>
+    <!-- Work Guard Modal -->
+    <div id="workGuardModal" class="modal-backdrop hidden">
+        <div class="modal-card" style="width:min(440px,94vw)">
+            <div class="modal-head">
+                <div style="display:flex;align-items:center;gap:10px">
+                    <i class="fa-solid fa-triangle-exclamation" style="color:var(--tool-accent);font-size:18px"></i>
+                    <span style="font-size:15px;font-weight:800">คุณมีพื้นที่เลือกที่ยังไม่ได้ดำเนินการ</span>
                 </div>
             </div>
-            <div class="flex flex-col sm:flex-row items-center justify-end gap-2 pt-2">
-                <button type="button" onclick="resolveWorkGuard(false)"
-                    class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-semibold cursor-pointer">
-                    กลับไปจัดการต่อ
-                </button>
-                <button type="button" onclick="resolveWorkGuard(true)"
-                    class="w-full sm:w-auto px-4 py-2.5 rounded-xl panel-subtle border hover:border-[#E11D48] text-xs font-medium cursor-pointer">
-                    ละทิ้งและเปลี่ยนเครื่องมือ
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Keyboard Shortcuts Reference Modal -->
-    <div id="shortcutsModal" onclick="if (event.target === this) closeShortcutsModal()"
-        class="hidden fixed inset-0 z-[88] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div
-            class="w-full max-w-lg bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-zinc-800 rounded-3xl shadow-2xl overflow-hidden">
-            <div class="px-5 py-3.5 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-xl bg-[#E11D48]/15 text-[#E11D48] flex items-center justify-center">
-                        <i class="fa-solid fa-keyboard text-sm"></i>
-                    </div>
-                    <h3 class="text-sm font-bold">คีย์ลัดระดับโปร (Keyboard Shortcuts)</h3>
-                </div>
-                <button type="button" onclick="closeShortcutsModal()"
-                    class="w-8 h-8 rounded-xl panel-subtle border hover:border-[#E11D48] flex items-center justify-center cursor-pointer">
-                    <i class="fa-solid fa-xmark text-xs"></i>
-                </button>
-            </div>
-            <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs max-h-[70dvh] overflow-y-auto">
-                <div class="p-2.5 rounded-xl panel-subtle border flex items-center justify-between">
-                    <span>ย้อนกลับ (Undo)</span>
-                    <kbd class="px-2 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 font-mono text-[10px] font-bold">Ctrl
-                        + Z</kbd>
-                </div>
-                <div class="p-2.5 rounded-xl panel-subtle border flex items-center justify-between">
-                    <span>ทำซ้ำ (Redo)</span>
-                    <kbd class="px-2 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 font-mono text-[10px] font-bold">Ctrl
-                        + Y</kbd>
-                </div>
-                <div class="p-2.5 rounded-xl panel-subtle border flex items-center justify-between">
-                    <span>คัดลอกภาพโปร่งใส</span>
-                    <kbd class="px-2 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 font-mono text-[10px] font-bold">Ctrl
-                        + C</kbd>
-                </div>
-                <div class="p-2.5 rounded-xl panel-subtle border flex items-center justify-between">
-                    <span>วางภาพจาก Clipboard</span>
-                    <kbd class="px-2 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 font-mono text-[10px] font-bold">Ctrl
-                        + V</kbd>
-                </div>
-                <div class="p-2.5 rounded-xl panel-subtle border flex items-center justify-between">
-                    <span>เลื่อนดูภาพ (Hand Pan)</span>
-                    <kbd class="px-2 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 font-mono text-[10px] font-bold">Space
-                        / Alt + ลาก</kbd>
-                </div>
-                <div class="p-2.5 rounded-xl panel-subtle border flex items-center justify-between">
-                    <span>ซูมเข้า-ออกตรงจุดเมาส์</span>
-                    <kbd class="px-2 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 font-mono text-[10px] font-bold">Alt +
-                        ลูกกลิ้ง</kbd>
-                </div>
-                <div class="p-2.5 rounded-xl panel-subtle border flex items-center justify-between">
-                    <span>เพิ่ม / ลดขนาดแปรง</span>
-                    <kbd class="px-2 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 font-mono text-[10px] font-bold">[ และ
-                        ]</kbd>
-                </div>
-                <div class="p-2.5 rounded-xl panel-subtle border flex items-center justify-between">
-                    <span>สลับยางลบ / พู่กันกู้คืน</span>
-                    <kbd
-                        class="px-2 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 font-mono text-[10px] font-bold">X</kbd>
-                </div>
-                <div class="p-2.5 rounded-xl panel-subtle border flex items-center justify-between">
-                    <span>กดค้างดูภาพต้นฉบับ</span>
-                    <kbd
-                        class="px-2 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 font-mono text-[10px] font-bold">\</kbd>
-                </div>
-                <div class="p-2.5 rounded-xl panel-subtle border flex items-center justify-between">
-                    <span>ปิดเส้นตัด / ยกเลิก</span>
-                    <kbd class="px-2 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 font-mono text-[10px] font-bold">Enter
-                        / Esc</kbd>
+            <div class="modal-body" style="display:flex;flex-direction:column;gap:16px">
+                <p id="workGuardDesc" style="margin:0;font-size:12.5px;color:var(--text-secondary);line-height:1.6">
+                    หากเปลี่ยนเครื่องมือตอนนี้ เส้นตัดหรือพื้นที่ที่ระบายเลือกไว้จะหายไป
+                </p>
+                <div style="display:flex;justify-content:flex-end;gap:8px">
+                    <button type="button" onclick="resolveWorkGuard(false)" class="btn btn-tool">กลับไปจัดการต่อ</button>
+                    <button type="button" onclick="resolveWorkGuard(true)" class="btn btn-secondary">ละทิ้งและเปลี่ยนเครื่องมือ</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Full-Viewport Before / After Interactive Preview Modal -->
-    <div id="compareModal" onclick="if (event.target === this) closeCompareModal()"
-        class="hidden fixed inset-0 z-[85] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-1.5 sm:p-3">
-        <div
-            class="w-[96vw] h-[94dvh] max-w-none bg-white/95 dark:bg-zinc-900/95 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-zinc-800 rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+    <!-- Shortcuts Modal -->
+    <div id="shortcutsModal" onclick="if (event.target === this) closeShortcutsModal()" class="modal-backdrop hidden">
+        <div class="modal-card" style="width:min(540px,94vw)">
+            <div class="modal-head">
+                <div style="display:flex;align-items:center;gap:10px">
+                    <i class="fa-solid fa-keyboard" style="color:var(--tool-accent)"></i>
+                    <span style="font-size:15px;font-weight:800">คีย์ลัดระดับโปร (Keyboard Shortcuts)</span>
+                </div>
+                <button type="button" onclick="closeShortcutsModal()" class="btn btn-secondary btn-sm">
+                    <i class="fa-solid fa-xmark"></i><span>ปิด</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="bg-shortcuts-grid">
+                    <div class="bg-shortcut-row"><span>ย้อนกลับ (Undo)</span><kbd>Ctrl + Z</kbd></div>
+                    <div class="bg-shortcut-row"><span>ทำซ้ำ (Redo)</span><kbd>Ctrl + Y</kbd></div>
+                    <div class="bg-shortcut-row"><span>คัดลอกภาพ</span><kbd>Ctrl + C</kbd></div>
+                    <div class="bg-shortcut-row"><span>วางภาพจาก Clipboard</span><kbd>Ctrl + V</kbd></div>
+                    <div class="bg-shortcut-row"><span>เลื่อนดูภาพ (Pan)</span><kbd>Space / Alt + ลาก</kbd></div>
+                    <div class="bg-shortcut-row"><span>ซูมเข้า-ออก</span><kbd>Alt + ลูกกลิ้ง</kbd></div>
+                    <div class="bg-shortcut-row"><span>ขนาดแปรง</span><kbd>[ และ ]</kbd></div>
+                    <div class="bg-shortcut-row"><span>สลับลบ / กู้คืน</span><kbd>X</kbd></div>
+                    <div class="bg-shortcut-row"><span>กดค้างดูต้นฉบับ</span><kbd>\</kbd></div>
+                    <div class="bg-shortcut-row"><span>ยกเลิกกรอบพื้นที่เลือก</span><kbd>Ctrl + D</kbd></div>
+                    <div class="bg-shortcut-row"><span>ปิดเส้น / ยกเลิก</span><kbd>Enter / Esc</kbd></div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-            <!-- Header + Interactive Controls -->
-            <div
-                class="px-3 sm:px-5 py-2.5 border-b border-slate-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div
-                        class="w-8 h-8 rounded-xl bg-[#E11D48]/15 text-[#E11D48] flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-table-columns text-sm"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <h3 class="text-xs sm:text-sm font-bold truncate">เปรียบเทียบก่อนและหลังตัดพื้นหลัง (Full
-                            Preview)</h3>
-                        <p class="hidden md:block text-[10px] text-slate-500 dark:text-zinc-400">
-                            สลับพื้นหลังสีดำเพื่อเช็กคราบขาว • ซูมดูขอบระดับพิกเซล หรือสลับเทียบซ้าย-ขวาได้เต็มตา
-                        </p>
+    <!-- Full-Viewport Before / After Compare Modal -->
+    <div id="compareModal" onclick="if (event.target === this) closeCompareModal()" class="modal-backdrop hidden">
+        <div class="modal-card bg-compare-card">
+            <div class="modal-head" style="flex-wrap:wrap">
+                <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                    <i class="fa-solid fa-table-columns" style="color:var(--tool-accent);font-size:16px"></i>
+                    <div>
+                        <div style="font-size:14px;font-weight:800">เปรียบเทียบก่อนและหลังตัดพื้นหลัง (Full Preview)</div>
+                        <div style="font-size:11px;color:var(--text-secondary)">สลับพื้นหลังสีดำเพื่อเช็กคราบขอบ หรือเทียบซ้าย-ขวาได้เต็มจอ</div>
                     </div>
                 </div>
 
-                <!-- Center Controls: View Mode + Backdrop + Zoom -->
-                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <!-- Split vs Side-by-Side Toggle -->
-                    <div class="flex items-center p-0.5 rounded-xl panel-subtle border text-[11px] font-semibold">
-                        <button type="button" id="cmpMode_split" onclick="setCompareViewMode('split')"
-                            class="px-2.5 py-1 rounded-lg bg-[#E11D48] text-white cursor-pointer transition">
-                            แบ่งครึ่ง
-                        </button>
-                        <button type="button" id="cmpMode_side" onclick="setCompareViewMode('side')"
-                            class="px-2.5 py-1 rounded-lg text-slate-600 dark:text-zinc-300 cursor-pointer transition">
-                            เทียบซ้าย-ขวา
-                        </button>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+                    <div class="seg-bar cols-2" style="padding:3px">
+                        <button type="button" id="cmpMode_split" onclick="setCompareViewMode('split')" class="seg-btn is-active" style="padding:4px 10px">แบ่งครึ่ง</button>
+                        <button type="button" id="cmpMode_side" onclick="setCompareViewMode('side')" class="seg-btn" style="padding:4px 10px">เทียบซ้าย-ขวา</button>
                     </div>
-
-                    <!-- Backdrop Swatches -->
-                    <div class="flex items-center gap-1 px-2 py-1 rounded-xl panel-subtle border"
-                        title="เปลี่ยนสีพื้นหลังเพื่อเช็กความเนียนของขอบ">
-                        <button type="button" id="cmpBg_checker" onclick="setCompareBackdrop('checker')"
-                            class="w-4 h-4 rounded-full checkerboard-bg border-2 border-[#E11D48] cursor-pointer"
-                            title="โปร่งใส"></button>
-                        <button type="button" id="cmpBg_black" onclick="setCompareBackdrop('black')"
-                            class="w-4 h-4 rounded-full bg-[#09090B] border border-zinc-600 cursor-pointer"
-                            title="พื้นดำเช็กขอบขาว"></button>
-                        <button type="button" id="cmpBg_white" onclick="setCompareBackdrop('white')"
-                            class="w-4 h-4 rounded-full bg-white border border-slate-300 cursor-pointer"
-                            title="พื้นขาว"></button>
-                        <button type="button" id="cmpBg_green" onclick="setCompareBackdrop('green')"
-                            class="w-4 h-4 rounded-full bg-[#00B140] border border-emerald-300 cursor-pointer"
-                            title="พื้นเขียว"></button>
+                    <div class="bg-dock-group">
+                        <button type="button" id="cmpBg_checker" onclick="setCompareBackdrop('checker')" class="bg-swatch-pill is-active"><span class="bg-swatch-chip checkerboard-bg"></span><span>โปร่งใส</span></button>
+                        <button type="button" id="cmpBg_black" onclick="setCompareBackdrop('black')" class="bg-swatch-pill"><span class="bg-swatch-chip" style="background:#09090B"></span><span>ดำ</span></button>
+                        <button type="button" id="cmpBg_white" onclick="setCompareBackdrop('white')" class="bg-swatch-pill"><span class="bg-swatch-chip" style="background:#FFFFFF"></span><span>ขาว</span></button>
+                        <button type="button" id="cmpBg_green" onclick="setCompareBackdrop('green')" class="bg-swatch-pill"><span class="bg-swatch-chip" style="background:#00B140"></span><span>เขียว</span></button>
                     </div>
-
-                    <!-- Zoom Controls -->
-                    <div
-                        class="flex items-center gap-0.5 p-0.5 rounded-xl panel-subtle border font-mono text-[11px] font-bold">
-                        <button type="button" id="cmpZoom_fit" onclick="setCompareZoomMode('fit')"
-                            class="px-2 py-1 rounded-lg bg-[#E11D48] text-white cursor-pointer transition">FIT</button>
-                        <button type="button" id="cmpZoom_100" onclick="setCompareZoomMode('100')"
-                            class="px-2 py-1 rounded-lg text-slate-600 dark:text-zinc-300 cursor-pointer transition">100%</button>
-                        <button type="button" id="cmpZoom_200" onclick="setCompareZoomMode('200')"
-                            class="px-2 py-1 rounded-lg text-slate-600 dark:text-zinc-300 cursor-pointer transition">200%</button>
+                    <div class="seg-bar cols-3" style="padding:3px">
+                        <button type="button" id="cmpZoom_fit" onclick="setCompareZoomMode('fit')" class="seg-btn is-active" style="padding:4px 8px">พอดีจอ</button>
+                        <button type="button" id="cmpZoom_100" onclick="setCompareZoomMode('100')" class="seg-btn" style="padding:4px 8px">100%</button>
+                        <button type="button" id="cmpZoom_200" onclick="setCompareZoomMode('200')" class="seg-btn" style="padding:4px 8px">200%</button>
                     </div>
-
-                    <button type="button" onclick="closeCompareModal()"
-                        class="w-8 h-8 rounded-xl panel-subtle border hover:border-[#E11D48] flex items-center justify-center cursor-pointer ml-1">
-                        <i class="fa-solid fa-xmark text-sm"></i>
+                    <button type="button" onclick="closeCompareModal()" class="btn btn-secondary btn-sm">
+                        <i class="fa-solid fa-xmark"></i><span>ปิด</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Maximized Stage Body -->
-            <div id="compareStageScroll"
-                class="stage-bg flex-1 overflow-auto p-2 sm:p-4 flex items-center justify-center">
-                <!-- Mode 1: Interactive Split Slider -->
-                <div id="compareContainer"
-                    class="relative checkerboard-bg rounded-xl overflow-hidden border border-slate-300 dark:border-zinc-700 select-none shrink-0"
-                    style="box-shadow: var(--paper-shadow);">
-                    <canvas id="compareAfterCanvas" class="block"></canvas>
-                    <div id="compareBeforeClip" class="absolute inset-0 overflow-hidden" style="width: 50%;">
-                        <canvas id="compareBeforeCanvas" class="block max-w-none"></canvas>
+            <div id="compareStageScroll" class="stage-bg bg-compare-stage">
+                <div id="compareContainer" class="bg-compare-split-box checkerboard-bg">
+                    <canvas id="compareAfterCanvas" style="display:block"></canvas>
+                    <div id="compareBeforeClip" class="bg-compare-clip" style="width:50%">
+                        <canvas id="compareBeforeCanvas" style="display:block;max-width:none"></canvas>
                     </div>
-                    <div id="compareDividerLine"
-                        class="absolute inset-y-0 w-0.5 bg-[#E11D48] shadow-lg pointer-events-none" style="left: 50%;">
-                        <div
-                            class="w-8 h-8 rounded-full bg-[#E11D48] text-white flex items-center justify-center shadow-xl -translate-x-1/2 absolute top-1/2 -translate-y-1/2 text-xs">
-                            <i class="fa-solid fa-arrows-left-right"></i>
-                        </div>
+                    <div id="compareDividerLine" class="bg-compare-divider" style="left:50%">
+                        <div class="bg-compare-knob"><i class="fa-solid fa-arrows-left-right"></i></div>
                     </div>
-                    <input type="range" id="compareSplitRange" min="0" max="100" value="50"
-                        oninput="updateCompareSplit(this.value)"
-                        class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize">
+                    <input type="range" id="compareSplitRange" class="bg-compare-range" min="0" max="100" value="50" oninput="updateCompareSplit(this.value)">
                 </div>
 
-                <!-- Mode 2: Side-by-Side Comparison -->
-                <div id="compareSideBySideWrap"
-                    class="hidden w-full h-full grid grid-cols-1 md:grid-cols-2 gap-3 items-center justify-items-center">
-                    <div class="relative checkerboard-bg rounded-xl overflow-hidden border border-slate-300 dark:border-zinc-700 flex items-center justify-center"
-                        style="box-shadow: var(--paper-shadow);">
-                        <span
-                            class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-md bg-black/70 text-white font-mono text-[10px] font-bold">BEFORE
-                            (ต้นฉบับ)</span>
-                        <canvas id="compareSideBeforeCanvas" class="block"></canvas>
+                <div id="compareSideBySideWrap" class="bg-compare-side hidden">
+                    <div class="bg-compare-side-card checkerboard-bg">
+                        <span class="bg-compare-tag">BEFORE (ต้นฉบับ)</span>
+                        <canvas id="compareSideBeforeCanvas" style="display:block"></canvas>
                     </div>
-                    <div id="compareSideAfterFrame"
-                        class="relative checkerboard-bg rounded-xl overflow-hidden border border-slate-300 dark:border-zinc-700 flex items-center justify-center"
-                        style="box-shadow: var(--paper-shadow);">
-                        <span
-                            class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-md bg-[#E11D48] text-white font-mono text-[10px] font-bold">AFTER
-                            (หลังตัดพื้นหลัง)</span>
-                        <canvas id="compareSideAfterCanvas" class="block"></canvas>
+                    <div id="compareSideAfterFrame" class="bg-compare-side-card checkerboard-bg">
+                        <span class="bg-compare-tag is-after">AFTER (หลังตัดพื้นหลัง)</span>
+                        <canvas id="compareSideAfterCanvas" style="display:block"></canvas>
                     </div>
                 </div>
             </div>
 
-            <!-- Footer Actions -->
-            <div
-                class="px-3 sm:px-5 py-2.5 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-2 shrink-0">
-                <button type="button" onclick="closeCompareModal()"
-                    class="px-4 py-2 rounded-xl panel-subtle border hover:border-[#E11D48] text-xs font-medium cursor-pointer">
-                    กลับไปแต่งต่อ
-                </button>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="closeCompareModal(); copyCutoutToClipboard();"
-                        class="px-4 py-2 rounded-xl panel-subtle border hover:border-[#E11D48] text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-regular fa-copy text-[#E11D48]"></i>
-                        <span>คัดลอกภาพ</span>
+            <div class="modal-head" style="border-bottom:none;border-top:1px solid var(--border-color)">
+                <button type="button" onclick="closeCompareModal()" class="btn btn-secondary">กลับไปแต่งต่อ</button>
+                <div style="display:flex;gap:8px">
+                    <button type="button" onclick="closeCompareModal(); copyCutoutToClipboard();" class="btn btn-secondary">
+                        <i class="fa-regular fa-copy" style="color:var(--tool-accent)"></i><span>คัดลอกภาพ</span>
                     </button>
-                    <button type="button" onclick="closeCompareModal(); exportCutoutImage('png', 'transparent');"
-                        class="px-5 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-semibold flex items-center gap-2 shadow-md cursor-pointer">
-                        <i class="fa-solid fa-download"></i>
-                        <span>ดาวน์โหลด PNG โปร่งใส</span>
+                    <button type="button" onclick="closeCompareModal(); exportCutoutImage('png', 'auto');" class="btn btn-tool">
+                        <i class="fa-solid fa-download"></i><span>ดาวน์โหลด PNG</span>
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Toast Message Box -->
-    <div id="toast"
-        class="fixed top-16 left-1/2 -translate-x-1/2 md:top-auto md:left-auto md:translate-x-0 md:bottom-6 md:right-6 z-[95] pointer-events-none opacity-0 transition-opacity duration-200">
-        <div
-            class="px-4 py-2.5 rounded-xl bg-zinc-900 text-white border border-zinc-700 border-l-4 border-l-[#E11D48] shadow-xl font-mono text-xs font-medium flex items-center gap-2">
-            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+    <!-- Toast Notification -->
+    <div id="toast" class="bg-toast">
+        <div class="bg-toast-inner">
+            <i id="toastIcon" class="fa-solid fa-circle-check" style="color:#2DD4BF"></i>
             <span id="toastText">Ready</span>
         </div>
     </div>
 
-
+    <!-- Unified Core Scripts + Background Studio Pro v3.1 Modular Scripts -->
     <script defer src="../core/js/apps-registry.js"></script>
     <script defer src="../core/js/utils.js"></script>
+    <script defer src="../core/js/cdn-loader.js"></script>
     <script defer src="../core/js/navbar.js"></script>
     <script defer src="./app/js/worker-engine.js"></script>
     <script defer src="./app/js/app.js"></script>
