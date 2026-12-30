@@ -1199,6 +1199,7 @@
                 } else {
                     startNewTextAt(pageNum, pt.x, pt.y, "", {}, ctx, true);
                 }
+                e.stopPropagation();
                 e.preventDefault();
                 return;
             }
@@ -1209,6 +1210,7 @@
                 } else {
                     openSignatureModal(ctx);
                 }
+                e.stopPropagation();
                 e.preventDefault();
                 return;
             }
@@ -1258,6 +1260,7 @@
                 }
 
                 try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+                e.stopPropagation();
                 e.preventDefault();
                 return;
             }
@@ -1304,6 +1307,7 @@
             try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
             redrawAllOverlays(ctx);
             ctx.refreshInspector();
+            e.stopPropagation();
             e.preventDefault();
         });
 

@@ -809,6 +809,13 @@
         const doc = store.get().document;
         if (!doc.isLoaded || !els.docPagesStack) return;
 
+        // Preserve viewport center ratio when zooming so user stays focused on the same area
+        const vp = els.stageViewport;
+        const prevScrollW = vp ? vp.scrollWidth : 0;
+        const prevScrollH = vp ? vp.scrollHeight : 0;
+        const centerXRatio = vp && prevScrollW > 0 ? (vp.scrollLeft + vp.clientWidth / 2) / prevScrollW : 0.5;
+        const centerYRatio = vp && prevScrollH > 0 ? (vp.scrollTop + vp.clientHeight / 2) / prevScrollH : 0;
+
         els.docPagesStack.querySelectorAll(".page-unit").forEach((unit) => {
             const p = Number(unit.dataset.page);
             const pg = doc.pages[p - 1];
@@ -824,6 +831,11 @@
                 canvas.style.height = "100%";
             }
         });
+
+        if (vp && prevScrollW > 0) {
+            vp.scrollLeft = Math.max(0, centerXRatio * vp.scrollWidth - vp.clientWidth / 2);
+            vp.scrollTop = Math.max(0, centerYRatio * vp.scrollHeight - vp.clientHeight / 2);
+        }
 
         clearTimeout(zoomRenderTimer);
         zoomRenderTimer = setTimeout(() => {
@@ -1446,9 +1458,10 @@
             }
         });
 
-        // Interactive Pan, Ctrl+Wheel Zoom & Double-Click Quick Zoom on Expand Viewport
+        // Interactive Pan, Ctrl+Wheel Zoom, Mobile 2-Finger Pinch & Double-Click Quick Zoom on Expand Viewport
         if (els.expandViewport) {
             els.expandViewport.addEventListener("pointerdown", (e) => {
+                if (e.pointerType === "touch") return; // Native 1-finger free scroll on mobile!
                 if (e.button !== 0 && e.button !== 1) return;
                 expandState.pan = {
                     x: e.clientX,
@@ -1460,6 +1473,25 @@
                 els.expandViewport.classList.add("is-panning");
                 try { els.expandViewport.setPointerCapture(e.pointerId); } catch (_) {}
             });
+
+            let expPinch = null;
+            const expDist = (a, b) => Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+            els.expandViewport.addEventListener("touchstart", (e) => {
+                if (e.touches.length !== 2) return;
+                expPinch = { startDist: Math.max(10, expDist(e.touches[0], e.touches[1])), startZoom: expandState.zoom };
+            }, { passive: true });
+            els.expandViewport.addEventListener("touchmove", (e) => {
+                if (!expPinch || e.touches.length !== 2) return;
+                e.preventDefault();
+                const ratio = expDist(e.touches[0], e.touches[1]) / expPinch.startDist;
+                expandState.zoom = Math.max(0.4, Math.min(3.0, Math.round(expPinch.startZoom * ratio * 100) / 100));
+                syncExpandDockUI();
+                clearTimeout(expandState.wheelTimer);
+                expandState.wheelTimer = setTimeout(() => renderExpandView(false), 120);
+            }, { passive: false });
+            const clearExpPinch = (e) => { if (!e.touches || e.touches.length < 2) expPinch = null; };
+            els.expandViewport.addEventListener("touchend", clearExpPinch, { passive: true });
+            els.expandViewport.addEventListener("touchcancel", clearExpPinch, { passive: true });
 
             els.expandViewport.addEventListener("pointermove", (e) => {
                 if (!expandState.pan) return;
@@ -1689,10 +1721,14 @@
         els.stageViewport.addEventListener("pointerdown", (e) => {
             if (e.pointerType === "touch") return; // Let native touch scroll & 2-finger pan handle touch cleanly!
             if (e.button !== 0 && e.button !== 1) return;
-            const doc = store.get().document;
+            const st = store.get();
+            const doc = st.document;
             if (!doc.isLoaded || els.docPagesStack.classList.contains("hidden")) return;
             const clickedOnSheet = Boolean(e.target.closest(".page-sheet"));
-            if (clickedOnSheet && !isSpaceHeld && e.button !== 1) return;
+            // Allow drag-to-pan freely on empty sheet space (Edit Select / Compress / etc.) when zoomed in!
+            const toolBlocksSheetPan = (st.activeTool === "crop")
+                || (st.activeTool === "edit" && st.toolOptions.edit.subTool !== "select");
+            if (clickedOnSheet && toolBlocksSheetPan && !isSpaceHeld && e.button !== 1) return;
 
             panState = {
                 startX: e.clientX,
