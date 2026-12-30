@@ -24,9 +24,8 @@
     let panState = null;
     let sidebarInsertInput = null;
     let pendingSidebarInsertIdx = null;
-    let stageResizeObserver = null;
     let stageResizeTimer = null;
-    let lastStageWidth = 0;
+    let lastWinWidth = global.innerWidth;
 
     // Result Preview Modal transient state (cleaned up on close)
     const resultModalState = {
@@ -515,6 +514,10 @@
     }
 
     function getStableStageWidth() {
+        if (global.innerWidth <= 960) {
+            // On mobile/tablet, sidebars are fixed overlays — innerWidth (minus rail on 681–960) is 100% immune to layout feedback!
+            return global.innerWidth <= 680 ? global.innerWidth : Math.max(240, global.innerWidth - 72);
+        }
         const box = (els.stageViewport && els.stageViewport.parentElement) || els.stageViewport;
         return box ? box.clientWidth : global.innerWidth;
     }
@@ -522,19 +525,18 @@
     function computeFitWidthZoom() {
         const doc = store.get().document;
         if (!doc.isLoaded || !doc.pages.length || !els.stageViewport) return 1.0;
-        const activePg = doc.pages[(doc.activePage || 1) - 1] || doc.pages[0];
-        const eff = pdfLib.getEffectivePageSize(activePg);
-        // Measure outer non-scrolling .stage-column width + leave safe gutter for scrollbar so it NEVER oscillates!
-        const padX = global.innerWidth <= 680 ? 34 : 84;
+        const firstPg = doc.pages[0];
+        const eff = pdfLib.getEffectivePageSize(firstPg);
+        const padX = global.innerWidth <= 680 ? 28 : 80;
         const availableWidth = Math.max(180, getStableStageWidth() - padX);
         const fitScale = availableWidth / eff.width;
         return Math.max(0.25, Math.min(2.2, Math.round(fitScale * 100) / 100));
     }
 
-    function scheduleResponsiveFitZoom() {
-        const w = getStableStageWidth();
-        if (!w || Math.abs(w - lastStageWidth) < 8) return;
-        lastStageWidth = w;
+    function scheduleResponsiveFitZoom(forceCheck, delayMs) {
+        const w = global.innerWidth;
+        if (!forceCheck && Math.abs(w - lastWinWidth) < 8) return;
+        lastWinWidth = w;
         clearTimeout(stageResizeTimer);
         stageResizeTimer = setTimeout(() => {
             const st = store.get();
@@ -543,7 +545,7 @@
             if (Math.abs(target - st.document.zoom) >= 0.025) {
                 store.setZoom(target, "fit");
             }
-        }, 120);
+        }, delayMs != null ? delayMs : 180);
     }
 
     function renderActiveStage() {
@@ -1566,11 +1568,16 @@
         const isNarrow = global.innerWidth <= 960;
 
         const wasPagesOpen = els.pagesSidebar && !els.pagesSidebar.classList.contains("is-collapsed");
+        const wasInspOpen = els.inspectorPanel && !els.inspectorPanel.classList.contains("is-collapsed");
         if (els.pagesSidebar) els.pagesSidebar.classList.toggle("is-collapsed", !state.ui.pagesSidebarOpen);
         if (!wasPagesOpen && state.ui.pagesSidebarOpen) {
             setTimeout(() => refreshVisibleThumbnails(), 120);
         }
         if (els.inspectorPanel) els.inspectorPanel.classList.toggle("is-collapsed", !state.ui.inspectorOpen);
+        // On Desktop (> 960px), re-fit preview smoothly once after sidebar width transition completes
+        if (!isNarrow && (wasPagesOpen !== state.ui.pagesSidebarOpen || wasInspOpen !== state.ui.inspectorOpen)) {
+            scheduleResponsiveFitZoom(true, 340);
+        }
         if (els.btnTogglePages) els.btnTogglePages.classList.toggle("is-active", state.ui.pagesSidebarOpen);
         if (els.btnToggleInspector) els.btnToggleInspector.classList.toggle("is-active", state.ui.inspectorOpen);
         if (els.mobileBackdrop) {
@@ -2076,17 +2083,8 @@
 
         global.addEventListener("resize", () => {
             syncUiPanels(store.get());
-            scheduleResponsiveFitZoom();
+            scheduleResponsiveFitZoom(false, 180);
         });
-
-        const stageBox = (els.stageViewport && els.stageViewport.parentElement) || els.stageViewport;
-        if (stageBox && typeof ResizeObserver === "function") {
-            lastStageWidth = stageBox.clientWidth;
-            stageResizeObserver = new ResizeObserver(() => {
-                scheduleResponsiveFitZoom();
-            });
-            stageResizeObserver.observe(stageBox);
-        }
 
         global.addEventListener("keydown", (e) => {
             const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : "";
