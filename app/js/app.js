@@ -1458,10 +1458,10 @@
             }
         });
 
-        // Interactive Pan, Ctrl+Wheel Zoom, Mobile 2-Finger Pinch & Double-Click Quick Zoom on Expand Viewport
+        // Interactive Pan (Mouse + Free 360° 1-Finger Touch + 2-Finger Pinch) & Double-Click Zoom on Expand Viewport
         if (els.expandViewport) {
             els.expandViewport.addEventListener("pointerdown", (e) => {
-                if (e.pointerType === "touch") return; // Native 1-finger free scroll on mobile!
+                if (e.pointerType === "touch") return;
                 if (e.button !== 0 && e.button !== 1) return;
                 expandState.pan = {
                     x: e.clientX,
@@ -1475,23 +1475,64 @@
             });
 
             let expPinch = null;
+            let expTouchPan = null;
             const expDist = (a, b) => Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+            const expMid = (a, b) => ({ x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 });
+
             els.expandViewport.addEventListener("touchstart", (e) => {
-                if (e.touches.length !== 2) return;
-                expPinch = { startDist: Math.max(10, expDist(e.touches[0], e.touches[1])), startZoom: expandState.zoom };
+                if (e.target.closest("button, input, select")) return;
+                if (e.touches.length === 1) {
+                    expPinch = null;
+                    expTouchPan = { lastX: e.touches[0].clientX, lastY: e.touches[0].clientY };
+                } else if (e.touches.length === 2) {
+                    expTouchPan = null;
+                    expPinch = {
+                        startDist: Math.max(10, expDist(e.touches[0], e.touches[1])),
+                        startZoom: expandState.zoom,
+                        lastMid: expMid(e.touches[0], e.touches[1]),
+                        zoomUnlocked: false
+                    };
+                }
             }, { passive: true });
+
             els.expandViewport.addEventListener("touchmove", (e) => {
-                if (!expPinch || e.touches.length !== 2) return;
-                e.preventDefault();
-                const ratio = expDist(e.touches[0], e.touches[1]) / expPinch.startDist;
-                expandState.zoom = Math.max(0.4, Math.min(3.0, Math.round(expPinch.startZoom * ratio * 100) / 100));
-                syncExpandDockUI();
-                clearTimeout(expandState.wheelTimer);
-                expandState.wheelTimer = setTimeout(() => renderExpandView(false), 120);
+                if (e.touches.length === 1 && expTouchPan) {
+                    e.preventDefault();
+                    const t = e.touches[0];
+                    els.expandViewport.scrollLeft -= (t.clientX - expTouchPan.lastX);
+                    els.expandViewport.scrollTop -= (t.clientY - expTouchPan.lastY);
+                    expTouchPan.lastX = t.clientX;
+                    expTouchPan.lastY = t.clientY;
+                    return;
+                }
+                if (e.touches.length === 2 && expPinch) {
+                    e.preventDefault();
+                    const curDist = expDist(e.touches[0], e.touches[1]);
+                    const curMid = expMid(e.touches[0], e.touches[1]);
+                    els.expandViewport.scrollLeft -= (curMid.x - expPinch.lastMid.x);
+                    els.expandViewport.scrollTop -= (curMid.y - expPinch.lastMid.y);
+                    expPinch.lastMid = curMid;
+                    if (!expPinch.zoomUnlocked && Math.abs(curDist - expPinch.startDist) > 12) {
+                        expPinch.zoomUnlocked = true;
+                        expPinch.startDist = curDist;
+                        expPinch.startZoom = expandState.zoom;
+                    }
+                    if (expPinch.zoomUnlocked) {
+                        const ratio = curDist / Math.max(10, expPinch.startDist);
+                        expandState.zoom = Math.max(0.4, Math.min(3.0, Math.round(expPinch.startZoom * ratio * 100) / 100));
+                        syncExpandDockUI();
+                        clearTimeout(expandState.wheelTimer);
+                        expandState.wheelTimer = setTimeout(() => renderExpandView(false), 120);
+                    }
+                }
             }, { passive: false });
-            const clearExpPinch = (e) => { if (!e.touches || e.touches.length < 2) expPinch = null; };
-            els.expandViewport.addEventListener("touchend", clearExpPinch, { passive: true });
-            els.expandViewport.addEventListener("touchcancel", clearExpPinch, { passive: true });
+
+            const clearExpTouch = (e) => {
+                if (!e.touches || e.touches.length < 2) expPinch = null;
+                if (!e.touches || e.touches.length === 0) expTouchPan = null;
+            };
+            els.expandViewport.addEventListener("touchend", clearExpTouch, { passive: true });
+            els.expandViewport.addEventListener("touchcancel", clearExpTouch, { passive: true });
 
             els.expandViewport.addEventListener("pointermove", (e) => {
                 if (!expandState.pan) return;
@@ -1755,35 +1796,92 @@
         els.stageViewport.addEventListener("pointerup", stopPan);
         els.stageViewport.addEventListener("pointercancel", stopPan);
 
-        // Mobile 2-Finger Pan & Pinch-to-Zoom (with ±12px pinch deadzone + active-tool multi-touch cancel!)
+        // Mobile Free 360° 1-Finger Pan (on blank paper/select) + 2-Finger Pan & Pinch-to-Zoom (with ±12px deadzone)
         let pinch = null;
+        let touchPan = null;
+        let inertiaRaf = 0;
+        const stopTouchInertia = () => {
+            if (inertiaRaf) {
+                cancelAnimationFrame(inertiaRaf);
+                inertiaRaf = 0;
+            }
+        };
         const getTouchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
         const getTouchMid = (t1, t2) => ({ x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 });
 
         els.stageViewport.addEventListener("touchstart", (e) => {
-            if (e.touches.length < 2 || !store.get().document.isLoaded) return;
-            // Cancel any accidental 1-finger stroke/drag started milliseconds before 2nd finger landed
-            const activeT = registry.get(store.get().activeTool);
-            if (activeT && typeof activeT.onMultiTouchStart === "function") {
-                activeT.onMultiTouchStart(getAppContext());
-            }
-            if (e.touches.length === 2) {
-                pinch = {
-                    startDist: Math.max(10, getTouchDist(e.touches[0], e.touches[1])),
-                    startZoom: store.get().document.zoom,
-                    lastMid: getTouchMid(e.touches[0], e.touches[1]),
-                    zoomUnlocked: false
+            stopTouchInertia();
+            const st = store.get();
+            if (!st.document.isLoaded || els.docPagesStack.classList.contains("hidden")) return;
+
+            if (e.touches.length === 1) {
+                if (e.target.closest("button, input, textarea, select, a, .edit-floating-bar, .edit-inline-editor")) return;
+                // Only enable 1-finger free pan when NOT drawing/cropping/placing (edit.js calls stopPropagation when hitting an item!)
+                const blocksSinglePan = (st.activeTool === "crop")
+                    || (st.activeTool === "edit" && st.toolOptions.edit.subTool !== "select");
+                if (blocksSinglePan) return;
+
+                const t = e.touches[0];
+                touchPan = {
+                    startX: t.clientX,
+                    startY: t.clientY,
+                    lastX: t.clientX,
+                    lastY: t.clientY,
+                    vx: 0,
+                    vy: 0,
+                    lastTime: performance.now(),
+                    dragging: false
                 };
+                return;
+            }
+
+            if (e.touches.length >= 2) {
+                touchPan = null;
+                // Cancel any accidental 1-finger stroke/drag started milliseconds before 2nd finger landed
+                const activeT = registry.get(st.activeTool);
+                if (activeT && typeof activeT.onMultiTouchStart === "function") {
+                    activeT.onMultiTouchStart(getAppContext());
+                }
+                if (e.touches.length === 2) {
+                    pinch = {
+                        startDist: Math.max(10, getTouchDist(e.touches[0], e.touches[1])),
+                        startZoom: st.document.zoom,
+                        lastMid: getTouchMid(e.touches[0], e.touches[1]),
+                        zoomUnlocked: false
+                    };
+                }
             }
         }, { passive: true });
 
         els.stageViewport.addEventListener("touchmove", (e) => {
+            if (e.touches.length === 1 && touchPan) {
+                const t = e.touches[0];
+                const dx = t.clientX - touchPan.lastX;
+                const dy = t.clientY - touchPan.lastY;
+                if (!touchPan.dragging && Math.hypot(t.clientX - touchPan.startX, t.clientY - touchPan.startY) > 4) {
+                    touchPan.dragging = true;
+                }
+                if (touchPan.dragging) {
+                    e.preventDefault();
+                    els.stageViewport.scrollLeft -= dx;
+                    els.stageViewport.scrollTop -= dy;
+                    const now = performance.now();
+                    const dt = Math.max(8, now - touchPan.lastTime);
+                    touchPan.vx = (dx / dt) * 16;
+                    touchPan.vy = (dy / dt) * 16;
+                    touchPan.lastTime = now;
+                }
+                touchPan.lastX = t.clientX;
+                touchPan.lastY = t.clientY;
+                return;
+            }
+
             if (!pinch || e.touches.length !== 2) return;
             e.preventDefault();
             const curDist = getTouchDist(e.touches[0], e.touches[1]);
             const curMid = getTouchMid(e.touches[0], e.touches[1]);
 
-            // Always pan smoothly with 2 fingers!
+            // Always pan smoothly in 360° with 2 fingers!
             els.stageViewport.scrollLeft -= (curMid.x - pinch.lastMid.x);
             els.stageViewport.scrollTop -= (curMid.y - pinch.lastMid.y);
             pinch.lastMid = curMid;
@@ -1800,11 +1898,30 @@
             }
         }, { passive: false });
 
-        const clearPinch = (e) => {
+        const clearStageTouch = (e) => {
+            if (touchPan && (!e.touches || e.touches.length === 0)) {
+                let vx = touchPan.dragging ? touchPan.vx : 0;
+                let vy = touchPan.dragging ? touchPan.vy : 0;
+                touchPan = null;
+                if (Math.hypot(vx, vy) > 1.2) {
+                    const glide = () => {
+                        vx *= 0.91;
+                        vy *= 0.91;
+                        if (Math.hypot(vx, vy) < 0.35) {
+                            inertiaRaf = 0;
+                            return;
+                        }
+                        els.stageViewport.scrollLeft -= vx;
+                        els.stageViewport.scrollTop -= vy;
+                        inertiaRaf = requestAnimationFrame(glide);
+                    };
+                    inertiaRaf = requestAnimationFrame(glide);
+                }
+            }
             if (!e.touches || e.touches.length < 2) pinch = null;
         };
-        els.stageViewport.addEventListener("touchend", clearPinch, { passive: true });
-        els.stageViewport.addEventListener("touchcancel", clearPinch, { passive: true });
+        els.stageViewport.addEventListener("touchend", clearStageTouch, { passive: true });
+        els.stageViewport.addEventListener("touchcancel", clearStageTouch, { passive: true });
     }
 
     /* ----------------------------------------------------------------------

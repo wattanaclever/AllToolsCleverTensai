@@ -540,8 +540,8 @@
         docPagesStack.querySelectorAll(".edit-overlay-canvas").forEach((cv) => {
             cv.classList.remove("cursor-text", "cursor-crosshair", "cursor-none", "cursor-move", "cursor-nwse", "cursor-default");
             cv.classList.add(cls);
-            // Pen/Eraser locks 1-finger to drawing; Select allows 1-finger scroll on blank paper (touchstart locks only when hitting an item!)
-            cv.style.touchAction = sub === "pen" ? "none" : "pan-x pan-y";
+            // Lock browser native axis-locked scroll on the PDF overlay so our JS handles 360° free pan, 2-finger pinch & 1-finger item/pen seamlessly!
+            cv.style.touchAction = "none";
         });
         if (sub !== "pen") hideLiveCursor();
     }
@@ -1138,8 +1138,8 @@
     }
 
     function bindOverlayInteractions(canvas, pageNum, ctx) {
-        // Smart Mobile Touch: in Select mode, 1 finger on an item drags the item (locks scroll);
-        // 1 finger on blank paper scrolls smoothly; 2 fingers ALWAYS pan & zoom!
+        // Smart Mobile Touch: in Select mode, 1 finger on an item stops propagation so the item drags cleanly;
+        // 1 finger on blank paper bubbles to stageViewport's 360° free touch pan + inertia; 2 fingers ALWAYS pan & zoom!
         canvas.addEventListener("touchstart", (e) => {
             if (e.touches.length >= 2) {
                 cancelActiveTouchGesture(ctx);
@@ -1155,7 +1155,8 @@
                 const pt = getPtCoords(t, canvas, pg, ctx);
                 const hit = hitTestAnnotations(pt, pg, canvas.getContext("2d"), state.toolOptions.edit.watermarkUnlocked);
                 if (hit) {
-                    // Prevent native scroll so 1 finger drags/resizes this item cleanly!
+                    // Claim touch exclusively for moving/resizing this item (don't trigger stageViewport touchPan!)
+                    e.stopPropagation();
                     e.preventDefault();
                 }
             }
