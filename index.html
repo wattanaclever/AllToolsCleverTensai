@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLEVERTENSAI — Web Application Portal</title>
+
+    <!-- Prevent Light/Dark FOUC before CSS paints (Unified Core Theme) -->
+    <script src="core/js/theme.js"></script>
+
+    <!-- Google Fonts: Space Grotesk, Prompt & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+    <!-- FontAwesome 6.4.0 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        crossorigin="anonymous">
+
+    <!-- Unified Core CSS + Portal Styles (Zero Tailwind CDN) -->
+    <link rel="stylesheet" href="core/css/main.css">
+    <link rel="stylesheet" href="core/css/portal.css">
+</head>
+
+<body class="layout-scroll portal-page">
+    <!-- Global Top Navbar & App Hub Modal (mounted by core/js/navbar.js) -->
+    <div id="navbar-container"></div>
+
+    <!-- ===================================================================== -->
+    <!-- CENTRAL PORTAL CONTENT                                                -->
+    <!-- ===================================================================== -->
+    <main class="portal-main">
+
+        <!-- Hero & Search Section -->
+        <section class="portal-hero" aria-label="ศูนย์รวมระบบ Web Application">
+            <div class="portal-hero-copy">
+                <div class="portal-badges">
+                    <span class="portal-badge-dark">
+                        <span class="portal-badge-dot"></span>
+                        <span>CLEVERTENSAI SYSTEM HUB</span>
+                    </span>
+                    <span class="portal-badge-soft">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>100% CLIENT-SIDE</span>
+                    </span>
+                </div>
+
+                <h1 class="portal-hero-title">
+                    ศูนย์รวมระบบ <span>Web Application</span>
+                </h1>
+                <p class="portal-hero-desc">
+                    เลือกเข้าใช้งานเครื่องมือจัดการเอกสาร PDF Studio ครบ 6 โหมด, ระบบปลดล็อกไฟล์ Excel,
+                    ระบบสร้าง QR Code, ระบบแปลงมาตราวัดอเนกประสงค์, สตูดิโอผสมสีคำนวณสูตรแม่สี
+                    และสตูดิโอลบพื้นหลังไดคัทโลโก้ได้โดยตรงจากรายการด้านล่าง
+                </p>
+            </div>
+
+            <!-- Search Input -->
+            <div class="portal-search-box">
+                <label for="searchInput" class="portal-search-label">
+                    ค้นหาเครื่องมือ / หมวดหมู่
+                </label>
+                <div class="portal-search-wrap">
+                    <i class="fa-solid fa-magnifying-glass portal-search-icon"></i>
+                    <input type="search" id="searchInput" class="portal-search-input"
+                        placeholder="ค้นหาชื่อเว็บแอป หรือหมวดหมู่..." autocomplete="off">
+                </div>
+            </div>
+        </section>
+
+        <!-- Category Filter Pills & Counter -->
+        <div class="portal-toolbar">
+            <div id="categoryFilterBar" class="portal-categories"></div>
+            <div class="portal-counter">
+                SHOWING <strong id="appCounter">6</strong> APPS (3 PER ROW)
+            </div>
+        </div>
+
+        <!-- 3-Column Responsive Card Grid (rendered from core/js/apps-registry.js) -->
+        <section id="portalGrid" class="portal-grid" aria-label="รายการเว็บแอปพลิเคชัน"></section>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="portal-empty hidden">
+            <div class="portal-empty-icon">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <h3>ไม่พบเว็บแอปพลิเคชันที่ค้นหา</h3>
+            <p>ลองเปลี่ยนคำค้นหา หรือเลือกดูหมวดหมู่ทั้งหมด</p>
+            <button type="button" id="btnResetSearch" class="btn btn-primary btn-lg">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>แสดงทั้งหมด</span>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="portal-footer">
+        &copy; 2026 Clever Tensai. All rights reserved.
+    </footer>
+
+    <!-- Unified Core Scripts + Portal Controller -->
+    <script defer src="core/js/apps-registry.js"></script>
+    <script defer src="core/js/utils.js"></script>
+    <script defer src="core/js/navbar.js"></script>
+    <script defer src="core/js/portal.js"></script>
+</body>
+
+</html>

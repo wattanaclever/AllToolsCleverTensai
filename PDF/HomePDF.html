@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CLEVERTENSAI — PDF Studio Workspace</title>
+
+    <!-- Prevent Light/Dark FOUC before CSS renders (Unified Core Theme) -->
+    <script src="../core/js/theme.js"></script>
+
+    <!-- Core Fonts (Space Grotesk, Prompt, Sarabun, JetBrains Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+
+    <!-- FontAwesome 6.4.0 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        crossorigin="anonymous">
+
+    <!-- Modular Studio CSS (All inside app/css/) -->
+    <link rel="stylesheet" href="./app/css/main.css">
+</head>
+
+<body class="layout-studio" data-ct-shortcut="ctrl+shift+k">
+    <!-- Global CLEVERTENSAI Top Navbar (mounted by core/js/navbar.js) -->
+    <div id="navbar-container"></div>
+
+    <!-- Hidden Native File Input -->
+    <input id="pdfFileInput" type="file" accept="application/pdf,.pdf" class="sr-only">
+
+    <div class="app-shell">
+
+        <!-- ================================================================ -->
+        <!-- 1. TOP STUDIO HEADER (Single-Screen Acrobat Toolbar)             -->
+        <!-- ================================================================ -->
+        <header class="studio-header">
+            <div class="header-left">
+                <button id="docStatusChip" type="button" class="doc-status-chip" title="คลิกเพื่อเปิดหรือเปลี่ยนไฟล์ PDF (Ctrl+O)">
+                    <span class="doc-status-dot"></span>
+                    <span id="docStatusName" class="doc-status-name">ยังไม่ได้เปิดไฟล์ PDF</span>
+                    <span id="docStatusMeta" class="doc-status-meta hide-sm">Empty Workspace</span>
+                </button>
+            </div>
+
+            <!-- Center: All 6 Tools Accessible Instantly Without Page Navigation -->
+            <div class="header-center">
+                <nav id="topToolTabs" class="tool-tabs-strip" aria-label="PDF Studio Tools"></nav>
+            </div>
+
+            <!-- Right: Workspace Actions -->
+            <div class="header-right">
+                <button id="btnOpenSwitcher" type="button" class="icon-btn hide-mobile-header" title="เลือกเครื่องมือด่วน (Ctrl+K)">
+                    <i class="fa-solid fa-table-cells-large"></i>
+                </button>
+
+                <button id="btnUndo" type="button" class="icon-btn" title="ย้อนกลับ (Ctrl+Z)" disabled>
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+                <button id="btnRedo" type="button" class="icon-btn hide-sm" title="ทำซ้ำ (Ctrl+Y)" disabled>
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+
+                <span class="header-divider hide-sm"></span>
+
+                <button id="btnOpenFile" type="button" class="btn btn-secondary btn-sm hide-mobile-header" title="เปิดไฟล์ PDF (Ctrl+O)">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <span class="hide-sm">เปิดไฟล์</span>
+                </button>
+
+                <button id="btnExpandStage" type="button" class="icon-btn hide-mobile-header" title="ขยายดูเอกสารเต็มจอ (F)" disabled>
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+
+                <button id="btnPrintDoc" type="button" class="icon-btn hide-mobile-header" title="สั่งพิมพ์เอกสาร" disabled>
+                    <i class="fa-solid fa-print"></i>
+                </button>
+
+                <button id="btnExportDoc" type="button" class="btn btn-primary btn-sm" title="ดาวน์โหลดไฟล์ PDF ปัจจุบัน" disabled>
+                    <i class="fa-solid fa-download"></i>
+                    <span class="hide-sm">ดาวน์โหลด</span>
+                </button>
+
+                <button id="btnToggleInspector" type="button" class="icon-btn hide-mobile-header" title="แสดง/ซ่อนแผงตั้งค่าเครื่องมือ">
+                    <i class="fa-solid fa-sliders"></i>
+                </button>
+
+                <!-- Clean Mobile Overflow Menu -->
+                <div class="mobile-more-wrap">
+                    <button id="btnMobileMore" type="button" class="icon-btn" title="ตัวเลือกเพิ่มเติม">
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </button>
+                    <div id="mobileMoreMenu" class="mobile-more-menu hidden">
+                        <button type="button" class="mobile-more-item" data-mob-act="open"><i class="fa-solid fa-folder-open"></i><span>เปิดไฟล์ PDF</span></button>
+                        <button type="button" class="mobile-more-item" data-mob-act="redo"><i class="fa-solid fa-rotate-right"></i><span>ทำซ้ำ (Redo)</span></button>
+                        <button type="button" class="mobile-more-item" data-mob-act="expand"><i class="fa-solid fa-expand"></i><span>ดูเต็มหน้าจอ</span></button>
+                        <button type="button" class="mobile-more-item" data-mob-act="print"><i class="fa-solid fa-print"></i><span>สั่งพิมพ์เอกสาร</span></button>
+                        <button type="button" class="mobile-more-item" data-mob-act="switcher"><i class="fa-solid fa-table-cells-large"></i><span>สลับเครื่องมือ PDF</span></button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ================================================================ -->
+        <!-- 2. MAIN ACROBAT WORKSPACE BODY                                   -->
+        <!-- ================================================================ -->
+        <div class="workspace-body">
+
+            <!-- 2A. Left Vertical Tool Rail -->
+            <aside class="tool-rail" aria-label="แถบเครื่องมือหลัก">
+                <div class="rail-group">
+                    <button id="btnTogglePages" type="button" class="rail-btn is-utility" title="แสดง/ซ่อนภาพย่อหน้าเอกสาร">
+                        <i class="fa-regular fa-clone"></i>
+                        <span class="rail-btn-label">หน้า</span>
+                    </button>
+                </div>
+
+                <div class="rail-sep"></div>
+
+                <!-- 6 Studio Modules rendered dynamically from app/js/tools/registry.js -->
+                <div id="toolRailList" class="rail-group"></div>
+
+                <div class="rail-spacer"></div>
+            </aside>
+
+            <!-- 2B. Collapsible Left Pages Overview Sidebar -->
+            <aside id="pagesSidebar" class="pages-sidebar" aria-label="ภาพย่อหน้าเอกสาร">
+                <div class="sidebar-head">
+                    <span class="sidebar-title">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Pages</span>
+                        <span id="pagesCountBadge" class="mono" style="color:var(--text-secondary)">0</span>
+                    </span>
+                    <button id="btnClosePagesSidebar" type="button" class="icon-btn" title="ซ่อนแถบหน้าเอกสาร">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div id="pagesThumbList" class="sidebar-body"></div>
+            </aside>
+
+            <!-- 2C. Center Document Stage (Blank Acrobat Dropzone -> Live Multi-Page Viewer) -->
+            <main class="stage-column">
+                <div class="stage-subbar">
+                    <div class="stage-subbar-left">
+                        <span id="stageSubbarToolPill" class="active-tool-pill"></span>
+                        <span id="stageSubbarDesc" class="stage-tool-desc truncate"></span>
+                    </div>
+                    <div class="stage-subbar-right">
+                        <button id="btnCloseDocSubbar" type="button" class="btn btn-ghost btn-sm hidden" title="ปิดเอกสารปัจจุบัน">
+                            <i class="fa-solid fa-xmark"></i>
+                            <span>ปิดเอกสาร</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="stageViewport" class="stage-viewport">
+                    <!-- Default Empty Acrobat Stage + Dropzone -->
+                    <section id="blankStageWrap" class="blank-stage-wrap" aria-label="พื้นที่เปิดไฟล์เอกสาร">
+                        <div id="blankDropzone" class="blank-paper-dropzone">
+                            <div class="dropzone-emblem">
+                                <i class="fa-regular fa-file-pdf"></i>
+                            </div>
+                            <h1 class="dropzone-title">เปิดเอกสาร PDF เพื่อเริ่มทำงาน</h1>
+                            <p class="dropzone-subtitle">
+                                ลากไฟล์ PDF มาวางบนหน้ากระดาษนี้ หรือคลิกเปิดไฟล์จากเครื่องของคุณ
+                                เครื่องมือทั้ง 6 โหมดพร้อมใช้งานทันทีในหน้าจอเดียวแบบ 100% Client-Side
+                            </p>
+
+                            <div class="dropzone-actions">
+                                <button id="btnDropzoneOpen" type="button" class="btn btn-tool btn-lg">
+                                    <i class="fa-solid fa-folder-open"></i>
+                                    <span>เปิดไฟล์ PDF</span>
+                                </button>
+                                <button id="btnDropzoneDemo" type="button" class="btn btn-secondary btn-lg">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span>เปิดเอกสารตัวอย่าง (3 หน้า)</span>
+                                </button>
+                                <button id="btnDropzoneBlank" type="button" class="btn btn-ghost btn-lg">
+                                    <i class="fa-regular fa-file"></i>
+                                    <span>สร้างหน้าเปล่า A4</span>
+                                </button>
+                            </div>
+
+                            <div class="dropzone-capabilities">
+                                <span class="capability-tag"><i class="fa-solid fa-pen-to-square" style="color:var(--color-edit)"></i> Edit</span>
+                                <span class="capability-tag"><i class="fa-solid fa-object-ungroup" style="color:var(--color-merge)"></i> Merge</span>
+                                <span class="capability-tag"><i class="fa-solid fa-scissors" style="color:var(--color-split)"></i> Split</span>
+                                <span class="capability-tag"><i class="fa-solid fa-crop-simple" style="color:var(--color-crop)"></i> Crop</span>
+                                <span class="capability-tag"><i class="fa-solid fa-file-zipper" style="color:var(--color-compress)"></i> Compress</span>
+                                <span class="capability-tag"><i class="fa-solid fa-file-import" style="color:var(--color-convert)"></i> Convert</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Rendered PDF Multi-Page Stack (Standard Viewer) -->
+                    <div id="docPagesStack" class="doc-pages-stack hidden"></div>
+
+                    <!-- Interactive Custom Tool Stage (Merge Grid / Split Cut Stage / etc.) -->
+                    <div id="toolStageContainer" class="tool-stage-container hidden"></div>
+                </div>
+
+                <!-- Floating Bottom Page & Zoom Capsule -->
+                <div id="stageCapsule" class="stage-capsule hidden" role="toolbar" aria-label="ควบคุมหน้าและการซูม">
+                    <button id="btnPrevPage" type="button" class="icon-btn" title="หน้าก่อนหน้า (←)">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <input id="capsulePageInput" type="number" min="1" value="1" class="capsule-page-input" aria-label="หมายเลขหน้า">
+                    <span id="capsulePageTotal" class="mono" style="font-size:12px;color:var(--text-secondary)">/ 1</span>
+                    <button id="btnNextPage" type="button" class="icon-btn" title="หน้าถัดไป (→)">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+
+                    <span class="capsule-sep"></span>
+
+                    <button id="btnZoomOut" type="button" class="icon-btn" title="ซูมออก">
+                        <i class="fa-solid fa-minus"></i>
+                    </button>
+                    <button id="btnZoomReset" type="button" class="btn btn-ghost btn-sm mono" title="รีเซ็ต 100%">
+                        <span id="zoomPercentLabel">100%</span>
+                    </button>
+                    <button id="btnZoomIn" type="button" class="icon-btn" title="ซูมเข้า">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                    <button id="btnZoomFit" type="button" class="btn btn-secondary btn-sm mono" title="พอดีความกว้างหน้าจอ">
+                        FIT
+                    </button>
+
+                    <span class="capsule-sep"></span>
+
+                    <button id="btnCapsuleExpand" type="button" class="icon-btn" title="ขยายดูเอกสารเต็มจอ (F)">
+                        <i class="fa-solid fa-expand"></i>
+                    </button>
+                </div>
+
+                <!-- Mobile / Tablet Thumb-Friendly Floating Tool Trigger (Approach A) -->
+                <button id="mobileInspectorPill" type="button" class="mobile-inspector-pill" title="เปิดแผงตั้งค่าเครื่องมือ">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span id="mobileInspectorPillLabel">เครื่องมือ</span>
+                    <i class="fa-solid fa-chevron-up pill-chev"></i>
+                </button>
+            </main>
+
+            <!-- 2D. Right Contextual Tool Inspector Panel (Desktop Side / Mobile Single-Step Bottom Sheet) -->
+            <aside id="inspectorPanel" class="inspector-panel" aria-label="แผงตั้งค่าเครื่องมือ">
+                <div id="inspectorSheetGrab" class="sheet-grab-bar" title="แตะเพื่อปิดแผงตั้งค่า">
+                    <span class="sheet-grab-pill"></span>
+                </div>
+                <div class="inspector-head">
+                    <div class="inspector-head-title">
+                        <div id="inspectorToolIcon" class="inspector-tool-icon"></div>
+                        <div style="min-width:0">
+                            <div id="inspectorToolName" class="inspector-tool-name truncate">Edit PDF</div>
+                            <div id="inspectorToolTag" class="inspector-tool-tag truncate">ANNOTATE &amp; SIGN</div>
+                        </div>
+                    </div>
+                    <button id="btnCloseInspector" type="button" class="icon-btn" title="ซ่อนแผงตั้งค่า">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div id="inspectorBody" class="inspector-body"></div>
+
+                <div class="inspector-foot">
+                    <button id="inspectorPrimaryBtn" type="button" class="btn btn-tool btn-lg btn-block"></button>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Mobile Backdrop for Slide-Over Panels -->
+    <div id="mobileBackdrop" class="mobile-backdrop"></div>
+
+    <!-- Full-Window Drag-and-Drop Overlay -->
+    <div id="globalDropOverlay" class="global-drop-overlay hidden">
+        <div class="global-drop-card">
+            <i class="fa-solid fa-file-arrow-up"></i>
+            <div style="font-size:17px;font-weight:700">ปล่อยไฟล์ PDF เพื่อเปิดทันที</div>
+            <div style="font-size:12.5px;color:var(--text-secondary);margin-top:4px">ประมวลผลในเบราว์เซอร์ 100% ปลอดภัย</div>
+        </div>
+    </div>
+
+    <!-- Quick Tool Switcher Modal (Ctrl+K) -->
+    <div id="switcherModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="เลือกเครื่องมือ PDF">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div>
+                    <div class="mono" style="font-size:10.5px;color:var(--accent);letter-spacing:0.14em;font-weight:700">
+                        CLEVERTENSAI · SINGLE-SCREEN WORKSPACE
+                    </div>
+                    <div style="font-size:17px;font-weight:700;margin-top:2px">สลับเครื่องมือจัดการเอกสาร PDF</div>
+                </div>
+                <button id="btnCloseSwitcher" type="button" class="icon-btn" title="ปิด (ESC)">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="switcherGrid" class="switcher-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reusable Pre-Download Result Preview Modal (Merge / Split / etc.) -->
+    <div id="resultPreviewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="ตรวจสอบผลลัพธ์ก่อนดาวน์โหลด">
+        <div class="result-modal-card">
+            <div class="modal-head">
+                <div style="min-width:0">
+                    <div id="resultModalBadge" class="mono" style="font-size:10.5px;color:var(--tool-accent);letter-spacing:0.14em;font-weight:700">
+                        RESULT PREVIEW
+                    </div>
+                    <div id="resultModalTitle" class="truncate" style="font-size:17px;font-weight:700;margin-top:2px">ตรวจสอบผลลัพธ์ก่อนดาวน์โหลด</div>
+                    <div id="resultModalSubtitle" class="mono truncate" style="font-size:11.5px;color:var(--text-secondary);margin-top:2px"></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
+                    <button id="btnToggleResultFullscreen" type="button" class="icon-btn" title="ขยาย/ย่อเต็มหน้าจอ">
+                        <i id="resultFullscreenIcon" class="fa-solid fa-expand"></i>
+                    </button>
+                    <button id="btnCloseResultModal" type="button" class="icon-btn" title="ปิด (ESC)">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="result-modal-body">
+                <!-- Left File List (Hidden automatically when only 1 output file) -->
+                <aside id="resultFilesPane" class="result-files-pane hidden">
+                    <div class="sidebar-head">
+                        <span class="sidebar-title">
+                            <i class="fa-solid fa-files"></i>
+                            <span>ไฟล์ผลลัพธ์</span>
+                            <span id="resultFilesCount" class="mono" style="color:var(--text-secondary)">0</span>
+                        </span>
+                    </div>
+                    <div id="resultFilesList" class="result-files-list"></div>
+                </aside>
+
+                <!-- Right Live PDF Previewer -->
+                <section class="result-viewer-pane">
+                    <div class="result-viewer-toolbar">
+                        <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                            <span id="resultActiveFileName" class="truncate" style="font-weight:700"></span>
+                            <span id="resultActiveFileMeta" class="mono" style="color:var(--text-secondary);flex-shrink:0"></span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px">
+                            <button id="btnResZoomOut" type="button" class="icon-btn" title="ซูมออก"><i class="fa-solid fa-minus"></i></button>
+                            <span id="resZoomLabel" class="mono" style="min-width:44px;text-align:center;font-weight:700">100%</span>
+                            <button id="btnResZoomIn" type="button" class="icon-btn" title="ซูมเข้า"><i class="fa-solid fa-plus"></i></button>
+                            <button id="btnResZoomFit" type="button" class="btn btn-secondary btn-sm mono">FIT</button>
+                        </div>
+                    </div>
+                    <div id="resultViewerScroll" class="result-viewer-scroll"></div>
+                </section>
+            </div>
+
+            <div class="result-modal-foot">
+                <div id="resultFootSummary" class="mono" style="font-size:12px;color:var(--text-secondary)"></div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+                    <button id="btnResultApplyWorkspace" type="button" class="btn btn-secondary hidden">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        <span>เปิดใช้งานต่อใน Workspace</span>
+                    </button>
+                    <button id="btnResultDownloadAll" type="button" class="btn btn-tool btn-lg">
+                        <i class="fa-solid fa-download"></i>
+                        <span id="resultDownloadLabel">ดาวน์โหลด</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fullscreen Expand Inspect Modal (F) -->
+    <div id="expandInspectModal" class="expand-modal-overlay hidden" role="dialog" aria-modal="true" aria-label="ดูเอกสารแบบเต็มหน้าจอ">
+        <header class="expand-modal-bar">
+            <div class="expand-bar-group" style="max-width:34%">
+                <div class="brand-icon" style="width:30px;height:30px;font-size:13px"><i class="fa-solid fa-expand"></i></div>
+                <div style="min-width:0">
+                    <div id="expandDocTitle" class="truncate" style="font-weight:700;font-size:13.5px">เอกสาร PDF</div>
+                    <div id="expandDocMeta" class="mono truncate" style="font-size:11px;color:var(--text-secondary)"></div>
+                </div>
+            </div>
+
+            <div class="expand-bar-group">
+                <div class="expand-mode-pill" role="tablist" aria-label="โหมดการดูเต็มจอ">
+                    <button id="btnExpandModeSingle" type="button" class="is-active" data-expand-mode="single">
+                        <i class="fa-regular fa-file"></i><span>ทีละหน้า</span>
+                    </button>
+                    <button id="btnExpandModeScroll" type="button" data-expand-mode="scroll">
+                        <i class="fa-solid fa-arrows-up-down"></i><span>เลื่อนทุกหน้า</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="expand-bar-group">
+                <button id="btnExpandRotLeft" type="button" class="icon-btn hide-sm" title="หมุนหน้านี้ซ้าย -90°">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+                <button id="btnExpandRotRight" type="button" class="icon-btn hide-sm" title="หมุนหน้านี้ขวา +90°">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+                <span class="header-divider hide-sm"></span>
+                <button id="btnExpandNativeFs" type="button" class="icon-btn" title="ขยายเต็มจอเบราว์เซอร์ (Browser Fullscreen)">
+                    <i id="expandNativeFsIcon" class="fa-solid fa-up-right-and-down-left-from-center"></i>
+                </button>
+                <button id="btnCloseExpandModal" type="button" class="btn btn-secondary btn-sm" title="ออกจากโหมดเต็มจอ (ESC)">
+                    <i class="fa-solid fa-compress"></i>
+                    <span>ปิดเต็มจอ</span>
+                </button>
+            </div>
+        </header>
+
+        <div id="expandViewport" class="expand-viewport"></div>
+
+        <div class="expand-bottom-dock" role="toolbar" aria-label="ควบคุมการดูเต็มจอ">
+            <button id="btnExpandPrev" type="button" class="icon-btn" title="หน้าก่อนหน้า (←)">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <input id="expandPageInput" type="number" min="1" value="1" class="capsule-page-input" aria-label="หน้า">
+            <span id="expandPageTotal" class="mono" style="font-size:12px;color:var(--text-secondary)">/ 1</span>
+            <button id="btnExpandNext" type="button" class="icon-btn" title="หน้าถัดไป (→)">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+
+            <span class="capsule-sep"></span>
+
+            <button id="btnExpandZoomOut" type="button" class="icon-btn" title="ซูมออก (-)">
+                <i class="fa-solid fa-minus"></i>
+            </button>
+            <button id="btnExpandZoomReset" type="button" class="btn btn-ghost btn-sm mono" title="รีเซ็ต 100%">
+                <span id="expandZoomLabel">100%</span>
+            </button>
+            <button id="btnExpandZoomIn" type="button" class="icon-btn" title="ซูมเข้า (+)">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+            <button id="btnExpandZoomFit" type="button" class="btn btn-secondary btn-sm mono" title="พอดีหน้าจอ">
+                FIT
+            </button>
+        </div>
+    </div>
+
+    <!-- Crop & Scan Image Studio Modal (Cropper.js + Live CSS Filter Preview) -->
+    <div id="scanCropModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="ครอปและปรับภาพสแกน">
+        <div class="scan-modal-card">
+            <div class="modal-head">
+                <div style="min-width:0">
+                    <div class="mono" style="font-size:10.5px;color:var(--color-convert);letter-spacing:0.14em;font-weight:700">
+                        SCAN &amp; CROP STUDIO · LIVE PREVIEW
+                    </div>
+                    <div id="scanModalTitle" class="truncate" style="font-size:16px;font-weight:700;margin-top:2px">ครอปและปรับภาพสแกน</div>
+                </div>
+                <button id="btnCloseScanModal" type="button" class="icon-btn" title="ปิด (ESC)">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="scan-modal-body">
+                <div class="scan-canvas-stage">
+                    <img id="scanCropTargetImg" alt="ภาพสำหรับครอป">
+                </div>
+
+                <aside class="scan-controls-pane">
+                    <div class="panel-section">
+                        <span class="panel-section-title"><i class="fa-solid fa-crop"></i> สัดส่วนกรอบครอป</span>
+                        <div class="seg-grid seg-grid-3">
+                            <button type="button" class="choice-btn is-active" data-scan-ratio="free">อิสระ</button>
+                            <button type="button" class="choice-btn" data-scan-ratio="idcard">บัตร ปชช.</button>
+                            <button type="button" class="choice-btn" data-scan-ratio="a4">A4</button>
+                        </div>
+                        <div class="seg-grid seg-grid-3">
+                            <button id="btnScanRotL" type="button" class="btn btn-secondary btn-sm"><i class="fa-solid fa-rotate-left"></i> -90°</button>
+                            <button id="btnScanRotR" type="button" class="btn btn-secondary btn-sm"><i class="fa-solid fa-rotate-right"></i> +90°</button>
+                            <button id="btnScanReset" type="button" class="btn btn-ghost btn-sm">คืนต้นฉบับ</button>
+                        </div>
+                    </div>
+
+                    <div class="panel-section">
+                        <span class="panel-section-title"><i class="fa-solid fa-wand-magic-sparkles"></i> โหมดสแกน (พรีวิวสด)</span>
+                        <div class="seg-grid seg-grid-3">
+                            <button type="button" class="choice-btn is-active" data-scan-filter="original">ต้นฉบับ</button>
+                            <button type="button" class="choice-btn" data-scan-filter="scan_color">สแกนสีชัด</button>
+                            <button type="button" class="choice-btn" data-scan-filter="scan_bw">ขาว-ดำ</button>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label"><span>ความสว่าง (Brightness)</span><span id="scanBrightLabel" class="mono">100%</span></label>
+                            <input id="scanBrightRange" class="field-range" type="range" min="70" max="150" value="100">
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label"><span>คอนทราสต์ (Contrast)</span><span id="scanContrastLabel" class="mono">100%</span></label>
+                            <input id="scanContrastRange" class="field-range" type="range" min="80" max="175" value="100">
+                        </div>
+                    </div>
+
+                    <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
+                        <button id="btnScanApply" type="button" class="btn btn-tool btn-lg btn-block">
+                            <i class="fa-solid fa-check"></i> บันทึกภาพที่ครอป/สแกน
+                        </button>
+                        <button id="btnScanCancel" type="button" class="btn btn-secondary btn-block">
+                            ยกเลิก
+                        </button>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </div>
+
+    <!-- Minimal Luxury Signature Pad Modal -->
+    <div id="signaturePadModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="วาดลายเซ็นอิเล็กทรอนิกส์">
+        <div class="sig-modal-card">
+            <div class="modal-head">
+                <div>
+                    <div class="mono" style="font-size:10px;color:var(--accent);letter-spacing:0.14em;font-weight:700">SIGNATURE STUDIO</div>
+                    <div style="font-size:16px;font-weight:700;margin-top:2px">เซ็นชื่ออิเล็กทรอนิกส์</div>
+                </div>
+                <button id="btnCloseSigModal" type="button" class="icon-btn" title="ปิด (ESC)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="sig-pad-wrap">
+                <canvas id="sigPadCanvas" class="sig-pad-canvas"></canvas>
+                <div class="sig-pad-guide"></div>
+                <div id="sigPadHint" class="sig-pad-hint">ลากเมาส์หรือใช้นิ้วเซ็นชื่อลงบนพื้นที่นี้</div>
+            </div>
+
+            <div style="padding:0 18px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+                <div class="swatch-row">
+                    <button type="button" class="swatch-dot is-active" data-sig-color="#1D4ED8" style="background:#1D4ED8" title="หมึกน้ำเงิน"></button>
+                    <button type="button" class="swatch-dot" data-sig-color="#0F172A" style="background:#0F172A" title="หมึกดำ"></button>
+                    <button type="button" class="swatch-dot" data-sig-color="#E11D48" style="background:#E11D48" title="หมึกแดง"></button>
+                    <button id="btnSigClear" type="button" class="btn btn-ghost btn-sm" style="margin-left:4px"><i class="fa-solid fa-eraser"></i> ล้าง</button>
+                </div>
+                <div style="display:flex;gap:8px">
+                    <button id="btnSigCancel" type="button" class="btn btn-secondary">ยกเลิก</button>
+                    <button id="btnSigConfirm" type="button" class="btn btn-primary"><i class="fa-solid fa-check"></i> นำลายเซ็นไปวาง</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Live Draw / Highlighter / Eraser Cursor -->
+    <div id="studioLiveCursor" class="studio-live-cursor hidden" aria-hidden="true">
+        <div id="liveCursorRing" class="live-cursor-ring"></div>
+        <div id="liveCursorBadge" class="live-cursor-badge"><i class="fa-solid fa-pen-nib"></i></div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <!-- Global Loading Overlay -->
+    <div id="loaderOverlay" class="loader-overlay hidden">
+        <div class="loader-card">
+            <div class="spinner"></div>
+            <div id="loaderMessage" style="font-size:13px;font-weight:600">กำลังโหลด...</div>
+        </div>
+    </div>
+
+    <!-- WYSIWYG Direct Print Target -->
+    <div id="printSection" aria-hidden="true"></div>
+
+    <!-- ==================================================================== -->
+    <!-- UNIFIED CORE SCRIPTS + PDF MODULAR SCRIPTS (HTTP & file:// safe)     -->
+    <!-- ==================================================================== -->
+    <script defer src="../core/js/apps-registry.js"></script>
+    <script defer src="../core/js/utils.js"></script>
+    <script defer src="../core/js/cdn-loader.js"></script>
+    <script defer src="../core/js/navbar.js"></script>
+    <script defer src="./app/libs/cdn-loader.js"></script>
+    <script defer src="./app/libs/pdf-engine.js"></script>
+    <script defer src="./app/js/state.js"></script>
+    <script defer src="./app/js/tools/edit-renderer.js"></script>
+    <script defer src="./app/js/tools/edit.js"></script>
+    <script defer src="./app/js/tools/merge.js"></script>
+    <script defer src="./app/js/tools/split.js"></script>
+    <script defer src="./app/js/tools/crop.js"></script>
+    <script defer src="./app/js/tools/compress.js"></script>
+    <script defer src="./app/js/tools/convert.js"></script>
+    <script defer src="./app/js/tools/registry.js"></script>
+    <script defer src="./app/js/app.js"></script>
+</body>
+
+</html>

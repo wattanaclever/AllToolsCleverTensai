@@ -1,0 +1,9 @@
+/* ==========================================================================
+   CLEVERTENSAI PDF STUDIO — Modular CSS Entrypoint
+   Imports shared core design system + PDF-specific studio layout & stages.
+   ========================================================================== */
+@import url("../../../core/css/main.css");
+@import url("./layout.css");
+@import url("./components.css");
+@import url("./tools-stage.css");
+@import url("./print.css");

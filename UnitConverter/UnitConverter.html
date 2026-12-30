@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLEVERTENSAI — Unit Converter Studio</title>
+
+    <!-- Prevent Light/Dark FOUC (Unified Core Theme) -->
+    <script src="../core/js/theme.js"></script>
+
+    <!-- Google Fonts: Space Grotesk, Prompt & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+    <!-- FontAwesome 6.4.0 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        crossorigin="anonymous">
+
+    <!-- Modular Studio CSS (imports ../core/css/main.css + unit.css) -->
+    <link rel="stylesheet" href="./app/css/main.css">
+</head>
+
+<body class="layout-scroll unit-page">
+    <!-- Global Flagship Navbar (mounted by ../core/js/navbar.js) -->
+    <div id="navbar-container"></div>
+
+    <!-- ===================================================================== -->
+    <!-- ATELIER SHELL: LEFT STUDIO RAIL + MAIN CONVERTER STAGE                -->
+    <!-- ===================================================================== -->
+    <div class="unit-shell">
+
+        <!-- Left Sticky Studio Rail -->
+        <aside class="unit-rail" aria-label="ตั้งค่าการแสดงผลและหมวดหมู่มาตราวัด">
+            <div class="rail-head">
+                <div class="rail-brand">
+                    <div class="rail-brand-icon"><i class="fa-solid fa-ruler-combined"></i></div>
+                    <div style="min-width:0">
+                        <div class="rail-brand-title">UNIT LAB</div>
+                        <div class="rail-brand-sub">STUDIO CONTROLS</div>
+                    </div>
+                </div>
+                <span id="totalUnitsBadge" class="unit-pill-count num-tabular">140+ UNITS</span>
+            </div>
+
+            <!-- Display Format -->
+            <div class="rail-section">
+                <span class="rail-label"><span>DISPLAY FORMAT</span></span>
+                <div class="prec-box">
+                    <span class="mono" style="font-size:10px;font-weight:700;color:var(--text-secondary)">ทศนิยม (PRECISION)</span>
+                    <div class="prec-grid">
+                        <button type="button" class="prec-btn is-active" data-prec="auto">AUTO</button>
+                        <button type="button" class="prec-btn" data-prec="2">2</button>
+                        <button type="button" class="prec-btn" data-prec="4">4</button>
+                        <button type="button" class="prec-btn" data-prec="6">6</button>
+                    </div>
+                </div>
+
+                <button id="commaToggleBtn" type="button" class="comma-btn is-on" title="เปิด/ปิดเครื่องหมายจุลภาคคั่นหลักพัน">
+                    <span><i class="fa-solid fa-check-circle"></i> 1,000 Comma</span>
+                    <span>ON</span>
+                </button>
+            </div>
+
+            <!-- Quick 12 Categories -->
+            <div class="rail-section">
+                <div class="rail-label">
+                    <span>QUICK CATEGORIES</span>
+                    <span id="sidebarCategoryCountLabel" style="color:var(--tool-accent)">12 หมวด</span>
+                </div>
+                <div id="sidebarCategoryQuickList" class="cat-quick-list"></div>
+            </div>
+
+            <!-- Reset Action -->
+            <div class="rail-section">
+                <button type="button" id="btnResetWorkspace" class="btn btn-secondary btn-block">
+                    <i class="fa-solid fa-rotate-left" style="color:var(--tool-accent)"></i>
+                    <span>ล้างค่าทั้งหมด</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="unit-main">
+
+            <!-- Hero Header -->
+            <section class="surface-card unit-hero">
+                <div class="unit-hero-glow"></div>
+                <div class="unit-hero-copy">
+                    <div class="unit-hero-eyebrow">
+                        <span class="unit-hero-dot"></span>
+                        <span>LIVE CONVERSION STAGE</span>
+                        <span id="activeCategorySummaryBadge" class="unit-cat-chip">ความยาว &amp; ระยะทาง</span>
+                    </div>
+                    <h1 class="unit-hero-title">ระบบแปลงมาตราวัด (Unit Converter Studio)</h1>
+                    <p class="unit-hero-desc">
+                        พิมพ์คำใกล้เคียงเพื่อเลือกหน่วยต้นทางและปลายทาง กรอกตัวเลข แล้วดูผลลัพธ์ สูตร และตารางเทียบหน่วยในหมวดได้ทันที
+                    </p>
+                </div>
+
+                <div class="unit-hero-actions">
+                    <button type="button" id="btnHeroLibrary" class="btn btn-secondary btn-lg">
+                        <i class="fa-solid fa-swatchbook" style="color:var(--tool-accent)"></i>
+                        <span>เลือกจากคลังหน่วย</span>
+                    </button>
+                    <button type="button" id="btnHeroCompare" class="btn btn-tool btn-lg" style="color:#0B0D13">
+                        <i class="fa-solid fa-table-cells"></i>
+                        <span>เทียบหมวดหมู่ทั้งหมด</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Conversion & Formula Stage -->
+            <section class="surface-card stage-card">
+
+                <!-- Silent Mismatch Alert -->
+                <div id="silentMismatchAlert" class="mismatch-alert hidden">
+                    <span class="truncate"><i class="fa-solid fa-circle-info"></i> <span id="silentMismatchAlertText">ล้างค่าฝั่งที่คนละหมวดออกแล้ว</span></span>
+                    <button type="button" id="btnDismissMismatch" class="mono" style="text-decoration:underline;font-size:11px;color:inherit">ปิด</button>
+                </div>
+
+                <!-- FROM <-> SWAP <-> TO -->
+                <div class="convert-row">
+
+                    <!-- SOURCE (FROM) -->
+                    <div id="sourceCardSmooth" class="unit-panel">
+                        <div style="display:flex;flex-direction:column;gap:15px">
+                            <div class="panel-top">
+                                <span class="side-badge side-badge-from">ต้นทาง (FROM)</span>
+                                <button type="button" id="btnFromLibrary" class="btn btn-secondary btn-sm">
+                                    <i class="fa-solid fa-book-open" style="color:var(--tool-accent)"></i>
+                                    <span>คลังหน่วย</span>
+                                </button>
+                            </div>
+
+                            <div class="search-field-wrap">
+                                <div class="search-label-row">
+                                    <label for="fromUnitSearchInput">หน่วยต้นทาง</label>
+                                    <span id="fromLockCategoryBadge" class="lock-badge hidden"></span>
+                                </div>
+                                <div class="unit-search-input-box">
+                                    <input id="fromUnitSearchInput" type="text" autocomplete="off" class="unit-search-input"
+                                        placeholder="พิมพ์คำใกล้เคียง เช่น cm, เมตร, วา, ไร่, บาททอง...">
+                                    <div class="input-right-tools">
+                                        <button type="button" id="btnClearFrom" class="mini-clear-btn">ล้าง</button>
+                                    </div>
+                                </div>
+                                <p id="fromMismatchNote" class="hidden" style="margin:5px 0 0;font-size:11.5px;font-weight:700;color:var(--accent)"></p>
+                                <div id="fromUnitDropdown" class="unit-dropdown hidden"></div>
+                            </div>
+
+                            <div>
+                                <label for="sourceValueInput" style="display:block;font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px">
+                                    ตัวเลขที่ต้องการแปลง
+                                </label>
+                                <div class="num-field-box">
+                                    <input id="sourceValueInput" type="text" inputmode="decimal" autocomplete="off"
+                                        placeholder="0.00" class="num-big-input num-tabular">
+                                    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                                        <span id="fromSymbolBadge" class="sym-pill">UNIT</span>
+                                        <button type="button" id="btnClearNum" class="mini-clear-btn">ล้าง</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="panel-foot">
+                            <span id="fromSelectedHint" class="truncate">รอพิมพ์หรือเลือกหน่วยต้นทาง</span>
+                        </div>
+                    </div>
+
+                    <!-- SWAP -->
+                    <div class="swap-col">
+                        <button id="smoothSwapBtn" type="button" class="swap-btn" title="สลับหน่วยต้นทาง ↔ ปลายทาง">
+                            <i class="fa-solid fa-right-left"></i>
+                            <span>SWAP</span>
+                        </button>
+                    </div>
+
+                    <!-- TARGET & RESULT (TO) -->
+                    <div id="targetCardSmooth" class="unit-panel">
+                        <div style="display:flex;flex-direction:column;gap:15px">
+                            <div class="panel-top">
+                                <span class="side-badge side-badge-to">ปลายทาง (TO)</span>
+                                <button type="button" id="btnToLibrary" class="btn btn-secondary btn-sm">
+                                    <i class="fa-solid fa-book-open" style="color:var(--tool-accent)"></i>
+                                    <span>คลังหน่วย</span>
+                                </button>
+                            </div>
+
+                            <div class="search-field-wrap">
+                                <div class="search-label-row">
+                                    <label for="toUnitSearchInput">หน่วยปลายทาง</label>
+                                    <span id="toLockCategoryBadge" class="lock-badge hidden"></span>
+                                </div>
+                                <div class="unit-search-input-box">
+                                    <input id="toUnitSearchInput" type="text" autocomplete="off" class="unit-search-input has-symbol"
+                                        placeholder="พิมพ์หน่วยปลายทางที่เทียบกันได้...">
+                                    <div class="input-right-tools">
+                                        <span id="toSymbolBadge" class="sym-pill">TO</span>
+                                        <button type="button" id="btnClearTo" class="mini-clear-btn">ล้าง</button>
+                                    </div>
+                                </div>
+                                <p id="toMismatchNote" class="hidden" style="margin:5px 0 0;font-size:11.5px;font-weight:700;color:var(--accent)"></p>
+                                <div id="toUnitDropdown" class="unit-dropdown hidden"></div>
+                            </div>
+
+                            <!-- Converted Result Box -->
+                            <div id="resultHighlightCard" class="result-box">
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                                    <span class="mono" style="font-size:11px;font-weight:800;color:var(--tool-accent);letter-spacing:0.06em">ผลลัพธ์การแปลงค่า</span>
+                                    <button id="copyResultActionBtn" type="button" class="btn btn-tool btn-sm" style="color:#0B0D13">
+                                        <i class="fa-regular fa-copy"></i>
+                                        <span>คัดลอก</span>
+                                    </button>
+                                </div>
+                                <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px">
+                                    <span id="mainConvertedValue" class="result-value num-tabular">0.00</span>
+                                    <span id="mainConvertedUnit" style="font-size:13px;font-weight:700"></span>
+                                </div>
+                                <div id="resultSummaryCaption" style="padding-top:8px;border-top:1px solid var(--border-color);font-size:12px;color:var(--text-secondary)">
+                                    เลือกหน่วยต้นทาง หน่วยปลายทาง และใส่ตัวเลขเพื่อดูผลลัพธ์
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="panel-foot">
+                            <span id="toSelectedHint" class="truncate">รอพิมพ์หรือเลือกหน่วยปลายทาง</span>
+                            <button type="button" id="btnScrollFormula" style="font-weight:700;color:var(--tool-accent);flex-shrink:0">ดูสูตรด้านล่าง ↓</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formula & Same-Category Comparison -->
+                <div id="resultComparisonSection" style="display:flex;flex-direction:column;gap:16px">
+                    <div class="formula-bar">
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:9px">
+                            <span class="formula-tag">FORMULA</span>
+                            <span id="mainFormulaText" class="mono num-tabular" style="font-size:13px;font-weight:700">รอเลือกหน่วยและกรอกตัวเลข</span>
+                        </div>
+                        <span id="unitRatioText" class="mono num-tabular" style="font-size:11px;color:#94A3B8"></span>
+                    </div>
+
+                    <div class="same-cat-section">
+                        <div class="same-cat-head">
+                            <div style="display:flex;align-items:center;gap:9px;min-width:0">
+                                <span id="sameCatBadge" class="unit-pill-count">เทียบหน่วยในหมวดเดียวกัน</span>
+                                <span id="sameCatSummaryLabel" class="truncate" style="font-size:12.5px;color:var(--text-secondary)">
+                                    เลือกเปิดดูแบบ Hide/Unhide หรือเปิดใน Modal
+                                </span>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;gap:8px">
+                                <button id="toggleSameCatBtn" type="button" class="btn btn-secondary">
+                                    <i id="toggleSameCatIcon" class="fa-solid fa-eye" style="color:var(--tool-accent)"></i>
+                                    <span id="toggleSameCatText">แสดงเทียบในหมวด (Unhide)</span>
+                                </button>
+                                <button id="btnOpenSameCatModal" type="button" class="btn btn-tool" style="color:#0B0D13">
+                                    <i class="fa-solid fa-expand"></i>
+                                    <span>เปิด Modal เทียบหมวด</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="sameCategoryInlineBody" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+                                <span id="sameCatSubCaption" style="font-size:12px;color:var(--text-secondary)"></span>
+                                <input id="sameCatFilterInput" type="search" class="field-input" style="max-width:250px" placeholder="กรองหน่วยในหมวดนี้...">
+                            </div>
+                            <div id="sameCategoryInlineGrid" class="matrix-grid"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL 1: UNIT LIBRARY -->
+    <div id="unitLibraryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="คลังหน่วยวัด">
+        <div class="modal-card unit-modal-card">
+            <div class="modal-head">
+                <div>
+                    <div class="mono" style="font-size:10px;color:var(--tool-accent);letter-spacing:0.16em;font-weight:700">UNIT LIBRARY</div>
+                    <div style="font-size:17px;font-weight:800;margin-top:2px">คลังหน่วยวัดทั้งหมด (12 หมวด)</div>
+                    <div id="libraryModalSub" class="mono" style="font-size:11px;color:var(--text-secondary);margin-top:2px">เลือกหมวดหรือค้นหาหน่วยแล้วกดนำเข้า</div>
+                </div>
+                <button type="button" id="btnCloseLibModal" class="icon-btn" title="ปิด (ESC)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="modal-subbar">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <span class="mono" style="font-size:10.5px;color:var(--text-secondary);font-weight:700">นำเข้าลงช่อง:</span>
+                    <button type="button" id="libTargetFromBtn" class="btn btn-tool btn-sm">ต้นทาง (FROM)</button>
+                    <button type="button" id="libTargetToBtn" class="btn btn-secondary btn-sm">ปลายทาง (TO)</button>
+                </div>
+                <span style="font-size:11px;color:var(--text-secondary)">บาททองรูปพรรณ (~15.244 g) แยกจากทองคำแท่ง (15.16 g) • GiB = จิบิไบต์</span>
+            </div>
+
+            <div class="modal-subbar">
+                <div id="libraryCategoryTabs" class="cat-tabs-strip"></div>
+                <input id="librarySearchInput" type="search" class="field-input" style="max-width:250px" placeholder="ค้นหาชื่อหน่วย หรือ สัญลักษณ์...">
+            </div>
+
+            <div class="modal-body" style="flex:1">
+                <div id="libraryUnitsGrid" class="lib-grid"></div>
+            </div>
+
+            <div class="modal-subbar" style="border-bottom:none;border-top:1px solid var(--border-color)">
+                <span style="font-size:12px;color:var(--text-secondary)">กดปุ่มนำเข้าเพื่อใส่หน่วยลงในช่องที่เลือก</span>
+                <button type="button" id="btnCloseLibFooter" class="btn btn-tool btn-sm" style="color:#0B0D13">ปิดหน้าต่าง</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: COMPARE SAME / ALL CATEGORIES -->
+    <div id="compareAllModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="เทียบหมวดหมู่ทั้งหมด">
+        <div class="modal-card unit-modal-card">
+            <div class="modal-head">
+                <div>
+                    <div class="mono" style="font-size:10px;color:var(--tool-accent);letter-spacing:0.16em;font-weight:700">REAL-TIME MATRIX</div>
+                    <div id="compareModalTitle" style="font-size:17px;font-weight:800;margin-top:2px">เทียบหน่วย &amp; หมวดหมู่ทั้งหมด</div>
+                    <div style="font-size:11px;color:var(--text-secondary);margin-top:2px">คลิกการ์ดเพื่อคัดลอกค่า หรือกดใช้คู่นี้เพื่อโหลดหน่วยทันที</div>
+                </div>
+                <button type="button" id="btnCloseCompareModal" class="icon-btn" title="ปิด (ESC)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="modal-subbar">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <button type="button" id="compareTabSameBtn" class="btn btn-tool btn-sm">หมวดปัจจุบัน</button>
+                    <button type="button" id="compareTabAllBtn" class="btn btn-secondary btn-sm">ทุกหมวดหมู่ทั้งหมด</button>
+                    <span id="compareBaseBadge" class="unit-pill-count num-tabular">ฐาน: 0</span>
+                </div>
+                <input id="compareSearchInput" type="search" class="field-input" style="max-width:260px" placeholder="ค้นหาชื่อหน่วย หรือ หมวดหมู่...">
+            </div>
+
+            <div id="compareAllBody" class="modal-body" style="flex:1;display:flex;flex-direction:column;gap:14px;background:var(--bg-panel-subtle)"></div>
+
+            <div class="modal-subbar" style="border-bottom:none;border-top:1px solid var(--border-color)">
+                <span style="font-size:12px;color:var(--text-secondary)">คลิกการ์ดเพื่อคัดลอกค่า หรือกดใช้คู่นี้เพื่อโหลดหน่วย</span>
+                <button type="button" id="btnCloseCompareFooter" class="btn btn-tool btn-sm" style="color:#0B0D13">ปิดหน้าต่าง</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="studio-footer">
+        &copy; 2026 Clever Tensai. All rights reserved.
+    </footer>
+
+    <!-- Unified Core Scripts + Unit Converter Modular Scripts -->
+    <script defer src="../core/js/apps-registry.js"></script>
+    <script defer src="../core/js/utils.js"></script>
+    <script defer src="../core/js/navbar.js"></script>
+    <script defer src="./app/js/units-data.js"></script>
+    <script defer src="./app/js/app.js"></script>
+</body>
+
+</html>

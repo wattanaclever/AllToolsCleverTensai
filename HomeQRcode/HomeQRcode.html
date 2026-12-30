@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLEVERTENSAI — QR Code Studio Pro (ISO/IEC 18004)</title>
+
+    <!-- Prevent Light/Dark FOUC (Unified Core Theme) -->
+    <script src="../core/js/theme.js"></script>
+
+    <!-- Google Fonts: Space Grotesk, Prompt & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+    <!-- FontAwesome 6.4.0 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        crossorigin="anonymous">
+
+    <!-- Modular Studio CSS (imports ../core/css/main.css + qr.css) -->
+    <link rel="stylesheet" href="./app/css/main.css">
+</head>
+
+<body class="layout-scroll qr-page">
+    <!-- Global Flagship Navbar (mounted by ../core/js/navbar.js) -->
+    <div id="navbar-container"></div>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN ATELIER WORKSPACE                                                -->
+    <!-- ===================================================================== -->
+    <main class="qr-main">
+
+        <!-- Compact Top Studio Sub-bar -->
+        <div class="qr-subbar">
+            <div class="qr-subbar-left">
+                <span class="qr-pill-tag num-tabular">
+                    <i class="fa-solid fa-qrcode"></i>
+                    <span>ISO/IEC 18004</span>
+                </span>
+                <span id="topEccBadge" class="qr-pill-metric is-accent num-tabular">ECC M</span>
+                <span id="topContrastBadge" class="qr-pill-metric is-ok num-tabular">
+                    <i class="fa-solid fa-circle-half-stroke"></i>
+                    <span>21.0:1</span>
+                </span>
+            </div>
+
+            <div class="qr-subbar-right">
+                <button type="button" id="btnMobilePreview" class="btn btn-tool qr-mobile-jump">
+                    <i class="fa-solid fa-eye"></i>
+                    <span>ดู QR</span>
+                </button>
+                <button type="button" id="btnOpenHistory" class="btn btn-secondary" title="ประวัติ QR Code ที่บันทึกไว้ล่าสุด">
+                    <i class="fa-solid fa-clock-rotate-left" style="color:var(--tool-accent)"></i>
+                    <span>ประวัติล่าสุด</span>
+                    <span id="historyCountPill" class="tab-badge-pill num-tabular">0</span>
+                </button>
+                <button type="button" id="btnResetAll" class="btn btn-ghost" title="รีเซ็ตค่าเริ่มต้นทั้งหมด">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>รีเซ็ต</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 2-Column Atelier Grid (Left 5-Tab Studio + Right Sticky Stage) -->
+        <div class="qr-grid">
+
+            <!-- LEFT COLUMN: 5-TAB STUDIO CONTROLS -->
+            <div id="qrControlsCard" class="qr-card">
+                <div class="studio-tabs-bar">
+                    <div class="studio-tabs" role="tablist" aria-label="หมวดตั้งค่า QR Studio">
+                        <button type="button" class="studio-tab-btn is-active" data-studio-tab="content">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            <span>ข้อมูล</span>
+                        </button>
+                        <button type="button" class="studio-tab-btn" data-studio-tab="style">
+                            <i class="fa-solid fa-palette"></i>
+                            <span>ลาย &amp; สี</span>
+                        </button>
+                        <button type="button" class="studio-tab-btn" data-studio-tab="logo">
+                            <i class="fa-solid fa-image"></i>
+                            <span>โลโก้</span>
+                            <span id="tabLogoIndicator" class="tab-badge-pill hidden">ON</span>
+                        </button>
+                        <button type="button" class="studio-tab-btn" data-studio-tab="frame">
+                            <i class="fa-regular fa-square"></i>
+                            <span>กรอบป้าย</span>
+                            <span id="tabFrameIndicator" class="tab-badge-pill hidden">ON</span>
+                        </button>
+                        <button type="button" class="studio-tab-btn" data-studio-tab="batch">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span>สร้างชุด &amp; A4</span>
+                            <span id="tabBatchCount" class="tab-badge-pill num-tabular">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 1: CONTENT (5 Strictly Isolated Modes)                -->
+                <!-- ========================================================= -->
+                <div id="pane-content" class="studio-pane">
+                    <div class="content-mode-grid cols-5" role="tablist" aria-label="ประเภทข้อมูล QR Code">
+                        <button type="button" class="content-mode-btn is-active" data-mode="text">
+                            <i class="fa-solid fa-align-left"></i>
+                            <span>ข้อความ</span>
+                        </button>
+                        <button type="button" class="content-mode-btn" data-mode="url">
+                            <i class="fa-solid fa-globe"></i>
+                            <span>ลิงก์ URL</span>
+                        </button>
+                        <button type="button" class="content-mode-btn" data-mode="promptpay">
+                            <i class="fa-solid fa-baht-sign"></i>
+                            <span>พร้อมเพย์</span>
+                        </button>
+                        <button type="button" class="content-mode-btn" data-mode="wifi">
+                            <i class="fa-solid fa-wifi"></i>
+                            <span>Wi-Fi</span>
+                        </button>
+                        <button type="button" class="content-mode-btn" data-mode="contact">
+                            <i class="fa-solid fa-phone"></i>
+                            <span>โทร / อีเมล</span>
+                        </button>
+                    </div>
+
+                    <!-- MODE 1: PLAIN TEXT -->
+                    <div id="box-text" class="sub-card">
+                        <div class="sub-card-head">
+                            <span class="sub-card-title"><i class="fa-solid fa-align-left"></i> ข้อความอิสระ (UTF-8)</span>
+                            <button type="button" id="btnClearText" class="btn btn-secondary btn-sm">
+                                <i class="fa-solid fa-eraser" style="color:var(--tool-accent)"></i>
+                                <span>ล้างข้อความ</span>
+                            </button>
+                        </div>
+                        <textarea id="qr-text" rows="4" class="qr-textarea"
+                            placeholder="พิมพ์ข้อความภาษาไทย อังกฤษ หรือตัวเลขที่ต้องการแสดงเมื่อสแกน..."></textarea>
+                    </div>
+
+                    <!-- MODE 2: URL / GOOGLE MAPS LINK -->
+                    <div id="box-url" class="sub-card hidden">
+                        <div class="sub-card-head">
+                            <span class="sub-card-title"><i class="fa-solid fa-globe"></i> ลิงก์เว็บไซต์ &amp; Google Maps (URL)</span>
+                            <button type="button" id="btnClearUrl" class="btn btn-secondary btn-sm">
+                                <i class="fa-solid fa-eraser" style="color:var(--tool-accent)"></i>
+                                <span>ล้างลิงก์</span>
+                            </button>
+                        </div>
+                        <div class="proto-bar">
+                            <span><i class="fa-solid fa-link" style="color:var(--tool-accent);margin-right:6px"></i>โปรโตคอลอัตโนมัติ (เมื่อไม่ได้พิมพ์นำหน้า):</span>
+                            <div class="seg-mini">
+                                <button type="button" id="url-proto-https" class="seg-mini-btn is-active">https://</button>
+                                <button type="button" id="url-proto-http" class="seg-mini-btn">http://</button>
+                            </div>
+                        </div>
+                        <textarea id="qr-url" rows="3" class="qr-textarea"
+                            placeholder="วางลิงก์เว็บไซต์ หรือลิงก์ Google Maps (เช่น https://maps.app.goo.gl/...) ที่นี่..."></textarea>
+                    </div>
+
+                    <!-- MODE 3: PROMPTPAY EMVCo (CRC-16) -->
+                    <div id="box-promptpay" class="sub-card hidden">
+                        <div class="sub-card-head">
+                            <span class="sub-card-title"><i class="fa-solid fa-baht-sign"></i> PromptPay พร้อมเพย์ (มาตรฐาน EMVCo / CRC-16)</span>
+                        </div>
+
+                        <div class="two-col">
+                            <div class="field-group">
+                                <label class="field-label" for="pp-target">เบอร์มือถือ (10 หลัก) / เลขบัตรฯ (13 หลัก) / E-Wallet</label>
+                                <input type="text" id="pp-target" class="field-input mono" placeholder="เช่น 0812345678 หรือ 1234567890123" inputmode="numeric">
+                            </div>
+                            <div class="field-group">
+                                <label class="field-label" for="pp-amount">จำนวนเงิน (บาท) — เว้นว่างได้</label>
+                                <input type="text" id="pp-amount" class="field-input mono" placeholder="เช่น 150.00 (เว้นว่างเพื่อให้ผู้โอนกรอกเอง)" inputmode="decimal">
+                            </div>
+                        </div>
+
+                        <div id="pp-status-banner" class="pp-banner">
+                            <i class="fa-solid fa-shield-halved" style="color:var(--tool-accent);margin-top:2px"></i>
+                            <span id="pp-status-text">มาตรฐาน EMVCo PromptPay คำนวณ CRC-16 ในเบราว์เซอร์ 100% สแกนโอนได้ทุกแอปธนาคารไทย</span>
+                        </div>
+                    </div>
+
+                    <!-- MODE 4: WI-FI (With Hidden SSID) -->
+                    <div id="box-wifi" class="sub-card hidden">
+                        <div class="sub-card-head">
+                            <span class="sub-card-title"><i class="fa-solid fa-wifi"></i> เชื่อมต่อเครือข่าย Wi-Fi อัตโนมัติ</span>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="wifi-ssid">ชื่อเครือข่าย Wi-Fi (SSID)</label>
+                            <input type="text" id="wifi-ssid" class="field-input" placeholder="เช่น Office_5G_Guest">
+                        </div>
+
+                        <div class="two-col">
+                            <div class="field-group">
+                                <label class="field-label" for="wifi-pass">รหัสผ่าน (Password)</label>
+                                <input type="text" id="wifi-pass" class="field-input" placeholder="รหัสผ่าน Wi-Fi">
+                            </div>
+                            <div class="field-group">
+                                <label class="field-label" for="wifi-type">การเข้ารหัส (Security)</label>
+                                <select id="wifi-type" class="field-select">
+                                    <option value="WPA" selected>WPA / WPA2 / WPA3</option>
+                                    <option value="WEP">WEP (รุ่นเก่า)</option>
+                                    <option value="nopass">ไม่มีรหัสผ่าน (Open)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <label class="lux-switch-row">
+                            <div>
+                                <div style="font-size:12.5px;font-weight:700">เครือข่ายซ่อนชื่อ (Hidden SSID)</div>
+                                <div style="font-size:11px;color:var(--text-secondary)">เพิ่มพารามิเตอร์ <span class="mono">H:true</span> สำหรับ Wi-Fi ที่ไม่กระจายชื่อ</div>
+                            </div>
+                            <span class="lux-switch">
+                                <input type="checkbox" id="wifi-hidden">
+                                <span class="lux-switch-track"></span>
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- MODE 5: PHONE (Confirm Dialer) / EMAIL -->
+                    <div id="box-contact" class="sub-card hidden">
+                        <div class="sub-card-head">
+                            <span class="sub-card-title"><i class="fa-solid fa-phone"></i> โทรศัพท์ (ยืนยันก่อนโทร) / ส่งอีเมล</span>
+                            <div class="seg-mini">
+                                <button type="button" class="seg-mini-btn is-active" data-contact-sub="tel">โทรศัพท์</button>
+                                <button type="button" class="seg-mini-btn" data-contact-sub="email">อีเมล</button>
+                            </div>
+                        </div>
+
+                        <div id="contact-sub-tel" class="field-group">
+                            <label class="field-label" for="ct-phone">เบอร์โทรศัพท์ (สแกนแล้วเปิดหน้ายืนยัน / แป้นโทรศัพท์ก่อนโทรออก)</label>
+                            <input type="tel" id="ct-phone" class="field-input mono" placeholder="เช่น 02-123-4567 หรือ 081-234-5678">
+                        </div>
+
+                        <div id="contact-sub-email" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+                            <div class="field-group">
+                                <label class="field-label" for="ct-email-to">อีเมลผู้รับ (To)</label>
+                                <input type="email" id="ct-email-to" class="field-input" placeholder="support@company.com">
+                            </div>
+                            <div class="field-group">
+                                <label class="field-label" for="ct-email-subj">หัวข้ออีเมล (Subject)</label>
+                                <input type="text" id="ct-email-subj" class="field-input" placeholder="ติดต่อสอบถามข้อมูล">
+                            </div>
+                            <div class="field-group">
+                                <label class="field-label" for="ct-email-body">ข้อความเริ่มต้น (Body)</label>
+                                <input type="text" id="ct-email-body" class="field-input" placeholder="สวัสดีครับ ต้องการสอบถามเรื่อง...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ECC Level compact bar -->
+                    <div class="sub-card" style="padding:12px 16px">
+                        <div class="two-col" style="align-items:center">
+                            <div>
+                                <div style="font-size:12.5px;font-weight:700">ระดับกู้คืนข้อมูล (Error Correction)</div>
+                                <div style="font-size:11px;color:var(--text-secondary);margin-top:2px">หากใส่โลโก้ตรงกลาง ระบบจะปรับเป็น Q/H ให้อัตโนมัติ</div>
+                            </div>
+                            <select id="qr-level" class="field-select" style="font-weight:700">
+                                <option value="L">ต่ำ (L — 7% ความจุสูงสุด)</option>
+                                <option value="M" selected>ปานกลาง (M — 15% มาตรฐาน)</option>
+                                <option value="Q">สูง (Q — 25% แนะนำสำหรับโลโก้)</option>
+                                <option value="H">สูงสุด (H — 30% ทนทานสูงสุด)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 2: STYLE & COLOR STUDIO (Dots, Finder Eyes, Gradient) -->
+                <!-- ========================================================= -->
+                <div id="pane-style" class="studio-pane hidden">
+                    <div class="sub-card">
+                        <div class="sub-card-head">
+                            <span class="sub-card-title"><i class="fa-solid fa-braille"></i> ลวดลายจุดข้อมูล (Dot Pattern)</span>
+                            <span id="dot-style-label" class="mono" style="font-size:11px;color:var(--tool-accent);font-weight:700">SQUARE</span>
+                        </div>
+                        <div class="style-option-grid">
+                            <button type="button" class="style-card-btn is-active" data-dot-style="square">
+                                <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                                <span>คลาสสิก</span>
+                            </button>
+                            <button type="button" class="style-card-btn" data-dot-style="rounded">
+                                <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="2.2"/><rect x="14" y="3" width="7" height="7" rx="2.2"/><rect x="3" y="14" width="7" height="7" rx="2.2"/><rect x="14" y="14" width="7" height="7" rx="2.2"/></svg>
+                                <span>มุมมน</span>
+                            </button>
+                            <button type="button" class="style-card-btn" data-dot-style="dots">
+                                <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6.5" cy="6.5" r="3.5"/><circle cx="17.5" cy="6.5" r="3.5"/><circle cx="6.5" cy="17.5" r="3.5"/><circle cx="17.5" cy="17.5" r="3.5"/></svg>
+                                <span>จุดกลม</span>
+                            </button>
+                            <button type="button" class="style-card-btn" data-dot-style="diamond">
+                                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6.5,2.5 10.5,6.5 6.5,10.5 2.5,6.5"/><polygon points="17.5,2.5 21.5,6.5 17.5,10.5 13.5,6.5"/><polygon points="6.5,13.5 10.5,17.5 6.5,21.5 2.5,17.5"/><polygon points="17.5,13.5 21.5,17.5 17.5,21.5 13.5,17.5"/></svg>
+                                <span>เพชร</span>
+                            </button>
+                            <button type="button" class="style-card-btn" data-dot-style="classy">
+                                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6a3 3 0 013-3h12a3 3 0 013 3v4h-7v7a3 3 0 01-3 3H6a3 3 0 01-3-3V6z"/></svg>
+                                <span>คลาสซี่</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="sub-card">
+                        <div class="sub-card-head">
+                            <span class="sub-card-title"><i class="fa-solid fa-bullseye"></i> รูปทรงตากรอบ 3 มุม (Finder Eyes)</span>
+                            <label style="display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;cursor:pointer">
+                                <input type="checkbox" id="opt-custom-eye-color">
+                                <span>แยกสีตากรอบ</span>
+                            </label>
+                        </div>
+                        <div class="style-option-grid cols-4">
+                            <button type="button" class="style-card-btn is-active" data-eye-style="square">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18"/><rect x="8.5" y="8.5" width="7" height="7" fill="currentColor" stroke="none"/></svg>
+                                <span>สี่เหลี่ยม</span>
+                            </button>
+                            <button type="button" class="style-card-btn" data-eye-style="rounded">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="5"/><rect x="8.5" y="8.5" width="7" height="7" rx="2" fill="currentColor" stroke="none"/></svg>
+                                <span>มุมมน</span>
+                            </button>
+                            <button type="button" class="style-card-btn" data-eye-style="circle">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></svg>
+                                <span>วงกลม</span>
+                            </button>
+                            <button type="button" class="style-card-btn" data-eye-style="leaf">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 3h6a6 6 0 016 6v12H9a6 6 0 01-6-6V9a6 6 0 016-6z"/><path d="M10.5 8.5h3a2 2 0 012 2v5h-5a2 2 0 01-2-2v-3a2 2 0 012-2z" fill="currentColor" stroke="none"/></svg>
+                                <span>หยดน้ำ</span>
+                            </button>
+                        </div>
+
+                        <div id="custom-eye-color-row" class="color-tile hidden">
+                            <div>
+                                <div style="font-size:12px;font-weight:700">สีตากรอบ 3 มุม (Finder Color)</div>
+                                <div id="eye-hex-label" class="mono" style="font-size:11px;color:var(--text-secondary);margin-top:2px">#0284C7</div>
+                            </div>
+                            <input type="color" id="qr-eye-color" class="qr-color-input" value="#0284C7">
+                        </div>
+                    </div>
+
+                    <div class="sub-card">
+                        <div class="sub-card-head">
+                            <span class="sub-card-title"><i class="fa-solid fa-droplet"></i> โทนสี &amp; การไล่เฉด (Color &amp; Gradient)</span>
+                            <div class="preset-dots">
+                                <button type="button" class="preset-dot" data-palette="#000000|#000000|#ffffff|0" style="background:#000000" title="Classic Black"></button>
+                                <button type="button" class="preset-dot" data-palette="#0F172A|#0284C7|#ffffff|1" style="background:linear-gradient(135deg,#0F172A,#0284C7)" title="Obsidian Sapphire Gradient"></button>
+                                <button type="button" class="preset-dot" data-palette="#059669|#0284C7|#ffffff|1" style="background:linear-gradient(135deg,#059669,#0284C7)" title="Emerald Ocean Gradient"></button>
+                                <button type="button" class="preset-dot" data-palette="#E11D48|#7C3AED|#ffffff|1" style="background:linear-gradient(135deg,#E11D48,#7C3AED)" title="Crimson Violet Gradient"></button>
+                                <button type="button" class="preset-dot" data-palette="#1E3A8A|#1E3A8A|#ffffff|0" style="background:#1E3A8A" title="Deep Navy"></button>
+                            </div>
+                        </div>
+
+                        <div class="two-col">
+                            <div class="color-tile">
+                                <div>
+                                    <div style="font-size:12px;font-weight:700">สีจุดหลัก (Foreground)</div>
+                                    <div id="fg-hex-label" class="mono" style="font-size:11px;color:var(--text-secondary);margin-top:2px">#000000</div>
+                                </div>
+                                <input type="color" id="qr-fg-color" class="qr-color-input" value="#000000">
+                            </div>
+
+                            <div class="color-tile" id="bg-color-tile">
+                                <div>
+                                    <div style="font-size:12px;font-weight:700">สีพื้นหลัง (Background)</div>
+                                    <div id="bg-hex-label" class="mono" style="font-size:11px;color:var(--text-secondary);margin-top:2px">#FFFFFF</div>
+                                </div>
+                                <input type="color" id="qr-bg-color" class="qr-color-input" value="#ffffff">
+                            </div>
+                        </div>
+
+                        <div class="two-col">
+                            <label class="lux-switch-row">
+                                <div>
+                                    <div style="font-size:12px;font-weight:700">ไล่เฉดสี (Gradient)</div>
+                                    <div style="font-size:10.5px;color:var(--text-secondary)">รองรับทั้ง PNG และ SVG</div>
+                                </div>
+                                <span class="lux-switch">
+                                    <input type="checkbox" id="opt-use-gradient">
+                                    <span class="lux-switch-track"></span>
+                                </span>
+                            </label>
+
+                            <label class="lux-switch-row">
+                                <div>
+                                    <div style="font-size:12px;font-weight:700">พื้นหลังโปร่งใส</div>
+                                    <div style="font-size:10.5px;color:var(--text-secondary)">Transparent PNG / SVG</div>
+                                </div>
+                                <span class="lux-switch">
+                                    <input type="checkbox" id="opt-transparent-bg">
+                                    <span class="lux-switch-track"></span>
+                                </span>
+                            </label>
+                        </div>
+
+                        <div id="gradient-controls-row" class="two-col hidden">
+                            <div class="color-tile">
+                                <div>
+                                    <div style="font-size:12px;font-weight:700">สีปลายทาง (Gradient 2)</div>
+                                    <div id="fg2-hex-label" class="mono" style="font-size:11px;color:var(--text-secondary);margin-top:2px">#0284C7</div>
+                                </div>
+                                <input type="color" id="qr-fg2-color" class="qr-color-input" value="#0284C7">
+                            </div>
+                            <div class="color-tile" style="flex-direction:column;align-items:stretch;gap:6px">
+                                <div style="font-size:11.5px;font-weight:700">ทิศทางไล่เฉด (Angle)</div>
+                                <div class="seg-mini" style="justify-content:space-between">
+                                    <button type="button" class="seg-mini-btn" data-grad-angle="0">0°</button>
+                                    <button type="button" class="seg-mini-btn" data-grad-angle="45">45°</button>
+                                    <button type="button" class="seg-mini-btn" data-grad-angle="90">90°</button>
+                                    <button type="button" class="seg-mini-btn is-active" data-grad-angle="135">135°</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="contrast-warning" class="warn-banner hidden">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span id="contrast-warning-text">สีจุดและพื้นหลังมีคอนทราสต์ต่ำ อาจสแกนติดยาก แนะนำสีเข้มบนพื้นสว่าง (3.0:1 ขึ้นไป)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 3: CENTER LOGO STUDIO (6 Shapes — 100% Canvas+SVG)    -->
+                <!-- ========================================================= -->
+                <div id="pane-logo" class="studio-pane hidden">
+                    <div class="sub-card">
+                        <div class="logo-upload-row">
+                            <div class="logo-thumb-group">
+                                <div class="logo-thumb-box">
+                                    <canvas id="logo-thumb-canvas" width="96" height="96"></canvas>
+                                </div>
+                                <div style="min-width:0">
+                                    <div id="logo-file-name" class="truncate" style="font-weight:700;font-size:13px">ยังไม่ได้อัปโหลดโลโก้</div>
+                                    <div class="mono" style="font-size:10.5px;color:var(--text-secondary);margin-top:2px">
+                                        PNG, JPG, SVG, WebP, ICO • ตรงกันทั้ง PNG &amp; Vector SVG
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display:flex;align-items:center;gap:7px">
+                                <label for="logo-file-input" class="btn btn-tool" style="cursor:pointer">
+                                    <i class="fa-solid fa-upload"></i>
+                                    <span>เลือกโลโก้</span>
+                                </label>
+                                <button type="button" id="remove-logo-btn" class="btn btn-ghost hidden" style="color:var(--accent)">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                            <input type="file" id="logo-file-input"
+                                accept="image/png,image/jpeg,image/svg+xml,image/webp,image/x-icon,image/vnd.microsoft.icon,image/gif,image/bmp,image/avif,.ico,.svg,.png,.jpg,.jpeg,.webp,.gif,.bmp,.avif"
+                                class="sr-only">
+                        </div>
+                    </div>
+
+                    <div class="sub-card">
+                        <div class="sub-card-head">
+                            <span class="sub-card-title"><i class="fa-solid fa-shapes"></i> รูปทรงกรอบโลโก้ (6 ทรง • Vector ClipPath แท้)</span>
+                            <span id="logo-shape-label" class="mono" style="font-size:11px;font-weight:700;color:var(--tool-accent)">วงกลม</span>
+                        </div>
+                        <div class="shape-grid">
+                            <button type="button" class="shape-btn is-active" data-shape="circle">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/></svg>
+                                <span>วงกลม</span>
+                            </button>
+                            <button type="button" class="shape-btn" data-shape="rounded">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/></svg>
+                                <span>มุมมน</span>
+                            </button>
+                            <button type="button" class="shape-btn" data-shape="square">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16"/></svg>
+                                <span>สี่เหลี่ยม</span>
+                            </button>
+                            <button type="button" class="shape-btn" data-shape="hexagon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><polygon points="12,2.5 20.5,7.25 20.5,16.75 12,21.5 3.5,16.75 3.5,7.25"/></svg>
+                                <span>หกเหลี่ยม</span>
+                            </button>
+                            <button type="button" class="shape-btn" data-shape="diamond">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><polygon points="12,2.5 21.5,12 12,21.5 2.5,12"/></svg>
+                                <span>เพชร</span>
+                            </button>
+                            <button type="button" class="shape-btn" data-shape="shield">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2.5L19.5 5.8V12.2C19.5 16.9 16.3 20.4 12 21.8C7.7 20.4 4.5 16.9 4.5 12.2V5.8L12 2.5Z"/></svg>
+                                <span>ทรงโล่</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="two-col">
+                        <div class="sub-card">
+                            <div class="field-label">
+                                <label for="logo-size-slider">ขนาดโลโก้ตรงกลาง</label>
+                                <span id="logo-size-label" class="mono" style="color:var(--tool-accent);font-weight:800">16%</span>
+                            </div>
+                            <input type="range" id="logo-size-slider" class="field-range" min="10" max="26" step="1" value="16">
+                            <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-muted)" class="mono">
+                                <span>10%</span><span>16%</span><span>26%</span>
+                            </div>
+                        </div>
+
+                        <div class="sub-card" style="justify-content:center;gap:8px">
+                            <label class="lux-switch-row">
+                                <span style="font-size:12px;font-weight:700">เจาะช่องขอบ (Quiet Zone)</span>
+                                <span class="lux-switch">
+                                    <input type="checkbox" id="logo-padding-toggle" checked>
+                                    <span class="lux-switch-track"></span>
+                                </span>
+                            </label>
+                            <label class="lux-switch-row">
+                                <span style="font-size:12px;font-weight:700">เส้นกรอบโลโก้</span>
+                                <span class="lux-switch">
+                                    <input type="checkbox" id="logo-border-toggle" checked>
+                                    <span class="lux-switch-track"></span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="logo-border-card" class="sub-card">
+                        <div class="sub-card-head">
+                            <span class="sub-card-title"><i class="fa-solid fa-border-all"></i> สีเส้นกรอบโลโก้</span>
+                            <div class="preset-dots">
+                                <button type="button" class="preset-dot" data-border-preset="#0284C7" style="background:#0284C7"></button>
+                                <button type="button" class="preset-dot" data-border-preset="#0F172A" style="background:#0F172A"></button>
+                                <button type="button" class="preset-dot" data-border-preset="#E11D48" style="background:#E11D48"></button>
+                                <button type="button" class="preset-dot" data-border-preset="#059669" style="background:#059669"></button>
+                                <button type="button" class="preset-dot" data-border-preset="#D97706" style="background:#D97706"></button>
+                            </div>
+                        </div>
+                        <div class="color-tile">
+                            <div>
+                                <div style="font-size:12px;font-weight:700">เลือกสีเส้นกรอบเอง</div>
+                                <div id="logo-border-hex-label" class="mono" style="font-size:11px;color:var(--tool-accent);font-weight:700">#0284C7</div>
+                            </div>
+                            <input type="color" id="logo-border-color" class="qr-color-input" value="#0284C7">
+                        </div>
+                    </div>
+
+                    <div id="logo-ecc-notice" class="warn-banner hidden">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <div id="logo-ecc-notice-text">ระบบปรับ ECC เป็น Q/H อัตโนมัติ</div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 4: FRAME & CAPTION BUILDER (Print-Ready Poster Cards) -->
+                <!-- ========================================================= -->
+                <div id="pane-frame" class="studio-pane hidden">
+                    <div class="sub-card">
+                        <div class="sub-card-head">
+                            <span class="sub-card-title"><i class="fa-regular fa-square"></i> สไตล์กรอบป้ายพร้อมพิมพ์ (5 รูปแบบ)</span>
+                            <span id="frame-style-label" class="mono" style="font-size:11px;color:var(--tool-accent);font-weight:700">NONE</span>
+                        </div>
+
+                        <div class="frame-grid">
+                            <button type="button" class="frame-btn is-active" data-frame-style="none">
+                                <div class="frame-thumb"><div class="frame-thumb-qr"></div></div>
+                                <span>ไม่มีกรอบ</span>
+                            </button>
+                            <button type="button" class="frame-btn" data-frame-style="minimal-bottom">
+                                <div class="frame-thumb"><div class="frame-thumb-qr"></div><div class="frame-thumb-bar"></div></div>
+                                <span>มินิมอล</span>
+                            </button>
+                            <button type="button" class="frame-btn" data-frame-style="badge-pill">
+                                <div class="frame-thumb"><div class="frame-thumb-qr"></div><div class="frame-thumb-bar" style="height:7px;width:28px"></div></div>
+                                <span>ป้ายแคปซูล</span>
+                            </button>
+                            <button type="button" class="frame-btn" data-frame-style="luxury-card">
+                                <div class="frame-thumb"><div class="frame-thumb-bar" style="height:3px;width:20px"></div><div class="frame-thumb-qr"></div><div class="frame-thumb-bar"></div></div>
+                                <span>โปสเตอร์ขาว</span>
+                            </button>
+                            <button type="button" class="frame-btn" data-frame-style="obsidian-dark">
+                                <div class="frame-thumb is-dark"><div class="frame-thumb-bar" style="height:3px;width:20px"></div><div class="frame-thumb-qr"></div><div class="frame-thumb-bar"></div></div>
+                                <span>Obsidian ดำ</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="frame-settings-box" class="sub-card">
+                        <div class="sub-card-head">
+                            <span class="sub-card-title"><i class="fa-solid fa-font"></i> ข้อความบนกรอบป้าย</span>
+                        </div>
+
+                        <div class="two-col">
+                            <div class="field-group">
+                                <label class="field-label" for="frame-top-text">หัวเรื่องด้านบน (สำหรับกรอบโปสเตอร์/Obsidian)</label>
+                                <input type="text" id="frame-top-text" class="field-input" placeholder="เช่น THAI QR PAYMENT หรือ FREE WI-FI">
+                            </div>
+                            <div class="field-group">
+                                <label class="field-label" for="frame-bottom-text">ข้อความหลักด้านล่าง</label>
+                                <input type="text" id="frame-bottom-text" class="field-input" placeholder="เช่น SCAN ME หรือ สแกนที่นี่">
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="frame-sub-text">ข้อความบรรทัดรอง (ไม่บังคับ — เช่น ชื่อบัญชี / เลขบัญชี)</label>
+                            <input type="text" id="frame-sub-text" class="field-input" placeholder="เช่น ชื่อบัญชี • เลขที่บัญชี">
+                        </div>
+
+                        <div class="color-tile">
+                            <div>
+                                <div style="font-size:12px;font-weight:700">สีเน้นกรอบ / ป้ายข้อความ (Frame Accent)</div>
+                                <div id="frame-color-hex" class="mono" style="font-size:11px;color:var(--tool-accent);font-weight:700">#0284C7</div>
+                            </div>
+                            <input type="color" id="frame-accent-color" class="qr-color-input" value="#0284C7">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 5: VISUAL + CARD BATCH BUILDER (.ZIP & A4 PRINT)      -->
+                <!-- ========================================================= -->
+                <div id="pane-batch" class="studio-pane hidden">
+                    <div class="sub-card-head">
+                        <span class="sub-card-title">
+                            <i class="fa-solid fa-layer-group"></i> สร้างชุด QR แบบการ์ด (คลิก + เพื่อเลือกประเภทข้อมูล)
+                        </span>
+                        <div style="display:flex;align-items:center;gap:6px">
+                            <button type="button" id="btnAddBatchCard" class="btn btn-tool btn-sm">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>เพิ่มการ์ด</span>
+                            </button>
+                            <button type="button" id="btnClearBatchCards" class="btn btn-ghost btn-sm">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>รีเซ็ตชุด</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Visual Batch Cards Container (Starts with 3 "+" Slot Cards) -->
+                    <div id="batchCardsContainer" class="batch-cards-stack"></div>
+
+                    <!-- Batch Export Settings Bar -->
+                    <div class="sub-card">
+                        <div class="three-col">
+                            <div class="field-group">
+                                <label class="field-label" for="batch-zip-format">ไฟล์ในชุด .ZIP</label>
+                                <select id="batch-zip-format" class="field-select">
+                                    <option value="png" selected>PNG (ความละเอียดตามที่เลือก)</option>
+                                    <option value="svg">SVG (Vector คมชัดไร้ขอบ)</option>
+                                </select>
+                            </div>
+                            <div class="field-group">
+                                <label class="field-label" for="batch-a4-cols">จัดหน้าพิมพ์กระดาษ A4</label>
+                                <select id="batch-a4-cols" class="field-select">
+                                    <option value="2">2 คอลัมน์ (ป้ายใหญ่)</option>
+                                    <option value="3" selected>3 คอลัมน์ (มาตรฐาน)</option>
+                                    <option value="4">4 คอลัมน์ (สติกเกอร์เล็ก)</option>
+                                </select>
+                            </div>
+                            <div class="field-group" style="justify-content:flex-end">
+                                <label class="lux-switch-row" style="height:36px;padding:0 10px">
+                                    <span style="font-size:11.5px;font-weight:700">ใช้ชื่อป้ายในกรอบ</span>
+                                    <span class="lux-switch">
+                                        <input type="checkbox" id="batch-use-label-caption" checked>
+                                        <span class="lux-switch-track"></span>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: STICKY MINIMAL LUXURY LIVE STAGE (SINGLE OR BATCH ROW) -->
+            <aside id="qr-preview-section" class="qr-card qr-preview-card" aria-label="พรีวิวและส่งออก QR Code">
+                <div class="preview-head">
+                    <div style="display:flex;align-items:center;gap:8px">
+                        <span style="width:8px;height:8px;border-radius:50%;background:var(--tool-accent);box-shadow:0 0 8px rgba(var(--tool-accent-rgb),0.7)"></span>
+                        <span id="liveStageHeaderTitle" class="mono" style="font-size:11px;font-weight:800;letter-spacing:0.10em">LIVE STUDIO STAGE</span>
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:6px">
+                        <div class="stage-bg-switcher" title="สลับสีพื้นหลังเวทีพรีวิว">
+                            <button type="button" class="stage-bg-btn is-active" data-stage-bg="light" title="พื้นสว่าง"><i class="fa-regular fa-sun"></i></button>
+                            <button type="button" class="stage-bg-btn" data-stage-bg="dark" title="พื้นเข้ม"><i class="fa-regular fa-moon"></i></button>
+                            <button type="button" class="stage-bg-btn" data-stage-bg="checker" title="ลายตารางโปร่งใส"><i class="fa-solid fa-chess-board"></i></button>
+                        </div>
+                        <button type="button" id="btnExpandQr" class="icon-btn" title="ขยายดูขนาดใหญ่">
+                            <i class="fa-solid fa-expand"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SINGLE QR STAGE BODY -->
+                <div id="singleStageBody" class="preview-body">
+                    <div id="qrStageBox" class="qr-stage bg-light" title="คลิกเพื่อขยายดูขนาดใหญ่">
+                        <canvas id="qr-canvas"></canvas>
+                        <div id="empty-state" class="qr-empty hidden">
+                            <div class="qr-empty-icon"><i class="fa-solid fa-qrcode"></i></div>
+                            <span>กรอกข้อมูลฝั่งซ้ายเพื่อสร้าง QR Code</span>
+                        </div>
+                    </div>
+
+                    <div id="verify-pill" class="verify-pill hidden">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span id="verify-text" class="truncate num-tabular">V2 • ECC M • ผ่านมาตรฐาน</span>
+                    </div>
+
+                    <!-- Resolution & Editable Output Name -->
+                    <div class="export-meta-box">
+                        <div class="field-label" style="margin-bottom:0">
+                            <span>ความละเอียดส่งออก (PNG)</span>
+                            <span id="exportResLabel" class="mono" style="color:var(--tool-accent);font-weight:800">1024 × 1024 px</span>
+                        </div>
+                        <div class="res-pills">
+                            <button type="button" class="res-pill" data-res="512">512px</button>
+                            <button type="button" class="res-pill is-active" data-res="1024">1024px</button>
+                            <button type="button" class="res-pill" data-res="2048">2048px</button>
+                            <button type="button" class="res-pill" data-res="4000">4000px</button>
+                        </div>
+
+                        <div class="out-name-wrap">
+                            <input type="text" id="output-filename" class="out-name-input" value="clevertensai-qr" placeholder="ตั้งชื่อไฟล์ส่งออก">
+                            <span class="out-name-ext">.png / .svg</span>
+                        </div>
+                    </div>
+
+                    <!-- Compact Payload Inspector -->
+                    <div class="payload-box">
+                        <div class="payload-head">
+                            <span><i class="fa-solid fa-terminal" style="color:#38BDF8;margin-right:6px"></i>PAYLOAD (<span id="encoded-badge">UTF-8</span>)</span>
+                            <span id="byte-length-label" style="color:#38BDF8;font-weight:700" class="num-tabular">0 bytes</span>
+                        </div>
+                        <pre id="payload-preview" class="payload-pre">-</pre>
+                    </div>
+
+                    <!-- Export Actions -->
+                    <div class="export-stack">
+                        <button type="button" id="download-btn" class="btn btn-tool btn-lg btn-block" disabled>
+                            <i class="fa-solid fa-download"></i>
+                            <span>ดาวน์โหลด PNG ความคมชัดสูง</span>
+                        </button>
+                        <div class="export-secondary-row">
+                            <button type="button" id="download-svg-btn" class="btn btn-secondary btn-lg" disabled>
+                                <i class="fa-solid fa-bezier-curve" style="color:var(--tool-accent)"></i>
+                                <span>Vector (SVG)</span>
+                            </button>
+                            <button type="button" id="copy-btn" class="btn btn-secondary btn-lg" disabled>
+                                <i class="fa-regular fa-copy"></i>
+                                <span>คัดลอกรูป</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BATCH LIVE STUDIO STAGE BODY (Shows all Batch Cards lined up in a Live Row!) -->
+                <div id="batchStageBody" class="preview-body hidden">
+                    <div id="batchStageGallery" class="batch-stage-gallery bg-light">
+                        <div class="qr-empty" style="padding:36px 12px">
+                            <div class="qr-empty-icon"><i class="fa-solid fa-layer-group"></i></div>
+                            <span>คลิกการ์ด + ฝั่งซ้ายเพื่อเพิ่มและดูพรีวิวเรียงเป็นแถวที่นี่</span>
+                        </div>
+                    </div>
+
+                    <div class="export-meta-box">
+                        <div class="field-label" style="margin-bottom:0">
+                            <span>ความละเอียด PNG ต่อดวง</span>
+                            <span id="batchStageReadyCount" class="mono" style="color:var(--tool-accent);font-weight:800">พร้อมส่งออก 0 ดวง</span>
+                        </div>
+                        <div class="res-pills">
+                            <button type="button" class="res-pill" data-res="512">512px</button>
+                            <button type="button" class="res-pill is-active" data-res="1024">1024px</button>
+                            <button type="button" class="res-pill" data-res="2048">2048px</button>
+                            <button type="button" class="res-pill" data-res="4000">4000px</button>
+                        </div>
+                    </div>
+
+                    <div class="export-stack">
+                        <button type="button" id="btnExportBatchZip" class="btn btn-tool btn-lg btn-block" disabled>
+                            <i class="fa-solid fa-file-zipper"></i>
+                            <span id="batchZipBtnLabel">ดาวน์โหลดชุด QR (.ZIP)</span>
+                        </button>
+                        <button type="button" id="btnPrintBatchA4" class="btn btn-secondary btn-lg btn-block" disabled>
+                            <i class="fa-solid fa-print" style="color:var(--tool-accent)"></i>
+                            <span>พิมพ์ป้ายรวมลงกระดาษ A4</span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Expand Large QR Modal -->
+    <div id="expandQrModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="พรีวิว QR Code ขนาดใหญ่">
+        <div class="modal-card" style="width:min(680px, 95vw)">
+            <div class="modal-head">
+                <div>
+                    <div class="mono" style="font-size:10px;color:var(--tool-accent);letter-spacing:0.14em;font-weight:700">HIGH-RES QR PREVIEW</div>
+                    <div id="expandQrTitle" style="font-size:16px;font-weight:800;margin-top:2px">พรีวิว QR Code ขนาดใหญ่ (พร้อมสแกนทดสอบ)</div>
+                    <div id="expandQrMeta" class="mono" style="font-size:11px;color:var(--text-secondary);margin-top:2px">1024 × 1024 px</div>
+                </div>
+                <button type="button" id="btnCloseExpandQr" class="icon-btn" title="ปิดหน้าต่าง (ESC)">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body" style="display:flex;flex-direction:column;align-items:center;gap:18px">
+                <div class="expand-qr-frame">
+                    <img id="expandQrImg" alt="ขยาย QR Code">
+                </div>
+                <div id="expandModalSingleActions" style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px">
+                    <button type="button" id="btnModalDownloadPng" class="btn btn-tool btn-lg">
+                        <i class="fa-solid fa-download"></i>
+                        <span>ดาวน์โหลด PNG</span>
+                    </button>
+                    <button type="button" id="btnModalDownloadSvg" class="btn btn-secondary btn-lg">
+                        <i class="fa-solid fa-bezier-curve" style="color:var(--tool-accent)"></i>
+                        <span>Vector SVG</span>
+                    </button>
+                    <button type="button" id="btnModalCopy" class="btn btn-secondary btn-lg">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>คัดลอกรูป</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent History Modal -->
+    <div id="historyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="ประวัติ QR Code ล่าสุด">
+        <div class="modal-card" style="width:min(640px, 95vw)">
+            <div class="modal-head">
+                <div>
+                    <div class="mono" style="font-size:10px;color:var(--tool-accent);letter-spacing:0.14em;font-weight:700">LOCAL RECENT HISTORY</div>
+                    <div style="font-size:16px;font-weight:800;margin-top:2px">ประวัติ QR Code ที่บันทึกไว้ในเครื่อง</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px">
+                    <button type="button" id="btnClearHistory" class="btn btn-ghost btn-sm" style="color:var(--accent)">ล้างประวัติ</button>
+                    <button type="button" id="btnCloseHistory" class="icon-btn" title="ปิดหน้าต่าง">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div id="historyList" class="history-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- A4 Print Sheet Container (Populated dynamically on Print) -->
+    <div id="a4PrintSheet" class="cols-3" aria-hidden="true"></div>
+
+    <footer class="studio-footer">
+        &copy; 2026 Clever Tensai. All rights reserved.
+    </footer>
+
+    <!-- Unified Core Scripts + QR Studio Pro v3.2 Modular Scripts -->
+    <script defer src="../core/js/apps-registry.js"></script>
+    <script defer src="../core/js/utils.js"></script>
+    <script defer src="../core/js/cdn-loader.js"></script>
+    <script defer src="../core/js/navbar.js"></script>
+    <script defer src="./app/js/qr-matrix.js"></script>
+    <script defer src="./app/js/qr-payloads.js"></script>
+    <script defer src="./app/js/qr-renderer.js"></script>
+    <script defer src="./app/js/app.js"></script>
+</body>
+
+</html>

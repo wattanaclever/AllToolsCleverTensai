@@ -1,0 +1,100 @@
+/* ==========================================================================
+   COLOR MIXER & FORMULA STUDIO — ATELIER STYLES
+   Backed by core/css/tokens.css (Alabaster Light / Soft Charcoal Dark /
+   Warm Graphite Dark) + Royal Violet Jewel Identity.
+   ========================================================================== */
+
+:root {
+    --tool-accent: #7C3AED;
+    --tool-accent-rgb: 124, 58, 237;
+}
+
+html.dark {
+    --tool-accent: #A78BFA;
+    --tool-accent-rgb: 167, 139, 250;
+}
+
+/* Preserve the studio's spacious 17px rem scale for Tailwind utilities */
+html {
+    font-size: 17px;
+}
+
+@media (min-width: 640px) {
+    html {
+        font-size: 17.5px;
+    }
+}
+
+body.mixcolor-page {
+    background-color: var(--bg-workspace);
+    color: var(--text-primary);
+    background-image:
+        radial-gradient(circle at 55% 0%, rgba(var(--tool-accent-rgb), 0.05), transparent 55%),
+        radial-gradient(var(--dot-pattern) 1px, transparent 0);
+    background-size: 100% 100%, 24px 24px;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+html.dark body.mixcolor-page {
+    background-image: none;
+}
+
+.studio-surface {
+    background-color: var(--bg-panel);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+    box-shadow: var(--card-shadow);
+}
+
+.studio-panel {
+    background-color: var(--bg-panel);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.studio-subtle {
+    background-color: var(--bg-panel-subtle);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.studio-input {
+    background-color: var(--bg-input);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+}
+
+.studio-input:focus {
+    border-color: #E11D48;
+    box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+}
+
+.studio-muted {
+    color: var(--text-secondary);
+}
+
+/* Soften crimson buttons/text in Dark Mode so sample color swatches stay focal */
+html.dark .bg-\[\#E11D48\] {
+    background-color: #C4455E !important;
+}
+
+html.dark .hover\:bg-\[\#BE123C\]:hover,
+html.dark .hover\:bg-\[\#E11D48\]:hover {
+    background-color: #B03950 !important;
+}
+
+html.dark .text-\[\#E11D48\] {
+    color: #F28B9E !important;
+}
+
+/* Atelier Pantone-Style Swatch Card Transitions */
+.atelier-card {
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+    .atelier-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(225, 29, 72, 0.45);
+    }
+}

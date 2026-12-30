@@ -1,0 +1,8 @@
+/* ==========================================================================
+   CLEVERTENSAI CORE — UNIFIED CSS ENTRYPOINT
+   Import this single file in Portal, PDF Studio, and all remade Web Apps.
+   ========================================================================== */
+@import url("./tokens.css");
+@import url("./base.css");
+@import url("./components.css");
+@import url("./navbar.css");

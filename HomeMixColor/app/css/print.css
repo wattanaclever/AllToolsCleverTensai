@@ -1,0 +1,43 @@
+/* ==========================================================================
+   COLOR MIXER STUDIO — DEDICATED PRINT FORMULA SHEET STYLES
+   Isolated inside HomeMixColor/ so it never collides with PDF print rules.
+   ========================================================================== */
+@media print {
+    body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #0F172A !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    #printPreviewModal {
+        position: static !important;
+        display: block !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        inset: auto !important;
+    }
+
+    #printPreviewModalCard {
+        border: none !important;
+        box-shadow: none !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+    }
+
+    #printableFormulaSheet {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 2px solid #0F172A !important;
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}

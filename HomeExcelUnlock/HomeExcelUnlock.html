@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLEVERTENSAI — Excel Unlock Pro &amp; Structure Inspector</title>
+
+    <!-- Prevent Light/Dark FOUC (Unified Core Theme) -->
+    <script src="../core/js/theme.js"></script>
+
+    <!-- Google Fonts: Space Grotesk, Prompt & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+    <!-- FontAwesome 6.4.0 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        crossorigin="anonymous">
+
+    <!-- Modular Studio CSS (imports ../core/css/main.css + excel.css) -->
+    <link rel="stylesheet" href="./app/css/main.css">
+</head>
+
+<body class="layout-scroll excel-page">
+    <!-- Global Flagship Navbar (mounted by ../core/js/navbar.js) -->
+    <div id="navbar-container"></div>
+
+    <!-- Hidden Multi-File Input -->
+    <input type="file" id="fileInput" multiple
+        accept=".xlsx,.xlsm,.xlsb,.xltx,.xltm,.xlam,.xls,.ods,.csv,.xml" class="sr-only">
+
+    <main class="excel-container">
+
+        <!-- Error Alert Box -->
+        <div id="errorBox" class="excel-error hidden" role="alert">
+            <div class="excel-error-left">
+                <i class="fa-solid fa-circle-xmark"></i>
+                <div>
+                    <div style="font-size:13.5px;font-weight:700;color:var(--color-danger)">ไม่สามารถประมวลผลไฟล์ได้</div>
+                    <div id="errorText" style="font-size:12.5px;margin-top:3px;line-height:1.5"></div>
+                </div>
+            </div>
+            <button type="button" id="btnCloseError" class="icon-btn" title="ปิดข้อความแจ้งเตือน">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- STATE 1: CENTERED MINIMAL LUXURY EMPTY LANDING STAGE              -->
+        <!-- ================================================================= -->
+        <section id="landingStage" class="landing-stage">
+            <div id="dropzone" class="landing-card" role="button" tabindex="0"
+                aria-label="อัปโหลดไฟล์ Excel (.xlsx, .xlsm, .xlsb, .xltx, .xltm, .xlam, .xls, .ods, .csv, .xml)">
+                <div class="landing-emblem">
+                    <i class="fa-solid fa-unlock-keyhole"></i>
+                </div>
+                <div class="landing-eyebrow">EXCEL UNLOCK PRO &middot; XML STRUCTURE STUDIO</div>
+                <h1 class="landing-title">ปลดล็อก &amp; ตรวจสอบโครงสร้างไฟล์ Excel</h1>
+                <p class="landing-sub">
+                    ลากไฟล์ Excel มาวางที่นี่ (เลือกได้หลายไฟล์พร้อมกัน) เพื่อปลดล็อกชีต, แสดงชีตซ่อน VeryHidden,
+                    ปลดล็อกรหัส VBA Macro, พรีวิวข้อมูลในชีต และล้าง Metadata แบบ 100% Client-Side
+                </p>
+
+                <div class="landing-actions">
+                    <button type="button" id="btnLandingOpen" class="btn btn-tool btn-lg">
+                        <i class="fa-solid fa-file-arrow-up"></i>
+                        <span>เลือกไฟล์ Excel (เดี่ยว / หลายไฟล์)</span>
+                    </button>
+                    <button type="button" id="btnLandingSample" class="btn btn-secondary btn-lg">
+                        <i class="fa-solid fa-flask-vial" style="color:var(--tool-accent)"></i>
+                        <span>เปิดไฟล์ตัวอย่าง (.XLSM ครบทุกเคส)</span>
+                    </button>
+                </div>
+
+                <div class="landing-capabilities">
+                    <span class="cap-chip"><i class="fa-solid fa-lock-open"></i> Direct XML Unlock</span>
+                    <span class="cap-chip"><i class="fa-solid fa-table"></i> Quick Sheet Peek</span>
+                    <span class="cap-chip"><i class="fa-solid fa-code"></i> VBA Macro Unlock</span>
+                    <span class="cap-chip"><i class="fa-solid fa-file-zipper"></i> Batch Export (.ZIP)</span>
+                    <span class="cap-chip"><i class="fa-solid fa-chart-pie"></i> Bloat &amp; Links Audit</span>
+                </div>
+
+                <div class="landing-formats">
+                    DIRECT XML: .XLSX .XLSM .XLTX .XLTM .XLAM &nbsp;&bull;&nbsp; CONVERT: .XLSB .ODS .CSV .XML .XLS
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- STATE 2: UNIFIED STACKED INSPECTOR WORKSPACE                      -->
+        <!-- ================================================================= -->
+        <section id="workspaceView" class="workspace-view hidden">
+
+            <!-- Single Clean Top Workspace Header (1 file or Multi-File Queue Summary) -->
+            <header class="ws-topbar">
+                <div class="ws-file-info">
+                    <div class="ws-file-icon"><i class="fa-solid fa-file-excel"></i></div>
+                    <div style="min-width:0">
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
+                            <span id="fileFormatBadge" class="badge badge-success">OPENXML</span>
+                            <span id="vbaStatusChip" class="badge badge-warn hidden"><i class="fa-solid fa-code"></i> VBA LOCKED</span>
+                            <span id="linksStatusChip" class="badge badge-info hidden"><i class="fa-solid fa-link"></i> 0 LINKS</span>
+                        </div>
+                        <h1 id="fileNameDisplay" class="ws-file-title truncate">filename.xlsx</h1>
+                        <p id="fileSizeDisplay" class="ws-file-sub num-tabular">0 KB</p>
+                    </div>
+                </div>
+
+                <div class="ws-top-actions">
+                    <button type="button" id="btnAddFiles" class="btn btn-secondary">
+                        <i class="fa-solid fa-folder-plus" style="color:var(--tool-accent)"></i>
+                        <span>เพิ่มไฟล์</span>
+                    </button>
+                    <button type="button" id="btnResetAll" class="btn btn-ghost">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>ล้างทั้งหมด</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Execution Log Banner (Appears cleanly near top after export so user never misses it) -->
+            <div id="processLogBox" class="exec-log hidden">
+                <div class="exec-log-head">
+                    <span style="color:#34D399;font-weight:700"><i class="fa-solid fa-circle-check"></i> EXECUTION COMPLETED</span>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        <span id="outputFileNameBadge" style="color:#FB7185;font-weight:700"></span>
+                        <button type="button" id="btnCloseExecLog" class="icon-btn" style="width:24px;height:24px;color:#94A3B8" title="ซ่อน Log">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+                <ul id="processLogList" class="exec-log-list"></ul>
+            </div>
+
+            <!-- 4 Interactive Audit Stat Cards (Click to filter/jump!) -->
+            <div class="audit-stats">
+                <button type="button" class="stat-card" data-stat-jump="all" title="ดูชีตทั้งหมด">
+                    <div>
+                        <div class="stat-card-label">ชีตทั้งหมด (Sheets)</div>
+                        <div id="statTotalSheets" class="stat-card-val num-tabular">0 ชีต</div>
+                    </div>
+                    <span class="stat-card-icon"><i class="fa-solid fa-table-list"></i></span>
+                </button>
+
+                <button type="button" class="stat-card" data-stat-jump="locked" title="กรองเฉพาะชีตที่ถูกล็อก">
+                    <div>
+                        <div class="stat-card-label">ชีตถูกล็อก (Locked)</div>
+                        <div id="statLockedSheets" class="stat-card-val is-danger num-tabular">0 ชีต</div>
+                    </div>
+                    <span class="stat-card-icon" style="color:var(--accent)"><i class="fa-solid fa-lock"></i></span>
+                </button>
+
+                <button type="button" class="stat-card" data-stat-jump="hidden" title="กรองเฉพาะชีตที่ซ่อน">
+                    <div>
+                        <div class="stat-card-label">ชีตซ่อน (Hidden)</div>
+                        <div id="statHiddenSheets" class="stat-card-val is-warn num-tabular">0 ชีต</div>
+                    </div>
+                    <span class="stat-card-icon" style="color:var(--color-warning)"><i class="fa-solid fa-eye-slash"></i></span>
+                </button>
+
+                <button type="button" class="stat-card" data-stat-jump="audit" title="ตรวจสอบ VBA, External Links และขนาดโครงสร้าง">
+                    <div>
+                        <div class="stat-card-label">สมุดงาน / VBA / ลิงก์</div>
+                        <div id="statSecuritySummary" class="stat-card-val is-ok" style="font-size:14.5px;margin-top:8px">ปกติ</div>
+                    </div>
+                    <span class="stat-card-icon" style="color:var(--tool-accent)"><i class="fa-solid fa-shield-halved"></i></span>
+                </button>
+            </div>
+
+            <!-- Main 2-Column Studio Grid -->
+            <div class="studio-grid">
+
+                <!-- LEFT: 3-Tab Main Content Surface -->
+                <div class="surface-card">
+                    <div class="tabs-header">
+                        <div class="seg-tabs" role="tablist" aria-label="หมวดตรวจสอบไฟล์ Excel">
+                            <button type="button" class="seg-tab-btn is-active" data-tab="worksheets">
+                                <i class="fa-solid fa-table"></i>
+                                <span>Worksheets</span>
+                                <span id="tabSheetsCount" class="tab-count-pill num-tabular">0</span>
+                            </button>
+                            <button type="button" class="seg-tab-btn" data-tab="metadata">
+                                <i class="fa-solid fa-user-shield"></i>
+                                <span>Metadata</span>
+                                <span id="tabMetaCount" class="tab-count-pill num-tabular">0</span>
+                            </button>
+                            <button type="button" class="seg-tab-btn" data-tab="audit">
+                                <i class="fa-solid fa-chart-pie"></i>
+                                <span>Structure &amp; Audit</span>
+                            </button>
+                        </div>
+
+                        <div id="wsQuickActions" style="display:flex;align-items:center;gap:6px">
+                            <button id="btnToggleAllUnlock" type="button" class="btn btn-secondary btn-sm">ปลดล็อกทุกชีต</button>
+                            <button id="btnToggleAllValidation" type="button" class="btn btn-secondary btn-sm">ลบ Validation ทุกชีต</button>
+                        </div>
+                    </div>
+
+                    <!-- TAB 1: WORKSHEETS -->
+                    <div id="pane-worksheets">
+                        <div class="ws-toolbar">
+                            <div class="filter-pills">
+                                <button type="button" class="filter-pill is-active" data-filter="all">ทั้งหมด</button>
+                                <button type="button" class="filter-pill" data-filter="locked">ถูกล็อก</button>
+                                <button type="button" class="filter-pill" data-filter="hidden">ถูกซ่อน</button>
+                                <button type="button" class="filter-pill" data-filter="validation">มี Validation</button>
+                            </div>
+                            <input id="sheetSearchInput" type="search" class="field-input" style="max-width:250px;height:30px;padding:0 10px"
+                                placeholder="ค้นหาชื่อไฟล์ หรือ ชื่อชีต...">
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="sheet-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>ชื่อชีต (Worksheet)</th>
+                                        <th>สถานะ</th>
+                                        <th class="col-center">ดูข้อมูล</th>
+                                        <th class="col-center">ปลดล็อก</th>
+                                        <th class="col-center">ลบ Validation</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sheetTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: METADATA & PRIVACY (Stacked across all imported files) -->
+                    <div id="pane-metadata" class="tab-pane hidden">
+                        <div id="metadataCardsStack" class="stacked-file-cards"></div>
+                    </div>
+
+                    <!-- TAB 3: STRUCTURE & BLOAT AUDIT (Stacked across all imported files) -->
+                    <div id="pane-audit" class="tab-pane hidden">
+                        <div id="auditCardsStack" class="stacked-file-cards"></div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: STICKY INSPECTOR PANEL -->
+                <aside class="surface-card inspector-card" aria-label="แผงตั้งค่าการปลดล็อกและส่งออก">
+                    <div class="inspector-head">
+                        <div>
+                            <div class="mono" style="font-size:10px;font-weight:700;letter-spacing:0.14em;color:var(--tool-accent)">UNLOCK INSPECTOR</div>
+                            <div style="font-size:15px;font-weight:800;margin-top:2px">ตั้งค่าการปลดล็อก &amp; ส่งออก</div>
+                        </div>
+                        <span id="previewTotalActionsBadge" class="badge badge-solid num-tabular">0 รายการ</span>
+                    </div>
+
+                    <div class="inspector-body">
+                        <!-- Quick Presets -->
+                        <div class="preset-row">
+                            <button type="button" id="btnPresetFull" class="preset-btn" title="ปลดล็อกสมุดงาน ชีตทั้งหมด แสดงชีตซ่อน และปลดล็อก VBA">
+                                <i class="fa-solid fa-bolt"></i>
+                                <span>ปลดล็อกครบ 1-Click</span>
+                            </button>
+                            <button type="button" id="btnPresetPrivacy" class="preset-btn" title="ปลดล็อกครบ + ตัดลิงก์ภายนอก + ล้าง Metadata ผู้สร้าง">
+                                <i class="fa-solid fa-user-shield"></i>
+                                <span>ส่งต่อปลอดภัย</span>
+                            </button>
+                        </div>
+
+                        <!-- Sleek Toggle Switches -->
+                        <div class="switch-list">
+                            <label class="switch-row">
+                                <div class="switch-row-info">
+                                    <div class="switch-row-title">ปลดล็อกสมุดงาน &amp; Read-Only <span id="badgeWorkbookOpt" class="badge badge-neutral">CLEAN</span></div>
+                                    <div class="switch-row-sub">ลบ &lt;workbookProtection&gt; และ &lt;fileSharing&gt;</div>
+                                </div>
+                                <span class="lux-switch">
+                                    <input type="checkbox" id="optWorkbookUnlock" checked>
+                                    <span class="lux-switch-track"></span>
+                                </span>
+                            </label>
+
+                            <label class="switch-row">
+                                <div class="switch-row-info">
+                                    <div class="switch-row-title">แสดงชีตซ่อนทั้งหมด <span id="badgeHiddenOpt" class="badge badge-neutral num-tabular">0</span></div>
+                                    <div class="switch-row-sub">เปิดแสดงทั้ง Hidden และ VeryHidden</div>
+                                </div>
+                                <span class="lux-switch">
+                                    <input type="checkbox" id="optUnhideSheets" checked>
+                                    <span class="lux-switch-track"></span>
+                                </span>
+                            </label>
+
+                            <label id="rowOptVba" class="switch-row">
+                                <div class="switch-row-info">
+                                    <div class="switch-row-title">ปลดล็อกรหัส VBA Macro <span id="badgeVbaOpt" class="badge badge-neutral">NONE</span></div>
+                                    <div class="switch-row-sub">Patch DPB→DPx ใน xl/vbaProject.bin</div>
+                                </div>
+                                <span class="lux-switch">
+                                    <input type="checkbox" id="optUnlockVba">
+                                    <span class="lux-switch-track"></span>
+                                </span>
+                            </label>
+
+                            <label class="switch-row">
+                                <div class="switch-row-info">
+                                    <div class="switch-row-title">ตัด External Links <span id="badgeExtLinksOpt" class="badge badge-neutral num-tabular">0</span></div>
+                                    <div class="switch-row-sub">เคลียร์ลิงก์ + Content Types กันฟ้อง Recover</div>
+                                </div>
+                                <span class="lux-switch">
+                                    <input type="checkbox" id="optBreakLinks">
+                                    <span class="lux-switch-track"></span>
+                                </span>
+                            </label>
+
+                            <label class="switch-row">
+                                <div class="switch-row-info">
+                                    <div class="switch-row-title">ล้างข้อมูลส่วนตัว (Metadata) <span id="badgeMetaOpt" class="badge badge-neutral">EMPTY</span></div>
+                                    <div class="switch-row-sub">ลบชื่อผู้สร้าง ผู้แก้ไขล่าสุด และบริษัท</div>
+                                </div>
+                                <span class="lux-switch">
+                                    <input type="checkbox" id="optCleanMetadata">
+                                    <span class="lux-switch-track"></span>
+                                </span>
+                            </label>
+                        </div>
+
+                        <!-- Editable Output Filename (Single File) or Batch ZIP Info (Multi-File) -->
+                        <div id="singleOutputNameGroup" class="field-group">
+                            <label class="field-label" for="outputNameInput">
+                                <span>ชื่อไฟล์ส่งออก</span>
+                                <span class="mono" style="font-size:10px;color:var(--text-muted)">NON-DESTRUCTIVE</span>
+                            </label>
+                            <div class="out-name-wrap">
+                                <input id="outputNameInput" type="text" class="out-name-input" placeholder="Filename_unlocked">
+                                <span id="outputExtSuffix" class="out-name-ext">.xlsx</span>
+                            </div>
+                        </div>
+
+                        <div id="batchOutputInfoBox" class="batch-output-info hidden">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                                <span style="font-size:12px;font-weight:700;color:var(--text-primary)">
+                                    <i class="fa-solid fa-file-zipper" style="color:var(--tool-accent);margin-right:6px"></i>ส่งออกรวมเป็นชุด (.ZIP)
+                                </span>
+                                <span id="batchOutputCountBadge" class="badge badge-success num-tabular">0 ไฟล์</span>
+                            </div>
+                            <div style="font-size:11px;color:var(--text-secondary);margin-top:4px;line-height:1.45">
+                                ตั้งชื่ออัตโนมัติเป็น <span class="mono">ชื่อเดิม_unlocked</span> ทุกไฟล์ และสามารถกดดาวน์โหลดแยกทีละไฟล์จากตารางฝั่งซ้ายได้เช่นกัน
+                            </div>
+                        </div>
+
+                        <!-- Live Summary Chips -->
+                        <div id="liveChangePreviewChips" class="preview-chips"></div>
+                    </div>
+
+                    <div class="inspector-foot">
+                        <button type="button" id="processDownloadBtn" class="btn btn-tool btn-lg btn-block">
+                            <i id="processDownloadIcon" class="fa-solid fa-download"></i>
+                            <span id="processDownloadLabel">ปลดล็อก &amp; ดาวน์โหลดไฟล์นี้</span>
+                        </button>
+                    </div>
+                </aside>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Full-Window Drag-and-Drop Overlay -->
+    <div id="globalDropOverlay" class="global-drop-overlay hidden">
+        <div class="global-drop-card">
+            <i class="fa-solid fa-file-excel"></i>
+            <div style="font-size:17px;font-weight:800">ปล่อยไฟล์ Excel เพื่อเพิ่มเข้าคิวตรวจสอบ</div>
+            <div style="font-size:12.5px;color:var(--text-secondary);margin-top:4px">รองรับเลือกทีละหลายไฟล์ (Batch Mode) • ประมวลผลในเบราว์เซอร์ 100%</div>
+        </div>
+    </div>
+
+    <!-- Quick Sheet Data Preview Modal -->
+    <div id="sheetPreviewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="ดูตัวอย่างข้อมูลในชีต">
+        <div class="modal-card sheet-preview-modal-card">
+            <div class="modal-head">
+                <div style="min-width:0">
+                    <div id="previewModalEyebrow" class="mono" style="font-size:10px;color:var(--tool-accent);letter-spacing:0.14em;font-weight:700">QUICK SHEET PEEK (READ-ONLY)</div>
+                    <div style="display:flex;align-items:center;gap:8px;margin-top:2px">
+                        <span id="previewModalTitle" class="truncate" style="font-size:16px;font-weight:800">Sheet Name</span>
+                        <span id="previewModalBadges" style="display:inline-flex;gap:5px"></span>
+                    </div>
+                    <div id="previewModalMeta" class="mono" style="font-size:11px;color:var(--text-secondary);margin-top:2px"></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                    <button type="button" id="btnTogglePreviewFullscreen" class="icon-btn" title="ขยายเต็มจอ / ย่อกลับ">
+                        <i id="previewFullscreenIcon" class="fa-solid fa-expand"></i>
+                    </button>
+                    <button type="button" id="btnClosePreviewModal" class="icon-btn" title="ปิดหน้าต่าง (ESC)">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="previewModalGridWrap" class="sheet-grid-scroll"></div>
+
+            <div class="modal-head" style="border-bottom:none;border-top:1px solid var(--border-color);background:var(--bg-panel-subtle)">
+                <span id="previewModalFootHint" class="mono" style="font-size:11px;color:var(--text-secondary)">แสดงสูงสุด 200 แถว × 50 คอลัมน์แรก</span>
+                <div style="display:flex;gap:8px">
+                    <button type="button" id="btnPreviewToggleUnlock" class="btn btn-tool btn-sm">เลือกปลดล็อกชีตนี้</button>
+                    <button type="button" id="btnClosePreviewFooter" class="btn btn-secondary btn-sm">ปิด</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="studio-footer">
+        &copy; 2026 Clever Tensai. All rights reserved.
+    </footer>
+
+    <!-- Unified Core Scripts + Excel Unlock Pro v3.0 Modular Scripts -->
+    <script defer src="../core/js/apps-registry.js"></script>
+    <script defer src="../core/js/utils.js"></script>
+    <script defer src="../core/js/cdn-loader.js"></script>
+    <script defer src="../core/js/navbar.js"></script>
+    <script defer src="./app/js/xml-engine.js"></script>
+    <script defer src="./app/js/app.js"></script>
+</body>
+
+</html>

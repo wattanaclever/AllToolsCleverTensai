@@ -1,0 +1,7 @@
+/* ==========================================================================
+   CLEVERTENSAI — BACKGROUND STUDIO PRO CSS ENTRYPOINT
+   Imports unified core design system (tokens, base, components, navbar) +
+   BgRemoverStudio stage/checkerboard/canvas styles.
+   ========================================================================== */
+@import url("../../../core/css/main.css");
+@import url("./studio.css");

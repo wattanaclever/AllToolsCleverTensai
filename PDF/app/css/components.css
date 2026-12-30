@@ -1,0 +1,90 @@
+/* ==========================================================================
+   PDF STUDIO — PDF-SPECIFIC UI COMPONENTS
+   Core primitives (buttons, inputs, modals, toast, loader) live in core/css.
+   ========================================================================== */
+
+/* Thumbnail Cards in Left Pages Sidebar */
+.thumb-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.thumb-item:hover {
+    background: var(--bg-panel-subtle);
+    border-color: var(--border-color);
+}
+
+.thumb-item.is-active {
+    background: rgba(var(--tool-accent-rgb), 0.09);
+    border-color: rgba(var(--tool-accent-rgb), 0.45);
+}
+
+.thumb-frame {
+    width: 100%;
+    max-width: 144px;
+    aspect-ratio: 210 / 297;
+    background: #FFFFFF;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.14);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.thumb-item.is-active .thumb-frame {
+    border-color: var(--tool-accent);
+    box-shadow: 0 0 0 2px rgba(var(--tool-accent-rgb), 0.25);
+}
+
+.thumb-frame canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.thumb-meta {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.thumb-item.is-active .thumb-meta {
+    color: var(--tool-accent);
+    font-weight: 700;
+}
+
+/* Stamps Preview Grid */
+.stamp-chip {
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    border: 1.5px solid currentColor;
+    background: var(--bg-panel);
+    transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+.stamp-chip:hover {
+    transform: translateY(-1px);
+}
+
+.stamp-chip:active:not(:disabled) {
+    transform: scale(0.96);
+}
