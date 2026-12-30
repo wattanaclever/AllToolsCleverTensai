@@ -1371,6 +1371,10 @@
     z-index: 5;
 }
 
+.pages-insert-divider.is-open {
+    z-index: 40;
+}
+
 .pages-insert-line {
     position: absolute;
     left: 6px;
@@ -1378,7 +1382,7 @@
     height: 1.5px;
     background: var(--tool-accent);
     opacity: 0.35;
-    transition: opacity 0.16s ease;
+    transition: opacity 0.22s var(--ease-smooth);
 }
 
 .pages-insert-btn {
@@ -1394,41 +1398,60 @@
     align-items: center;
     justify-content: center;
     box-shadow: 0 4px 10px -2px rgba(var(--tool-accent-rgb), 0.35);
-    transition: transform 0.16s var(--ease-smooth), background-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+    transition: transform 0.24s var(--ease-spring), background-color 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth), opacity 0.2s var(--ease-smooth);
 }
 
-.pages-insert-btn:hover,
+.pages-insert-btn:hover {
+    background: var(--tool-accent);
+    color: #FFFFFF;
+    transform: scale(1.1);
+}
+
 .pages-insert-divider.is-open .pages-insert-btn {
     background: var(--tool-accent);
     color: #FFFFFF;
-    transform: scale(1.12);
+    transform: scale(1.08) rotate(45deg);
 }
 
 @media (hover: hover) {
     .pages-insert-line { opacity: 0; }
-    .pages-insert-btn { opacity: 0; transform: scale(0.75); }
+    .pages-insert-btn { opacity: 0; transform: scale(0.78); }
     .pages-insert-divider:hover .pages-insert-line,
     .pages-insert-divider.is-open .pages-insert-line { opacity: 0.85; }
-    .pages-insert-divider:hover .pages-insert-btn,
-    .pages-insert-divider.is-open .pages-insert-btn { opacity: 1; transform: scale(1); }
+    .pages-insert-divider:hover .pages-insert-btn { opacity: 1; transform: scale(1); }
+    .pages-insert-divider:hover .pages-insert-btn:hover { transform: scale(1.1); }
+    .pages-insert-divider.is-open .pages-insert-btn { opacity: 1; transform: scale(1.08) rotate(45deg); }
 }
 
 .pages-insert-popover {
     position: absolute;
-    top: calc(100% + 4px);
+    top: calc(100% + 5px);
     left: 50%;
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
+    transform-origin: top center;
     width: 176px;
     padding: 5px;
     border-radius: var(--radius-md);
     background: var(--bg-panel);
     border: 1px solid var(--border-color);
     box-shadow: var(--modal-shadow);
-    z-index: 30;
+    z-index: 45;
     display: flex;
     flex-direction: column;
     gap: 2px;
-    animation: modalPopIn 0.14s var(--ease-smooth);
+    will-change: transform, opacity;
+    animation: insertPopoverIn 0.22s var(--ease-smooth) both;
+}
+
+@keyframes insertPopoverIn {
+    from {
+        opacity: 0;
+        transform: translate3d(-50%, -6px, 0) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(-50%, 0, 0) scale(1);
+    }
 }
 
 .pages-insert-popover button {

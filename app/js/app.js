@@ -17,6 +17,7 @@
     let mainPageObserver = null;
     let thumbObserver = null;
     let zoomRenderTimer = null;
+    let thumbRefreshTimer = null;
     let scrollTrackRaf = 0;
     let dragDepth = 0;
     let isSpaceHeld = false;
@@ -104,7 +105,8 @@
             closeExpandModal,
             refreshToolStage: renderActiveStage,
             refreshInspector: () => syncActiveToolUI(store.get()),
-            refreshHistory: () => syncHistoryButtons(store.get())
+            refreshHistory: () => syncHistoryButtons(store.get()),
+            refreshThumbnails: (pageNum, debounceMs) => scheduleThumbnailRefresh(pageNum, debounceMs)
         };
     }
 
@@ -752,6 +754,48 @@
         });
 
         els.pagesThumbList.querySelectorAll(".thumb-item").forEach((item) => thumbObserver.observe(item));
+    }
+
+    function refreshVisibleThumbnails(specificPageNum) {
+        const state = store.get();
+        const doc = state.document;
+        if (!doc.isLoaded || !els.pagesThumbList) return;
+
+        const sidebarOpen = els.pagesSidebar && !els.pagesSidebar.classList.contains("is-collapsed");
+        const listRect = sidebarOpen ? els.pagesThumbList.getBoundingClientRect() : null;
+
+        els.pagesThumbList.querySelectorAll(".thumb-item").forEach((item) => {
+            const pNum = Number(item.dataset.thumbPage);
+            if (specificPageNum && pNum !== specificPageNum) return;
+            const thumbCv = item.querySelector("[data-thumb-canvas]");
+            const pg = doc.pages[pNum - 1];
+            if (!thumbCv || !pg) return;
+
+            const r = sidebarOpen ? item.getBoundingClientRect() : null;
+            const isVisible = sidebarOpen && listRect && r && (r.bottom >= listRect.top - 260 && r.top <= listRect.bottom + 260);
+
+            if (isVisible) {
+                thumbCv.dataset.thumbRendered = "1";
+                const eff = pdfLib.getEffectivePageSize(pg);
+                const thumbScale = Math.min(0.45, 160 / Math.max(100, eff.width));
+                pdfLib.renderUnifiedPageToCanvas(pg, doc.sources, thumbCv, thumbScale, 1.5).catch(() => {});
+            } else {
+                // Mark stale so IntersectionObserver or sidebar reopen renders fresh content automatically
+                delete thumbCv.dataset.thumbRendered;
+            }
+        });
+    }
+
+    function scheduleThumbnailRefresh(specificPageNum, debounceMs) {
+        if (!debounceMs) {
+            clearTimeout(thumbRefreshTimer);
+            refreshVisibleThumbnails(specificPageNum);
+            return;
+        }
+        clearTimeout(thumbRefreshTimer);
+        thumbRefreshTimer = setTimeout(() => {
+            refreshVisibleThumbnails(specificPageNum);
+        }, debounceMs);
     }
 
     function applyZoomToStageSheets(zoom) {
@@ -1515,7 +1559,11 @@
     function syncUiPanels(state) {
         const isNarrow = global.innerWidth <= 960;
 
+        const wasPagesOpen = els.pagesSidebar && !els.pagesSidebar.classList.contains("is-collapsed");
         if (els.pagesSidebar) els.pagesSidebar.classList.toggle("is-collapsed", !state.ui.pagesSidebarOpen);
+        if (!wasPagesOpen && state.ui.pagesSidebarOpen) {
+            setTimeout(() => refreshVisibleThumbnails(), 120);
+        }
         if (els.inspectorPanel) els.inspectorPanel.classList.toggle("is-collapsed", !state.ui.inspectorOpen);
         if (els.btnTogglePages) els.btnTogglePages.classList.toggle("is-active", state.ui.pagesSidebarOpen);
         if (els.btnToggleInspector) els.btnToggleInspector.classList.toggle("is-active", state.ui.inspectorOpen);
@@ -2181,17 +2229,8 @@
                 if (t && typeof t.onOverlaysUpdated === "function") {
                     t.onOverlaysUpdated(getAppContext());
                 }
-                // Refresh active page's sidebar thumbnail quietly
-                if (els.pagesThumbList && state.document.isLoaded) {
-                    const pNum = state.document.activePage || 1;
-                    const pg = state.document.pages[pNum - 1];
-                    const thumbCv = els.pagesThumbList.querySelector(`[data-thumb-canvas="${pNum}"]`);
-                    if (pg && thumbCv) {
-                        const eff = pdfLib.getEffectivePageSize(pg);
-                        const thumbScale = Math.min(0.45, 160 / Math.max(100, eff.width));
-                        pdfLib.renderUnifiedPageToCanvas(pg, state.document.sources, thumbCv, thumbScale, 1.5).catch(() => {});
-                    }
-                }
+                // Refresh ALL visible sidebar thumbnails in realtime (supports all-pages watermark/pageNums/undo!)
+                scheduleThumbnailRefresh(null, 0);
             }
             if (changed.includes("activeTool")) {
                 syncActiveToolUI(state);

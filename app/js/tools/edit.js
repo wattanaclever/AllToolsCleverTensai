@@ -956,6 +956,9 @@
         });
         if (touched) {
             redrawAllOverlays(ctx);
+            if (typeof ctx.refreshThumbnails === "function") {
+                ctx.refreshThumbnails(null, 90);
+            }
         }
     }
 
@@ -1360,6 +1363,9 @@
             }
             redrawOverlayForPage(pageNum, ctx);
             renderFloatingObjectBar(ctx, true);
+            if (typeof ctx.refreshThumbnails === "function") {
+                ctx.refreshThumbnails(pageNum, 110);
+            }
         });
 
         const endDrag = () => {
