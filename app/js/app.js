@@ -514,31 +514,36 @@
         }
     }
 
+    function getStableStageWidth() {
+        const box = (els.stageViewport && els.stageViewport.parentElement) || els.stageViewport;
+        return box ? box.clientWidth : global.innerWidth;
+    }
+
     function computeFitWidthZoom() {
         const doc = store.get().document;
         if (!doc.isLoaded || !doc.pages.length || !els.stageViewport) return 1.0;
         const activePg = doc.pages[(doc.activePage || 1) - 1] || doc.pages[0];
         const eff = pdfLib.getEffectivePageSize(activePg);
-        const padX = global.innerWidth <= 680 ? 22 : 68;
-        const availableWidth = Math.max(180, els.stageViewport.clientWidth - padX);
+        // Measure outer non-scrolling .stage-column width + leave safe gutter for scrollbar so it NEVER oscillates!
+        const padX = global.innerWidth <= 680 ? 34 : 84;
+        const availableWidth = Math.max(180, getStableStageWidth() - padX);
         const fitScale = availableWidth / eff.width;
         return Math.max(0.25, Math.min(2.2, Math.round(fitScale * 100) / 100));
     }
 
     function scheduleResponsiveFitZoom() {
-        if (!els.stageViewport) return;
-        const w = els.stageViewport.clientWidth;
-        if (!w || Math.abs(w - lastStageWidth) < 4) return;
+        const w = getStableStageWidth();
+        if (!w || Math.abs(w - lastStageWidth) < 8) return;
         lastStageWidth = w;
         clearTimeout(stageResizeTimer);
         stageResizeTimer = setTimeout(() => {
             const st = store.get();
             if (!st.document.isLoaded || st.document.zoomMode !== "fit") return;
             const target = computeFitWidthZoom();
-            if (Math.abs(target - st.document.zoom) >= 0.01) {
+            if (Math.abs(target - st.document.zoom) >= 0.025) {
                 store.setZoom(target, "fit");
             }
-        }, 65);
+        }, 120);
     }
 
     function renderActiveStage() {
@@ -1548,10 +1553,11 @@
             });
         }
         if (els.pagesThumbList) {
+            const sidebarVisible = els.pagesSidebar && !els.pagesSidebar.classList.contains("is-collapsed");
             els.pagesThumbList.querySelectorAll(".thumb-item").forEach((t) => {
                 const isAct = Number(t.dataset.thumbPage) === doc.activePage;
                 t.classList.toggle("is-active", isAct);
-                if (isAct) t.scrollIntoView({ block: "nearest", behavior: "smooth" });
+                if (isAct && sidebarVisible) t.scrollIntoView({ block: "nearest", behavior: "smooth" });
             });
         }
     }
@@ -1674,6 +1680,7 @@
         }, { passive: false });
 
         els.stageViewport.addEventListener("pointerdown", (e) => {
+            if (e.pointerType === "touch") return; // Let native touch scroll & 2-finger pan handle touch cleanly!
             if (e.button !== 0 && e.button !== 1) return;
             const doc = store.get().document;
             if (!doc.isLoaded || els.docPagesStack.classList.contains("hidden")) return;
@@ -2072,12 +2079,13 @@
             scheduleResponsiveFitZoom();
         });
 
-        if (els.stageViewport && typeof ResizeObserver === "function") {
-            lastStageWidth = els.stageViewport.clientWidth;
+        const stageBox = (els.stageViewport && els.stageViewport.parentElement) || els.stageViewport;
+        if (stageBox && typeof ResizeObserver === "function") {
+            lastStageWidth = stageBox.clientWidth;
             stageResizeObserver = new ResizeObserver(() => {
                 scheduleResponsiveFitZoom();
             });
-            stageResizeObserver.observe(els.stageViewport);
+            stageResizeObserver.observe(stageBox);
         }
 
         global.addEventListener("keydown", (e) => {
